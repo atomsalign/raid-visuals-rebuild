@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Turns the mod's YAML edits into edits.txt, the simple list the rebuild tool reads.
-usage: compile_edits.py <twow-raid-visuals folder> <edits.txt>"""
+usage: compile_edits.py <raid visuals mod folder> <edits.txt> [folder with extra edits]"""
 import sys,glob,os,struct,yaml
-root,out=sys.argv[1:3]; L=[]; skipped=[]
+root,out=sys.argv[1:3]; extra=sys.argv[3] if len(sys.argv)>3 else None; L=[]; skipped=[]
 schema={os.path.basename(p)[:-5].lower():{n.lower():i for i,n in enumerate(yaml.safe_load(open(p,encoding='utf8'))['fields'])} for p in glob.glob(root+'/schema/*.yaml')}
 class Ld(yaml.SafeLoader): pass
 def mp(l,node):  # duplicate table names in one file are all kept, in order
     return [(l.construct_object(k,deep=True),l.construct_object(v,deep=True)) for k,v in node.value]
 Ld.add_constructor('tag:yaml.org,2002:map',mp)
-for p in sorted(glob.glob(root+'/patches/*.y*ml')):
+for p in sorted(glob.glob(root+'/patches/*.y*ml'))+(sorted(glob.glob(extra+'/*.y*ml')) if extra else []):
     L.append('# '+os.path.basename(p))
     for doc in yaml.load_all(open(p,encoding='utf8'),Ld):
         for table,changes in doc or []:

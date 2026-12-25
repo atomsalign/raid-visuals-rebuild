@@ -113,7 +113,7 @@ static int run(int argc,char**argv){
 #endif
   bool check=false;fs::path given;for(int i=1;i<argc;i++){if(string(argv[i])=="--check")check=true;else given=argv[i];}
   g_log=fopen((exe/"rebuild-log.txt").string().c_str(),"w");
-  say("Raid visuals rebuild 1.0.2 for WoW 1.12.1 (mod version 1.4.18)\n");
+  say("Raid visuals rebuild 1.1.0 for WoW 1.12.1 (raid visuals 1.4.18, plus 1 by this project)\n");
   fs::path data=findData(given.empty()?exe:fs::absolute(given));
   while(data.empty()){printf("Game folder not found next to this tool.\nPaste the path of your 1.12.1 game folder and press Enter: ");fflush(stdout);string s;if(!std::getline(std::cin,s)||s.empty())return 1;s.erase(std::remove(s.begin(),s.end(),'"'),s.end());data=findData(fs::path(s));}
   g_root=data.parent_path().string();

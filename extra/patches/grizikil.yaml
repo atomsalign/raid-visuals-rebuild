@@ -1,0 +1,30 @@
+# Additions of this project, applied after the raid visuals mod.
+# Grizikil (Karazhan 10): Rain of Fire with a 20 yard range and no indicator.
+# Same look as Faerlina's: a flame ring, 10% wider than the range because of its soft edge.
+
+SpellVisualEffectName.dbc:
+  - type: insert
+    key: 4990
+    values:
+      Name: Grizikil RoF
+      FileName: Spells\DangerZone_W44_S30_Flame.m2
+      SpecialAttachPoint: 0.0
+      Scale: 1.0
+
+SpellVisual.dbc:
+  - type: copy
+    key: 329
+    values:
+      ID: 9990
+      StateKit: 668
+      AreaModel: 4990
+      MissileModel: 1179
+      AreaKit: 8600
+      HasMissile: 1
+
+Spell.dbc:
+  - type: update
+    key: 57093
+    values:
+      SpellVisualID_1: 9990
+      Speed: 255.0

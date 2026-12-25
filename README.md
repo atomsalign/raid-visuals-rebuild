@@ -17,6 +17,16 @@ Your server adds content to lists in the game files. Visual mods bring their own
 - White creatures: checks the model and skin files of each creature. When the HD version is broken and the server version is complete, you get the server version.
 - Your mods: working HD creatures and items stay as they are. The tool only replaces `patch-O.mpq` and saves your old one.
 
+## Extra raid visuals
+
+The tool includes the raid visuals mod as it is, and adds visuals the mod lacks. These come from this project.
+
+| Boss | Spell | What you see | Tested in a raid |
+|---|---|---|---|
+| Grizikil, Karazhan 10 | Rain of Fire | A fire ring around the 20 yard range | Not yet |
+
+Is a ring missing, in the wrong place or the wrong size? [Open an issue](../../issues/new) with a screenshot. Do you miss a ring for another boss? Add the name of the boss and the spell.
+
 ## Example
 
 One install with a full HD pack and the raid visuals, version 1.0.2:
@@ -77,7 +87,7 @@ sudo apt install git cmake g++ g++-mingw-w64-x86-64 python3-yaml zip
 ./build.sh
 ```
 
-The script downloads fixed versions of the mod and StormLib, and puts the zip in `dist/`. For a newer version of the mod, change `MOD` in `build.sh` and the mod version in `src/rebuild.cpp`. The version number of the tool is in `src/rebuild.cpp` and `src/app.rc`.
+The script downloads fixed versions of the mod and StormLib, and puts the zip in `dist/`. For a newer version of the mod, change `MOD` in `build.sh` and the mod version in `src/rebuild.cpp`. The version number of the tool is in `src/rebuild.cpp` and `src/app.rc`. Extra raid visuals are in `extra/`, release notes in `release-notes/`.
 
 ## Credits
 

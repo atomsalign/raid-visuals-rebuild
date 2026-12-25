@@ -1,7 +1,7 @@
 #include <windows.h>
 1 VERSIONINFO
-FILEVERSION 1,0,2,0
-PRODUCTVERSION 1,0,2,0
+FILEVERSION 1,1,0,0
+PRODUCTVERSION 1,1,0,0
 FILEOS VOS_NT_WINDOWS32
 FILETYPE VFT_APP
 BEGIN
@@ -11,12 +11,12 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "atomsalign"
       VALUE "FileDescription", "Raid visuals rebuild"
-      VALUE "FileVersion", "1.0.2"
+      VALUE "FileVersion", "1.1.0"
       VALUE "InternalName", "raid-visuals-rebuild"
       VALUE "LegalCopyright", "MIT License, (c) 2026 atomsalign"
       VALUE "OriginalFilename", "Rebuild raid visuals.exe"
       VALUE "ProductName", "Raid visuals rebuild"
-      VALUE "ProductVersion", "1.0.2"
+      VALUE "ProductVersion", "1.1.0"
       VALUE "Comments", "Source: https://github.com/atomsalign/raid-visuals-rebuild"
     END
   END

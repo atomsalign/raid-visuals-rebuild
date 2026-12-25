@@ -14,5 +14,11 @@ jobs:
       - run: |
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes "Unzip next to WoW.exe, close the game and run the exe."
           gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          # Fills in the title and notes from release-notes/, with the scan link of the .exe
+          N="release-notes/$GITHUB_REF_NAME.md"
+          if [ -f "$N" ]; then
+            sed -i "s/EXE_SHA256/$(sha256sum "work/Raid visuals rebuild/Rebuild raid visuals.exe" | cut -d' ' -f1)/" "$N"
+            gh release edit "$GITHUB_REF_NAME" --title "Raid visuals rebuild ${GITHUB_REF_NAME#v}" --notes-file "$N"
+          fi
         env:
           GH_TOKEN: ${{ github.token }}

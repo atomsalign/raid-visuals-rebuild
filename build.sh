@@ -21,9 +21,10 @@ cmake -S work/storm -B work/win $F -DCMAKE_SYSTEM_NAME=Windows \
   -DCMAKE_C_COMPILER=x86_64-w64-mingw32-gcc-posix -DCMAKE_CXX_COMPILER=$CXXWIN >/dev/null
 cmake --build work/win -j"$(nproc)" >/dev/null
 P="work/Raid visuals rebuild"; rm -rf "$P"; mkdir -p "$P"
-python3 src/compile_edits.py work/mod work/edits.txt
+python3 src/compile_edits.py work/mod work/edits.txt extra/patches
+rm -rf work/includes; cp -r work/mod/includes work/includes; cp -r extra/includes/. work/includes/
 g++ -std=c++17 -O2 -Iwork/storm/src src/mkassets.cpp work/linux/libstorm.a -o work/mkassets
-work/mkassets "$P/raid-visuals-assets.mpq" work/mod/includes work/edits.txt
+work/mkassets "$P/raid-visuals-assets.mpq" work/includes work/edits.txt
 x86_64-w64-mingw32-windres -I src src/app.rc -O coff -o work/app.o
 $CXXWIN -std=c++17 -O2 -s -static -Iwork/storm/src src/rebuild.cpp work/app.o work/win/libStormLib.a -o "$P/Rebuild raid visuals.exe"
 sed 's/$/\r/' release-readme.txt > "$P/README.txt"
