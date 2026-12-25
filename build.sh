@@ -9,7 +9,10 @@ mkdir -p work dist
 [ -d work/mod ]   || git clone -q https://github.com/MarcelineVQ/twow-raid-visuals work/mod
 [ -d work/storm ] || git clone -q https://github.com/ladislav-zezula/StormLib work/storm
 git -C work/mod checkout -q "$MOD"
-git -C work/storm checkout -q "$STORM"
+git -C work/storm checkout -q -f "$STORM"
+# StormLib can read archives over HTTP. This tool never needs that, so switch to
+# the library's own "not supported" branch and leave the internet code out.
+sed -i '/^static bool BaseHttp_Open/,/^static void BaseHttp_Init/s/#ifdef STORMLIB_WINDOWS/#ifdef STORMLIB_HTTP/' work/storm/src/FileStream.cpp
 CXXWIN=x86_64-w64-mingw32-g++-posix
 F="-DCMAKE_BUILD_TYPE=Release -DSTORM_USE_BUNDLED_LIBRARIES=ON"
 cmake -S work/storm -B work/linux $F >/dev/null
@@ -21,8 +24,12 @@ P="work/Raid visuals rebuild"; rm -rf "$P"; mkdir -p "$P"
 python3 src/compile_edits.py work/mod work/edits.txt
 g++ -std=c++17 -O2 -Iwork/storm/src src/mkassets.cpp work/linux/libstorm.a -o work/mkassets
 work/mkassets "$P/raid-visuals-assets.mpq" work/mod/includes work/edits.txt
-$CXXWIN -std=c++17 -O2 -s -static -Iwork/storm/src src/rebuild.cpp work/win/libStormLib.a -lwininet -o "$P/Rebuild raid visuals.exe"
+x86_64-w64-mingw32-windres -I src src/app.rc -O coff -o work/app.o
+$CXXWIN -std=c++17 -O2 -s -static -Iwork/storm/src src/rebuild.cpp work/app.o work/win/libStormLib.a -o "$P/Rebuild raid visuals.exe"
 sed 's/$/\r/' release-readme.txt > "$P/README.txt"
 cp LICENSE "$P/LICENSE.txt"; cp work/storm/LICENSE "$P/StormLib LICENSE.txt"
+if x86_64-w64-mingw32-objdump -p "$P/Rebuild raid visuals.exe" | grep -iE 'DLL Name: *(wininet|winhttp|ws2_32|urlmon)'; then
+  echo "The program links internet code, stopping." >&2; exit 1
+fi
 rm -f dist/*; (cd work && zip -qr ../dist/Raid-visuals-rebuild.zip "Raid visuals rebuild")
 (cd dist && sha256sum Raid-visuals-rebuild.zip | tee SHA256.txt)

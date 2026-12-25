@@ -22,6 +22,8 @@ To undo it, copy your old patch from the `Raid visuals backup` folder back to `D
 ## Good to know
 
 - **Windows may warn you**, because the program is unsigned. Releases are built from this source by GitHub Actions, or you can build it yourself.
+- **No internet access:** the program contains no networking code. It only works with files on your PC.
+- **Virus scans:** each release links to its VirusTotal results.
 - **HD patches:** extra HD entries in your current `patch-O` are kept, so run the tool with your usual `patch-O` in place. Other HD patches can hide new content in the same way. The tool reports that but does not fix it.
 - **It is lightly tested.** If something goes wrong, open an issue and attach `rebuild-log.txt`.
 - **It does not include game tables.** Please share this tool rather than your finished `patch-O.mpq`, which goes out of date and contains tables from your client.
@@ -37,7 +39,7 @@ sudo apt install git cmake g++ g++-mingw-w64-x86-64 python3-yaml zip
 ./build.sh
 ```
 
-This downloads fixed versions of the raid visuals mod and StormLib, and puts the zip in `dist/`. To move to a newer version of the mod, change `MOD` in `build.sh` and the version number in `src/rebuild.cpp`.
+This downloads fixed versions of the raid visuals mod and StormLib, and puts the zip in `dist/`. To move to a newer version of the mod, change `MOD` in `build.sh` and the mod version in `src/rebuild.cpp`. The tool's own version number is in `src/rebuild.cpp` and `src/app.rc`.
 
 ## Credits
 
