@@ -1,0 +1,28 @@
+#!/bin/bash
+# Builds dist/Raid-visuals-rebuild.zip on Linux (or WSL).
+# Needs: git cmake g++ g++-mingw-w64-x86-64 python3-yaml zip
+set -euo pipefail
+cd "$(dirname "$0")"
+MOD=862af96                                          # twow-raid-visuals 1.4.18
+STORM=d60b7e6d3501474f4d92c7b9c752a37e78385f67       # StormLib
+mkdir -p work dist
+[ -d work/mod ]   || git clone -q https://github.com/MarcelineVQ/twow-raid-visuals work/mod
+[ -d work/storm ] || git clone -q https://github.com/ladislav-zezula/StormLib work/storm
+git -C work/mod checkout -q "$MOD"
+git -C work/storm checkout -q "$STORM"
+CXXWIN=x86_64-w64-mingw32-g++-posix
+F="-DCMAKE_BUILD_TYPE=Release -DSTORM_USE_BUNDLED_LIBRARIES=ON"
+cmake -S work/storm -B work/linux $F >/dev/null
+cmake --build work/linux -j"$(nproc)" >/dev/null
+cmake -S work/storm -B work/win $F -DCMAKE_SYSTEM_NAME=Windows \
+  -DCMAKE_C_COMPILER=x86_64-w64-mingw32-gcc-posix -DCMAKE_CXX_COMPILER=$CXXWIN >/dev/null
+cmake --build work/win -j"$(nproc)" >/dev/null
+P="work/Raid visuals rebuild"; rm -rf "$P"; mkdir -p "$P"
+python3 src/compile_edits.py work/mod work/edits.txt
+g++ -std=c++17 -O2 -Iwork/storm/src src/mkassets.cpp work/linux/libstorm.a -o work/mkassets
+work/mkassets "$P/raid-visuals-assets.mpq" work/mod/includes work/edits.txt
+$CXXWIN -std=c++17 -O2 -s -static -Iwork/storm/src src/rebuild.cpp work/win/libStormLib.a -lwininet -o "$P/Rebuild raid visuals.exe"
+sed 's/$/\r/' release-readme.txt > "$P/README.txt"
+cp LICENSE "$P/LICENSE.txt"; cp work/storm/LICENSE "$P/StormLib LICENSE.txt"
+rm -f dist/*; (cd work && zip -qr ../dist/Raid-visuals-rebuild.zip "Raid visuals rebuild")
+(cd dist && sha256sum Raid-visuals-rebuild.zip | tee SHA256.txt)

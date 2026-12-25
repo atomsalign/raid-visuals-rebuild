@@ -1,0 +1,16 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y cmake g++ g++-mingw-w64-x86-64 python3-yaml zip
+      - run: ./build.sh
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --notes "Built from this repository by GitHub Actions. Unzip next to WoW.exe, close the game and run the exe."
+        env:
+          GH_TOKEN: ${{ github.token }}
