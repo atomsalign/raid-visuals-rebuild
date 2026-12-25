@@ -1,11 +1,36 @@
 # Raid visuals rebuild
 
-Raid visuals rebuild keeps the [raid visuals mod](https://github.com/MarcelineVQ/twow-raid-visuals) by MarcelineVQ (`patch-O.mpq`) working after your server adds new content. Built for the 1.12.1 client, for servers with custom content.
+Raid visuals rebuild brings back mounts, creatures, items and spells hidden by your visual mods. It rebuilds `patch-O.mpq`, the [raid visuals mod](https://github.com/MarcelineVQ/twow-raid-visuals) by MarcelineVQ, from your own game files. Your raid visuals and HD mods keep working. Built for the 1.12.1 client, for servers with custom content.
+
+## The problem
+
+Your server adds content to lists in the game files. Visual mods bring their own copies of those lists. Your game reads the copy and ignores the newer list from your server.
+
+- New mounts turn invisible.
+- New spells, toys and items go missing.
+- Some creatures turn white, because an HD mod points to a skin file you do not have.
 
 ## What it does
 
-- The problem: `patch-O.mpq` contains full copies of nine game tables. The client reads those copies instead of the server's own. New mounts turn invisible. New spells and toys go missing.
-- The fix: the tool reads the current tables from your game folder, adds the raid visuals and writes a new `patch-O.mpq`. You keep the visuals and get the new content back.
+- Raid visuals: takes the current lists from your server and adds the raid visuals to them.
+- Hidden creatures and items: finds what your HD mod lacks and adds it, under the original number.
+- White creatures: checks the model and skin files of each creature. When the HD version is broken and the server version is complete, you get the server version.
+- Your mods: working HD creatures and items stay as they are. The tool only replaces `patch-O.mpq` and saves your old one.
+
+## Example
+
+One install with a full HD pack and the raid visuals, version 1.0.2:
+
+| What | Result |
+|---|---|
+| Creatures added | 20, including two raven mounts and the capybaras |
+| Creature models added | 7 |
+| Items added | 4 |
+| Broken creatures repaired | 12, including three drakes, a gryphon and two ogres |
+| HD creatures left as they were | 13,410 |
+| HD items left as they were | 45,251 |
+
+You do not use HD mods? The tool still restores what the raid visuals hide.
 
 ## How to use it
 
@@ -15,7 +40,11 @@ This is a Windows program, not an addon. Git Addons Manager does not run it.
 2. Download `Raid-visuals-rebuild.zip` from the [latest release](../../releases/latest).
 3. Unzip it into your game folder, next to `WoW.exe`, not inside `Data`.
 4. Close the game and run `Rebuild raid visuals.exe`.
-5. Run it again after each server update with new content.
+
+Run it again:
+
+- after each server update with new content
+- after you add, update or remove an HD mod
 
 To undo it, copy your old patch from the `Raid visuals backup` folder back to `Data` as `patch-O.mpq`.
 
@@ -27,12 +56,15 @@ To undo it, copy your old patch from the `Raid visuals backup` folder back to `D
 
 ## Good to know
 
+- `rebuild-log.txt` lists everything the tool added, repaired or skipped. Lines with `!` need your attention.
+- Do you use HD mods? Please share your `rebuild-log.txt` in an issue or on Discord. It does not contain the path of your game folder.
+- A repaired creature gets its original look, not an HD look.
+- HD character mods bring their own list of hair, skin and faces. The tool reports missing options and leaves the list alone, because the HD models do not always have them.
+- A mod with a letter after O loads after `patch-O` and wins. `patch-S` with HD sounds overrides 3 raid sounds this way. The tool reports it.
+- Keep your usual `patch-O` in place when you run the tool. It keeps the extra HD models and sounds in it.
 - Windows sometimes shows a warning, because the program is unsigned. GitHub Actions builds each release from this source. Each release links to its VirusTotal results.
 - The program contains no networking code. It only works with files on your PC.
-- The tool is lightly tested. Did something go wrong? Open an issue and attach `rebuild-log.txt`.
-- Extra HD entries in your current `patch-O` stay. Keep your usual `patch-O` in place when you run the tool.
-- Other HD patches sometimes hide new content the same way. The tool reports it and does not fix it.
-- Share this tool, not your finished `patch-O.mpq`. The finished file goes out of date and contains tables from your client.
+- Share this tool, not your finished `patch-O.mpq`. The finished file goes out of date and contains lists from your client.
 
 ## Building
 
