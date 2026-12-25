@@ -21,8 +21,10 @@ namespace fs=std::filesystem;
 using std::string; using std::vector; typedef uint32_t u32;
 
 static FILE*g_log=nullptr;
-static void say(const char*f,...){char b[4096];va_list a;va_start(a,f);vsnprintf(b,sizeof b,f,a);va_end(a);fputs(b,stdout);fputc('\n',stdout);fflush(stdout);if(g_log){fputs(b,g_log);fputc('\n',g_log);fflush(g_log);}}
-static void note(const char*f,...){char b[4096];va_list a;va_start(a,f);vsnprintf(b,sizeof b,f,a);va_end(a);if(g_log){fputs(b,g_log);fputc('\n',g_log);}}
+static std::string g_root;   // game folder: shown on screen, kept out of the log so it can be shared
+static void logLine(const char*t){if(!g_log)return;std::string s(t);if(!g_root.empty())for(size_t p;(p=s.find(g_root))!=std::string::npos;)s.replace(p,g_root.size(),"<game folder>");fputs(s.c_str(),g_log);fputc('\n',g_log);fflush(g_log);}
+static void say(const char*f,...){char b[4096];va_list a;va_start(a,f);vsnprintf(b,sizeof b,f,a);va_end(a);fputs(b,stdout);fputc('\n',stdout);fflush(stdout);logLine(b);}
+static void note(const char*f,...){char b[4096];va_list a;va_start(a,f);vsnprintf(b,sizeof b,f,a);va_end(a);logLine(b);}
 static string low(string s){for(auto&c:s)c=(char)tolower((unsigned char)c);return s;}
 
 struct Dbc{
@@ -78,6 +80,7 @@ static int run(int argc,char**argv){
   say("Raid visuals rebuild for WoW 1.12.1 (mod version 1.4.18)\n");
   fs::path data=findData(given.empty()?exe:fs::absolute(given));
   while(data.empty()){printf("Game folder not found next to this tool.\nPaste the path of your 1.12.1 game folder and press Enter: ");fflush(stdout);string s;if(!std::getline(std::cin,s)||s.empty())return 1;s.erase(std::remove(s.begin(),s.end(),'"'),s.end());data=findData(fs::path(s));}
+  g_root=data.parent_path().string();
   say("Game data: %s\n",data.string().c_str());
 
   // The client loads dbc.MPQ, patch.MPQ, then patch-?.MPQ (one character), later names winning.
