@@ -23,7 +23,7 @@ One install with a full HD pack and the raid visuals, version 1.0.2:
 
 | What | Result |
 |---|---|
-| Creatures added | 20, including two raven mounts and the capybaras |
+| Creatures added | 20, including two raven mounts |
 | Creature models added | 7 |
 | Items added | 4 |
 | Broken creatures repaired | 12, including three drakes, a gryphon and two ogres |
@@ -38,8 +38,10 @@ This is a Windows program, not an addon. Git Addons Manager does not run it.
 
 1. Update your game client. The tool only restores content from your own game files.
 2. Download `Raid-visuals-rebuild.zip` from the [latest release](../../releases/latest).
-3. Unzip it into your game folder, next to `WoW.exe`, not inside `Data`.
+3. Unzip it into your game folder, next to `WoW.exe`, not inside `Data`. Replace the old files if you used an earlier version.
 4. Close the game and run `Rebuild raid visuals.exe`.
+
+Do you use WoW Reforged? Use its `patch-C.mpq`, even if it replaces the one from your server. Do this before you run the tool.
 
 Run it again:
 
@@ -62,7 +64,7 @@ To undo it, copy your old patch from the `Raid visuals backup` folder back to `D
 - HD character mods bring their own list of hair, skin and faces. The tool reports missing options and leaves the list alone, because the HD models do not always have them.
 - A mod with a letter after O loads after `patch-O` and wins. `patch-S` with HD sounds overrides 3 raid sounds this way. The tool reports it.
 - Keep your usual `patch-O` in place when you run the tool. It keeps the extra HD models and sounds in it.
-- Windows sometimes shows a warning, because the program is unsigned. GitHub Actions builds each release from this source. Each release links to its VirusTotal results.
+- Windows sometimes shows a warning, because the program is unsigned. GitHub Actions builds each release from this source. The release notes link to the VirusTotal result for the .exe.
 - The program contains no networking code. It only works with files on your PC.
 - Share this tool, not your finished `patch-O.mpq`. The finished file goes out of date and contains lists from your client.
 
@@ -82,4 +84,4 @@ The script downloads fixed versions of the mod and StormLib, and puts the zip in
 - Raid visuals, models and edits: [MarcelineVQ](https://github.com/MarcelineVQ/twow-raid-visuals) and contributors
 - MPQ archives: [StormLib](https://github.com/ladislav-zezula/StormLib) by Ladislav Zezula
 - Written with AI help. The tool's own code has an MIT License, see [LICENSE](LICENSE). The license does not cover the raid visuals mod.
-- An unofficial fan project, not affiliated with Blizzard Entertainment or any server.
+- An unofficial fan project, not affiliated with or endorsed by Blizzard Entertainment, Microsoft, WoW Reforged or any server. World of Warcraft is a trademark of Blizzard Entertainment.
