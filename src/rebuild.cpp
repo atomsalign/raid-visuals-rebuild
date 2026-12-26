@@ -91,6 +91,11 @@ struct Files{vector<const Mpq*> all;std::map<string,int> slots;std::map<string,b
   string wrong(const string&path,const string*skins){int m=model(path);if(m==-2)return "no model file "+m2(path);if(m<0)return "";
     string dir=path.substr(0,path.rfind('\\')+1);m&=~optional[low(m2(path))];for(int i=0;i<3;i++)if(m&(1<<i)){if(skins[i].empty())return "the model asks for skin "+std::to_string(i+1)+" and none is set";if(!skin(path,skins[i]))return "no skin file "+dir+skins[i]+".blp";}return "";}
 };
+// Creatures the server added with footprint picture 0. That picture does not exist, so the game draws a
+// large blank shape in snow and sand. The entry is only changed while it still says 0.
+struct Print{u32 model,picture;float length,width;};
+static const u32 CLAW=5,PAW=7;
+static const vector<Print> PRINTS={{9662,CLAW,18,12},{9663,PAW,18,12},{9664,PAW,18,12},{9665,PAW,9,6},{9666,PAW,9,6},{9667,PAW,9,6}};
 static string dbcPath(const string&t){return "DBFilesClient\\"+t+".dbc";}
 
 // Adds the rows of `from` whose IDs `to` lacks. Existing rows are never touched.
@@ -113,7 +118,7 @@ static int run(int argc,char**argv){
 #endif
   bool check=false;fs::path given;for(int i=1;i<argc;i++){if(string(argv[i])=="--check")check=true;else given=argv[i];}
   g_log=fopen((exe/"rebuild-log.txt").string().c_str(),"w");
-  say("Raid visuals rebuild 1.1.0 for WoW 1.12.1 (raid visuals 1.4.18, plus 1 by this project)\n");
+  say("Raid visuals rebuild 1.1.1 for WoW 1.12.1 (raid visuals 1.4.18, plus 1 by this project)\n");
   fs::path data=findData(given.empty()?exe:fs::absolute(given));
   while(data.empty()){printf("Game folder not found next to this tool.\nPaste the path of your 1.12.1 game folder and press Enter: ");fflush(stdout);string s;if(!std::getline(std::cin,s)||s.empty())return 1;s.erase(std::remove(s.begin(),s.end(),'"'),s.end());data=findData(fs::path(s));}
   g_root=data.parent_path().string();
@@ -202,6 +207,12 @@ static int run(int argc,char**argv){
       if(!fixed.empty()||!n.empty()){result[f]=d.bytes();result[dbcPath("CreatureModelData")]=models.bytes();}
     }
   }
+  // Footprints: only for known models, and only when the entry points to a picture that does not exist.
+  {const string f="DBFilesClient\\FootprintTextures.dbc";const Mpq*m=nullptr;for(auto&x:under)if(x.has(f))m=&x;for(auto&x:over)if(x.has(f))m=&x;int n=0;
+    if(m&&models.fields==16){Dbc pics=Dbc::parse(m->read(f),m->name+": FootprintTextures");
+      for(auto&p:PRINTS){auto i=models.id.find(p.model);if(i==models.id.end()||!pics.id.count(p.picture))continue;auto&r=models.rows[i->second];if(r[6]!=0||pics.id.count(0))continue;
+        r[6]=p.picture;memcpy(&r[7],&p.length,4);memcpy(&r[8],&p.width,4);note("     footprints set for model %u  %s",p.model,models.text(r[2]).c_str());n++;}
+      if(n){say("Footprints: %d creatures without a valid footprint now have one",n);result[dbcPath("CreatureModelData")]=models.bytes();}}}
   // Every other table that a mod replaces: report only.
   say("\nChecking your other mods...");vector<const Mpq*> all;for(auto&m:under)all.push_back(&m);for(auto&m:over)all.push_back(&m);bool stale=false;
   std::map<string,vector<const Mpq*>> where;for(auto*m:all){SFILE_FIND_DATA fd;HANDLE h=SFileFindFirstFile(m->h,"*.dbc",&fd,nullptr);if(h){do where[low(fd.cFileName)].push_back(m);while(SFileFindNextFile(h,&fd));SFileFindClose(h);}}

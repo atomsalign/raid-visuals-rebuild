@@ -15,6 +15,7 @@ Your server adds content to lists in the game files. Visual mods bring their own
 - Raid visuals: takes the current lists from your server and adds the raid visuals to them.
 - Hidden creatures and items: finds what your HD mod lacks and adds it, under the original number.
 - White creatures: checks the model and skin files of each creature. When the HD version is broken and the server version is complete, you get the server version.
+- Footprints: six new mount and companion models leave a large blank shape in snow. The tool gives them paw or claw prints, until your server fixes them.
 - Your mods: working HD creatures and items stay as they are. The tool only replaces `patch-O.mpq` and saves your old one.
 
 ## Extra raid visuals
