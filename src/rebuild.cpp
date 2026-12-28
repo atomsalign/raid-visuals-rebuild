@@ -258,18 +258,20 @@ static int run(int argc,char**argv){
             if(!at)continue;c.rows.insert(c.rows.begin()+at,row);cols++;}}
         // Skins, faces and underwear for players: only when the mod itself has every picture, but forgot the entry.
         // Colors are numbered without gaps, so an entry is only added when it is the next one in line.
-        int looked=0;std::set<u32> tried;for(bool again=true;again;){again=false;for(auto&r:sc.rows){if(r[3]!=0&&r[3]!=1&&r[3]!=4)continue;if(r[9]&1||tried.count(r[0]))continue;
+        int looked=0;std::map<string,int> lent;std::set<u32> tried;for(bool again=true;again;){again=false;for(auto&r:sc.rows){if(r[3]!=0&&r[3]!=1&&r[3]!=4)continue;if(r[9]&1||tried.count(r[0]))continue;
             size_t at=0,n=0;std::set<u32> vars;bool have=false;size_t end=0;for(size_t q=0;q<c.rows.size();q++){auto&x=c.rows[q];if(x[1]!=r[1]||x[2]!=r[2]||x[3]!=r[3])continue;end=q+1;vars.insert(x[4]);if(x[4]!=r[4])continue;if(x[9]&1){if(!at)at=q;continue;}n++;at=q+1;have|=x[5]==r[5];}
             if(have||!end){tried.insert(r[0]);continue;}if(r[5]!=n||(!vars.count(r[4])&&r[4]!=vars.size()))continue;if(!vars.count(r[4]))at=end;
-            tried.insert(r[0]);bool pics=false,all=true;for(int q=6;q<9;q++){string t=sc.text(r[q]);if(t.empty())continue;pics=true;all&=cb->has(t);}if(!pics||!all)continue;
-            vector<u32> row=r;row[0]=++cid;for(int q=6;q<9;q++)row[q]=c.add(sc.text(r[q]));c.rows.insert(c.rows.begin()+at,row);looked++;again=true;
+            tried.insert(r[0]);bool pics=false,all=true;for(int q=6;q<9;q++){string t=sc.text(r[q]);if(t.empty())continue;pics=true;all&=cb->has(t);}if(!pics)continue;
+            // A face the mod has no picture for borrows one of the mod's own faces, in the same skin color.
+            const vector<u32>*lend=nullptr;if(!all){if(r[3]!=1||r[4]==0)continue;for(auto&x:c.rows)if(x[1]==r[1]&&x[2]==r[2]&&x[3]==1&&x[4]==0&&x[5]==r[5]&&!(x[9]&1)){lend=&x;break;}if(!lend)continue;}
+            vector<u32> row=lend?*lend:r;row[0]=++cid;row[4]=r[4];row[5]=r[5];if(!lend)for(int q=6;q<9;q++)row[q]=c.add(sc.text(r[q]));c.rows.insert(c.rows.begin()+at,row);again=true;if(lend){lent[who(r[1],r[2])+", face "+std::to_string(r[4]+1)+" borrows face "+std::to_string((*lend)[4]+1)]++;continue;}looked++;
             faces[who(r[1],r[2])][r[3]==0?"skin colors":r[3]==1?"faces":"underwear"].push_back(r[3]==1?r[4]*1000+r[5]:r[5]);}}
         // The same check the game does while loading. If it fails there, no character has a skin.
           std::set<std::array<u32,4>> shut;std::set<std::array<u32,3>> blocks;std::array<u32,3> block{~0u,0,0};u32 last=0,count=1;bool order=true;
           for(auto&r:c.rows){std::array<u32,3> b{r[1],r[2],r[3]};if(b!=block){order&=blocks.insert(b).second;block=b;last=r[4];count=1;shut.insert({b[0],b[1],b[2],r[4]});}
             if(r[4]!=last){count++;order&=shut.insert({b[0],b[1],b[2],r[4]}).second;}order&=last<count;last=r[4];}
         if(!order)warn("The hair repair was skipped: the character list of %s has an unusual order.",cb->name.c_str());
-        else if(styles||cols||looked){for(auto&x:hairs)note("     hairstyles, %s: %s",x.first.c_str(),x.second.c_str());for(auto&x:faces)for(auto&y:x.second)note("     %s, %s: %zu added",y.first.c_str(),x.first.c_str(),y.second.size());say("Hair: %d hairstyles that %s lacks now borrow one of its own, %d style and color entries added",styles,gb->name.c_str(),cols);note("     %d scalp pictures left out because of their size",bare);if(looked)say("Looks: %d skins, faces and underwear that %s has pictures for, but not in its list",looked,cb->name.c_str());
+        else if(styles||cols||looked||!lent.empty()){for(auto&x:hairs)note("     hairstyles, %s: %s",x.first.c_str(),x.second.c_str());for(auto&x:faces)for(auto&y:x.second)note("     %s, %s: %zu added",y.first.c_str(),x.first.c_str(),y.second.size());say("Hair: %d hairstyles that %s lacks now borrow one of its own, %d style and color entries added",styles,gb->name.c_str(),cols);note("     %d scalp pictures left out because of their size",bare);if(looked)say("Looks: %d skins, faces and underwear that %s has pictures for, but not in its list",looked,cb->name.c_str());for(auto&x:lent)say("Faces: %s, %d skin colors",x.first.c_str(),x.second);
           result[fg]=g.bytes();result[fs_]=c.bytes();}
       }else note("   (hair skipped: unknown layout)");}}
   // Optional: newer mounts that some players find out of place look like the chicken mount of the game itself.

@@ -17,7 +17,7 @@ Your server adds content to lists in the game files. Visual mods bring their own
 - White creatures: checks the model and skin files of each creature. When the HD version is broken and the server version is complete, you get the server version.
 - Footprints: six new mount and companion models leave a large blank shape in snow. The tool gives them paw or claw prints, until your server fixes them.
 - Bald characters: an HD mod turns characters bald if it lacks their hairstyle or hair color. The tool adds the missing hair colors. A missing hairstyle borrows another HD style of the same race and gender, because the HD model has no shape for it.
-- Missing skins and faces: an HD mod sometimes has the pictures of a skin or face, but forgets it in its list. The tool adds those to the list.
+- Missing skins and faces: an HD mod sometimes has the pictures of a skin or face, but forgets it in its list. The tool adds those to the list. A face without an HD picture borrows another HD face.
 - Your mods: working HD creatures and items stay as they are. The tool only replaces `patch-O.mpq` and saves your old one.
 
 ## Extra raid visuals
