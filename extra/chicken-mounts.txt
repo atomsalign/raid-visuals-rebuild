@@ -1,0 +1,133 @@
+# CHICKEN MOUNTS, after an idea by Digits
+#
+# The two chicken .bat files turn mounts into chickens. This file decides which ones.
+#
+# WHOLE GROUPS: change the word behind the name in [ ] to ON or OFF.
+#    ON   every mount in the group is a chicken
+#    OFF  every mount in the group stays normal
+#
+# ONE MOUNT: put a sign in front of its line.
+#    #    this mount stays normal, also in a group that is ON
+#    +    this mount is a chicken, also in a group that is OFF
+#
+# Leave the part behind the | as it is. The tool needs it.
+# Save this file and run a chicken .bat again after a change.
+
+
+[Dragons and serpents] ON
+Aquamarine Greatwyrm | nethergorgedgreatwyrm
+Celestial Serpent | celestialserpentmount
+Drakesteed | horsedragonmount
+Essence of Zalmos | wolfserpentmount2
+Heavenly Serpents (azure, jade, onyx, vermillion) | pandarenserpentgodmount
+Heavenly War Dragon | dragonchromaticmount
+Lunar Flying Snake, Lunar Serpent | lunarsnakemount
+Nordrassil Drake | drakemountemerald
+Other cloud serpents | pandarenserpentmount
+Old God serpents (C'Thun, Yogg-Saron, Ula-Tek, Unknown Gods) | nzothserpentmount
+Son of Deathwing | encrypted13
+Swift Serpents (azure, golden, jade, onyx, vermilion, white) | pandarenserpentmount_lightning
+
+
+[Machines and vehicles] ON
+Abyssal Construct, Celestial Construct | automatonfliermount
+D.L.U. Gallycopter | gallywixmechmount
+D.L.U. Rocket | rocketmount3
+D.L.U. Zeppelin | zeppelinmount
+Choppers (fel-powered, infernal, voidborne) | motorcyclefelreavermount
+Festival Rocket | lunarrocketmount
+Galleon of the Drowned | skiff
+Gnomeregan Chopper | motorcyclevehicle
+Mechano-Rex | mechadevilsaurmount
+Nert's Steampounder | kezancrowdpummeler_gallywix
+
+
+[Glowing, burning and magic mounts] ON
+Anu'relos, Flame's Guidance | dreamowl_firemount
+Arcane Furline | starcatmount
+Living Statues (azure, golden, jade, white) | quilinmount
+Celestial Fox | encrypted09
+Celestial Rabbit | rabbitmount
+Celestial Steed | celestialhorse_nonflying
+Celestial Tiger | tigermount
+Draenic Nether Ray, Outlandish Nether Ray | ridingnetherray
+Falstad's Lost Gryphon | gryphon_air_mount
+Skitterers (fiery, frozen, nimble, tropical) | primaldragonflymount
+Flames of the Firelands | fireravengodmount
+Hands of Death, Icecrown and Menethil | mawguardhandmount
+Infernal Beast | amalgamofrage
+Infernal Fire | infernalmount
+Infernal Steed | lavahorse
+Invincible | wingedhorse
+Lightforged Dragonhawk | dragonhawkmountholy
+Lord of Ravens | ravenlordmount
+Lunar Steed of Good Fortune | lunarhorsemount
+Molten Corehound | corehoundmount
+Moonwhisper Moth, Winterspring Moth | mothardenwealdmount
+Moonwhisper Sporebat | sporebat3mount
+Snowstorm | bearmountblizzard
+Swift Azshari Saber | suramarmount
+Void-Infused Felbeast | felhound3_shadow_mount
+Voidborne Tiger | shatigermount
+
+
+[Big and silly creatures] OFF
+Azure Slitherer, Olive Slitherer, Orange Slitherer | salamanderwatermount
+Gargantuan Murlocs (black, blue, green, orange, purple) | murlocmount
+Nerubian Bloodfeasters (black, green, red, white) | bloodtickmount
+Blue Marshjumper, Green Marshjumper, Grey Marshjumper, Swamper | toadloamount
+Crimson Slug, Jade Slug | snailrockmount
+Enraged Bloodbeast, Mossy Bloodbeast | bloodtrollbeast_mount
+Feralas Chimaera | chimera3mount
+Gillijim's Parrot, Lapidis Parrot, Polly | parrotmount
+Golden Foxwyvern | foxwyvernmount
+Golden Koi | magicalfishmount
+Honeyback Harvester | beemount
+Loremaster's Mouse | ratmounthearthstone
+Lovely Lavender Squirrel | squirrelflyingmount
+Nazjatar Shark | fishmount
+Pig of Fortune | encrypted06
+Swift Feylord | faeriedragonmount
+Swift Nerubian Warspider | spidermount
+Titanic Wombat | progenitorwombatmount
+Treebeard the Ancient | ancientmount
+
+
+[Newer animals] OFF
+Vulpens (arcane, crimson, emerald, frosty) | fox2#21282 fox2#21283 fox2#21284 fox2#21285 fox2#21286 fox2#21287 fox2#21288 fox2#21289 fox2#21290
+Armored War Lion | viciousgoldenking
+Black Crane, Ivory Crane, Pink Crane | cranemount
+War Scorpions (black, ember, emerald) | hordescorpionmount2
+Blue Snapback Scuttler, Orange Snapback Scuttler | crabmount\crabmount
+Brown Riding Hound, Dark Riding Hound, Snowy Riding Hound | dogprimalmount2
+Cloudy Red Panda, Dreamy Red Panda, Sunset Red Panda | redpandamount
+Frosty Alpaca, Sandy Alpaca, Tanaris Alpaca | alpacamount
+Frosty Hedgehog, Northwind Hedgehog | hedgehogmount
+Gilded Zandalari Raptor, Reanimated Amani Raptor | armoredraptor
+Golden Yak | oxmount
+Icepoint Ottuk, Tuskarr Ottuk | riverotterlargemount01
+Northrend Moose | moosemount
+Sewer Rat | ratmount
+Shu-Zen, Faithful Companion | dogmount
+Squeakers | ratmount2
+Sunwarmed Furline | catmount
+Swift War Turtle | turtlemount
+Thalassian Emberfox | foxmount
+
+
+[Mounts that fit the old game] OFF
+Riding Crocolisks (albino, marsh, river, swamp) | crocmount
+Thalassian Hawkstriders (all colors) | cockatricemount
+Thunder Lizards (all colors) | thunderlizardmount
+Riding Scorpids (all colors), Dark Iron Scorpid | scorpionmount
+Riding Crabs (all colors), Diamond Crustacean, Infinite Crustacean | crab\crabmount
+Grey Riding Elekk, Purple Riding Elekk | ridingelekk
+Magic Broom | broommount
+Onyxian Drake | onyxiamount
+Skeletal Raptor | skeletalraptormount
+Stormwrought Deathsteed | deathknightwc2mount
+Tel'Abim Gorilla | gorillamount
+
+
+[Clouds, this also changes the cloud pet] OFF
+Dalaran Rain Cloud, Sad Whimsyshire Cloud | whimsyshirecloudmount

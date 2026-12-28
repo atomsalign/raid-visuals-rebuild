@@ -1,0 +1,180 @@
+# Additions of this project, applied after the raid visuals mod.
+# Onyxia: Deep Breath. Each of the eight directions is its own spell, so each has its own shape.
+# The shape is a straight strip over all the fire, along her path, while she takes a deep breath.
+# The shapes come from extra/tools/make_breath.py.
+
+SpellVisualEffectName.dbc:
+  - type: insert
+    key: 4991
+    values:
+      Name: Deep Breath NS
+      FileName: Spells\DeepBreath_NS.m2
+      SpecialAttachPoint: 0.0
+      Scale: 1.0
+  - type: insert
+    key: 4992
+    values:
+      Name: Deep Breath SN
+      FileName: Spells\DeepBreath_SN.m2
+      SpecialAttachPoint: 0.0
+      Scale: 1.0
+  - type: insert
+    key: 4993
+    values:
+      Name: Deep Breath EW
+      FileName: Spells\DeepBreath_EW.m2
+      SpecialAttachPoint: 0.0
+      Scale: 1.0
+  - type: insert
+    key: 4994
+    values:
+      Name: Deep Breath WE
+      FileName: Spells\DeepBreath_WE.m2
+      SpecialAttachPoint: 0.0
+      Scale: 1.0
+  - type: insert
+    key: 4995
+    values:
+      Name: Deep Breath SENW
+      FileName: Spells\DeepBreath_SENW.m2
+      SpecialAttachPoint: 0.0
+      Scale: 1.0
+  - type: insert
+    key: 4996
+    values:
+      Name: Deep Breath NWSE
+      FileName: Spells\DeepBreath_NWSE.m2
+      SpecialAttachPoint: 0.0
+      Scale: 1.0
+  - type: insert
+    key: 4997
+    values:
+      Name: Deep Breath SWNE
+      FileName: Spells\DeepBreath_SWNE.m2
+      SpecialAttachPoint: 0.0
+      Scale: 1.0
+  - type: insert
+    key: 4998
+    values:
+      Name: Deep Breath NESW
+      FileName: Spells\DeepBreath_NESW.m2
+      SpecialAttachPoint: 0.0
+      Scale: 1.0
+
+SpellVisualKit.dbc:
+  - type: copy
+    key: 4849
+    values:
+      ID: 9191
+      BaseEffect: 4991
+  - type: copy
+    key: 4849
+    values:
+      ID: 9192
+      BaseEffect: 4992
+  - type: copy
+    key: 4849
+    values:
+      ID: 9193
+      BaseEffect: 4993
+  - type: copy
+    key: 4849
+    values:
+      ID: 9194
+      BaseEffect: 4994
+  - type: copy
+    key: 4849
+    values:
+      ID: 9195
+      BaseEffect: 4995
+  - type: copy
+    key: 4849
+    values:
+      ID: 9196
+      BaseEffect: 4996
+  - type: copy
+    key: 4849
+    values:
+      ID: 9197
+      BaseEffect: 4997
+  - type: copy
+    key: 4849
+    values:
+      ID: 9198
+      BaseEffect: 4998
+
+SpellVisual.dbc:
+  - type: copy
+    key: 4919
+    values:
+      ID: 9991
+      PrecastKit: 9191
+  - type: copy
+    key: 4919
+    values:
+      ID: 9992
+      PrecastKit: 9192
+  - type: copy
+    key: 4919
+    values:
+      ID: 9993
+      PrecastKit: 9193
+  - type: copy
+    key: 4919
+    values:
+      ID: 9994
+      PrecastKit: 9194
+  - type: copy
+    key: 4919
+    values:
+      ID: 9995
+      PrecastKit: 9195
+  - type: copy
+    key: 4919
+    values:
+      ID: 9996
+      PrecastKit: 9196
+  - type: copy
+    key: 4919
+    values:
+      ID: 9997
+      PrecastKit: 9197
+  - type: copy
+    key: 4919
+    values:
+      ID: 9998
+      PrecastKit: 9198
+
+Spell.dbc:
+  - type: update # north to south
+    key: 17086
+    values:
+      SpellVisualID_1: 9991
+  - type: update # south to north
+    key: 18351
+    values:
+      SpellVisualID_1: 9992
+  - type: update # east to west
+    key: 18576
+    values:
+      SpellVisualID_1: 9993
+  - type: update # west to east
+    key: 18609
+    values:
+      SpellVisualID_1: 9994
+  - type: update # southeast to northwest
+    key: 18564
+    values:
+      SpellVisualID_1: 9995
+  - type: update # northwest to southeast
+    key: 18584
+    values:
+      SpellVisualID_1: 9996
+  - type: update # southwest to northeast
+    key: 18596
+    values:
+      SpellVisualID_1: 9997
+  - type: update # northeast to southwest
+    key: 18617
+    values:
+      SpellVisualID_1: 9998

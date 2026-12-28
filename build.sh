@@ -28,7 +28,15 @@ work/mkassets "$P/raid-visuals-assets.mpq" work/includes work/edits.txt
 x86_64-w64-mingw32-windres -I src src/app.rc -O coff -o work/app.o
 $CXXWIN -std=c++17 -O2 -s -static -Iwork/storm/src src/rebuild.cpp work/app.o work/win/libStormLib.a -o "$P/Rebuild raid visuals.exe"
 sed 's/$/\r/' release-readme.txt > "$P/README.txt"
-cp LICENSE "$P/LICENSE.txt"; cp work/storm/LICENSE "$P/StormLib LICENSE.txt"
+button() { # name, options, then the lines it shows
+  local f="$P/$1.bat" o="$2"; shift 2
+  { printf '@echo off\ncd /d "%%~dp0"\n'; for l in "$@"; do echo "echo $l"; done; printf 'echo.\n"Rebuild raid visuals.exe" %s\n' "$o"; } | sed 's/$/\r/' > "$f"; }
+button "Rebuild with chicken mounts and raid visuals" "--chickens" "RAID VISUALS + CHICKEN MOUNTS" "Raid visuals: yes. Chicken mounts: yes, the ones in chicken-mounts.txt. Fixes for HD mods: yes."
+button "Rebuild with chicken mounts only" "--chickens --no-visuals" "CHICKEN MOUNTS ONLY" "Raid visuals: no. Chicken mounts: yes, the ones in chicken-mounts.txt. Fixes for HD mods: yes."
+button "Rebuild with HD fixes only" "--no-visuals" "HD FIXES ONLY" "Raid visuals: no. Chicken mounts: no. Fixes for HD mods: yes."
+button "Rebuild with your old patch (undo)" "--undo" "UNDO LAST CHANGE" "This puts your previous patch-O back. Run it again to go back another step."
+sed 's/$/\r/' extra/chicken-mounts.txt > "$P/chicken-mounts.txt"
+mkdir -p "$P/licenses"; cp LICENSE "$P/licenses/Raid visuals rebuild.txt"; cp work/storm/LICENSE "$P/licenses/StormLib.txt"
 if x86_64-w64-mingw32-objdump -p "$P/Rebuild raid visuals.exe" | grep -iE 'DLL Name: *(wininet|winhttp|ws2_32|urlmon)'; then
   echo "The program links internet code, stopping." >&2; exit 1
 fi

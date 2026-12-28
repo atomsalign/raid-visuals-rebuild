@@ -111,18 +111,32 @@ static vector<Edit> parseEdits(const vector<char>&d){vector<Edit>out;std::istrin
 
 static fs::path findData(fs::path p){for(;;){for(auto q:{p/"Data",p}){std::error_code e;if(fs::exists(q/"patch.MPQ",e)&&fs::exists(q/"dbc.MPQ",e))return q;}if(!p.has_parent_path()||p==p.parent_path())return{};p=p.parent_path();}}
 
+// Puts the previous patch-O back. The current one is kept too, under another name.
+static int goBack(const fs::path&data){
+  fs::path now=data/"patch-O.mpq",dir=data.parent_path()/"Raid visuals backup",last;std::error_code ec;
+  for(auto&e:fs::directory_iterator(data))if(low(e.path().filename().string())=="patch-o.mpq")now=e.path();
+  if(fs::exists(dir))for(auto&e:fs::directory_iterator(dir)){string n=e.path().filename().string();if(n.rfind("patch-O 2",0)==0&&n.size()>4&&low(n.substr(n.size()-4))==".mpq"&&(last.empty()||n>last.filename().string()))last=e.path();}
+  if(last.empty()&&!fs::exists(now)){say("There is no patch-O and no backup, so there is nothing to undo.");return 0;}
+  fs::create_directories(dir);char ts[32];time_t n=time(nullptr);strftime(ts,sizeof ts,"%Y-%m-%d %H%M%S",localtime(&n));fs::path kept=dir/(string("undone patch-O ")+ts+".mpq");bool had=fs::exists(now);
+  if(had){fs::rename(now,kept,ec);if(ec)throw std::runtime_error("cannot move patch-O.mpq. Close the game and try again.");say("Your current patch-O is saved as: %s",kept.string().c_str());}
+  if(last.empty()){say("\nDone. There was no older patch-O, so you have none now.");return 0;}
+  fs::rename(last,now,ec);if(ec){std::error_code e2;if(had)fs::rename(kept,now,e2);throw std::runtime_error("cannot put the old patch back. Nothing was changed.");}
+  say("\nDone. This one is back in place: %s",last.filename().string().c_str());return 0;}
+
 static int run(int argc,char**argv){
   fs::path exe=fs::absolute(argv[0]).parent_path();
 #ifdef _WIN32
   {char b[MAX_PATH];if(GetModuleFileNameA(nullptr,b,MAX_PATH))exe=fs::path(b).parent_path();}
 #endif
-  bool check=false;fs::path given;for(int i=1;i<argc;i++){if(string(argv[i])=="--check")check=true;else given=argv[i];}
+  bool check=false,chickens=false,visuals=true,undo=false;fs::path given;for(int i=1;i<argc;i++){if(string(argv[i])=="--check")check=true;else if(string(argv[i])=="--chickens")chickens=true;else if(string(argv[i])=="--no-visuals")visuals=false;else if(string(argv[i])=="--undo")undo=true;else given=argv[i];}
   g_log=fopen((exe/"rebuild-log.txt").string().c_str(),"w");
-  say("Raid visuals rebuild 1.1.1 for WoW 1.12.1 (raid visuals 1.4.18, plus 1 by this project)\n");
+  say("Raid visuals rebuild 1.2.0 for WoW 1.12.1 (raid visuals 1.4.18, plus 2 by this project)\n");
   fs::path data=findData(given.empty()?exe:fs::absolute(given));
   while(data.empty()){printf("Game folder not found next to this tool.\nPaste the path of your 1.12.1 game folder and press Enter: ");fflush(stdout);string s;if(!std::getline(std::cin,s)||s.empty())return 1;s.erase(std::remove(s.begin(),s.end(),'"'),s.end());data=findData(fs::path(s));}
   g_root=data.parent_path().string();
   say("Game data: %s\n",data.string().c_str());
+  if(undo)return goBack(data);
+  say("Raid visuals: %s. Chicken mounts: %s. Fixes for HD mods: yes, if you have them.\n",visuals?"yes":"no",chickens?"yes":"no");
 
   // The client loads dbc.MPQ, patch.MPQ, then patch-?.MPQ (one character), later names winning.
   vector<std::pair<int,fs::path>> list;fs::path target=data/"patch-O.mpq";bool haveO=false;
@@ -134,7 +148,7 @@ static int run(int argc,char**argv){
   for(auto&p:list){Mpq m;if(!m.open(p.second))throw std::runtime_error("Cannot open "+p.second.string()+". Close the game and any MPQ editor, then try again.");m.letter=p.first>'9'+2;(p.first<O?under:over).push_back(m);}
   if(haveO&&!old.open(target))throw std::runtime_error("Cannot open your current patch-O.mpq. Close the game and any MPQ editor, then try again.");
   fs::path ap=exe/"raid-visuals-assets.mpq";if(!assets.open(ap))throw std::runtime_error("raid-visuals-assets.mpq is missing. Unzip the whole folder first.");
-  auto edits=parseEdits(assets.read("edits.txt"));
+  auto edits=parseEdits(assets.read("edits.txt"));if(!visuals)edits.clear();
 
   std::map<string,vector<char>> result;size_t added=0;size_t repaired=0;Dbc models,srvModels,items;
   for(auto&t:TABLES){string f=dbcPath(t.name);const Mpq*base=nullptr,*server=nullptr;
@@ -158,10 +172,10 @@ static int run(int argc,char**argv){
       else if(d.id.count(r[0])){if(!own.count(r[0]))warn("the server now uses %s %u itself; that visual is skipped",t.name,r[0]);continue;}
       else{own.insert(r[0]);d.push(r);}
       applied++;}
-    if(t.keepExtras&&havePrev){auto x=fill(d,prev,t);if(!x.empty())say("   + %zu extra rows kept from your current patch-O (HD models/sounds)",x.size());}
+    if(visuals&&t.keepExtras&&havePrev){auto x=fill(d,prev,t);if(!x.empty())say("   + %zu extra rows kept from your current patch-O (HD models/sounds)",x.size());}
     for(auto&r:srv.rows)if(!d.id.count(r[0]))throw std::runtime_error("internal check failed: a server row went missing");
-    note("   %d visual edits applied",applied);result[f]=d.bytes();if(string(t.name)=="CreatureModelData"){models=d;srvModels=srv;}
-    for(auto&m:over)if(m.has(f)){Dbc o=Dbc::parse(m.read(f),m.name);int n=0;for(auto&r:srv.rows)n+=!o.id.count(r[0]);warn("%s loads after patch-O and replaces this table, so these %d visual edits do nothing%s",m.name.c_str(),applied,n?(". It also hides "+std::to_string(n)+" server rows").c_str():"");}
+    note("   %d visual edits applied",applied);if(visuals||!hd.empty())result[f]=d.bytes();if(string(t.name)=="CreatureModelData"){models=d;srvModels=srv;}
+    for(auto&m:over)if(m.has(f)){Dbc o=Dbc::parse(m.read(f),m.name);int n=0;for(auto&r:srv.rows)n+=!o.id.count(r[0]);if(n)warn("%s loads after patch-O and replaces this table, so these %d visual edits do nothing. It also hides %d server rows",m.name.c_str(),applied,n);else if(applied)say("   (%s brings its own version of this list, so %d small edits of the raid visuals are not used. Nothing to fix.)",m.name.c_str(),applied);}
   }
   // The original models and skins are in archives without tables. Without them nothing could be judged.
   vector<Mpq> game;struct GameCloser{vector<Mpq>&v;~GameCloser(){for(auto&m:v)m.close();}}gameCloser{game};int core=0;
@@ -213,26 +227,95 @@ static int run(int argc,char**argv){
       for(auto&p:PRINTS){auto i=models.id.find(p.model);if(i==models.id.end()||!pics.id.count(p.picture))continue;auto&r=models.rows[i->second];if(r[6]!=0||pics.id.count(0))continue;
         r[6]=p.picture;memcpy(&r[7],&p.length,4);memcpy(&r[8],&p.width,4);note("     footprints set for model %u  %s",p.model,models.text(r[2]).c_str());n++;}
       if(n){say("Footprints: %d creatures without a valid footprint now have one",n);result[dbcPath("CreatureModelData")]=models.bytes();}}}
+  // Hair: a character with a style or color that the HD characters do not know is drawn bald. Colors come
+  // back from the server. A missing style borrows an existing HD style of the same race and gender, because
+  // the HD model has no shape for it. Existing entries are never changed.
+  {const string fg=dbcPath("CharHairGeosets"),fs_=dbcPath("CharSections");auto pick=[&](const string&f,const Mpq*&base,const Mpq*&server){bool late=false;for(auto&m:under)if(m.has(f)){base=&m;if(!m.letter)server=&m;}for(auto&m:over)late|=m.has(f);return base&&server&&base!=server&&!late;};
+    const Mpq*gb=nullptr,*gs=nullptr,*cb=nullptr,*cs=nullptr;if(pick(fg,gb,gs)&&pick(fs_,cb,cs)){
+      Dbc g=Dbc::parse(gb->read(fg),gb->name+": CharHairGeosets"),sg=Dbc::parse(gs->read(fg),gs->name+": CharHairGeosets"),c=Dbc::parse(cb->read(fs_),cb->name+": CharSections"),sc=Dbc::parse(cs->read(fs_),cs->name+": CharSections");
+      if(g.fields==6&&sg.fields==6&&c.fields==10&&sc.fields==10){typedef std::array<u32,3> K3;typedef std::array<u32,4> K4;
+        std::map<K3,u32> shape;std::map<K4,vector<u32>> mine,theirs;std::map<K3,std::set<u32>> colors;u32 gid=0,cid=0;
+        for(auto&r:g.rows){shape[{r[1],r[2],r[3]}]=r[4];gid=std::max(gid,r[0]);}for(auto&r:c.rows){cid=std::max(cid,r[0]);if(r[3]==3)mine[{r[1],r[2],r[4],r[5]}]=r;}
+        for(auto&r:sc.rows)if(r[3]==3){theirs[{r[1],r[2],r[4],r[5]}]=r;colors[{r[1],r[2],r[4]}].insert(r[5]);}
+        // styles of a race and gender that show real hair and have pictures
+        std::map<std::array<u32,2>,vector<u32>> spare;for(auto&r:g.rows)if(r[4]>1&&!r[5]){bool pics=false;for(auto&m:mine)if(m.first[0]==r[1]&&m.first[1]==r[2]&&m.first[2]==r[3]){pics=true;break;}if(pics)spare[{r[1],r[2]}].push_back(r[3]);}
+        std::map<K3,u32> stand;std::map<string,string> hairs;std::map<string,std::map<string,vector<u32>>> faces;auto who=[](u32 race,u32 sex){static const char*N[]={"","human","orc","dwarf","night elf","undead","tauren","gnome","troll","goblin","high elf"};return (race<11?string(N[race]):"race "+std::to_string(race))+(sex?" women":" men");};std::map<std::array<u32,2>,size_t> turn;int styles=0,cols=0,bare=0;
+        std::map<string,u32> widths;auto width=[&](const string&n)->u32{string f=low(n);auto i=widths.find(f);if(i!=widths.end())return i->second;u32 w=0;for(size_t q=files.all.size();q-->0;)if(files.all[q]->has(f)){try{auto d=files.all[q]->read(f);if(d.size()>20&&!memcmp(d.data(),"BLP2",4))memcpy(&w,&d[12],4);}catch(...){}break;}return widths[f]=w;};
+        for(auto&r:sg.rows){K3 k{r[1],r[2],r[3]};if(shape.count(k))continue;auto&v=spare[{r[1],r[2]}];if(v.empty())continue;u32 use=v[turn[{r[1],r[2]}]++%v.size()];
+          g.push({++gid,r[1],r[2],r[3],shape[{r[1],r[2],use}],0});stand[k]=use;styles++;hairs[who(r[1],r[2])]+=(hairs[who(r[1],r[2])].empty()?"":", ")+std::to_string(r[3])+" as "+std::to_string(use);}
+        for(auto&x:colors){const K3&k=x.first;auto st=stand.find(k);u32 from=st==stand.end()?k[2]:st->second;if(st==stand.end()&&!shape.count(k))continue;
+          for(u32 col:x.second){if(mine.count({k[0],k[1],k[2],col}))continue;vector<u32> row;auto a=mine.find({k[0],k[1],from,col});
+            if(a!=mine.end())row=a->second;else{auto t=theirs.find({k[0],k[1],from,col});if(t==theirs.end())continue;row=t->second;string pic[3];for(int i=0;i<3;i++)pic[i]=sc.text(row[6+i]);
+                // The scalp is painted onto the face. A picture of another size than the mod's own would spoil the
+                // whole skin, so then it is left out: the hair covers that spot.
+                const vector<u32>*ref=nullptr;for(auto&m:mine)if(m.first[0]==k[0]&&m.first[1]==k[1]&&m.first[2]==from){ref=&m.second;break;}
+                for(int i=1;i<3;i++)if(!pic[i].empty()){u32 w=width(pic[i]),want=ref?width(c.text((*ref)[6+i])):0;if(!w||w!=want){pic[i].clear();bare++;}}
+                for(int i=0;i<3;i++)row[6+i]=c.add(pic[i]);}
+            row[0]=++cid;row[4]=k[2];row[5]=col;
+            // The game reads this list in blocks: every race, gender and part must stay together, and every
+            // style within it. An entry outside its block makes the game forget the whole block.
+            size_t at=0;bool style=false;for(size_t i=0;i<c.rows.size();i++){auto&r=c.rows[i];if(r[1]!=k[0]||r[2]!=k[1]||r[3]!=3)continue;if(r[4]==k[2]){at=i+1;style=true;}else if(!style)at=i+1;}
+            if(!at)continue;c.rows.insert(c.rows.begin()+at,row);cols++;}}
+        // Skins, faces and underwear for players: only when the mod itself has every picture, but forgot the entry.
+        // Colors are numbered without gaps, so an entry is only added when it is the next one in line.
+        int looked=0;std::set<u32> tried;for(bool again=true;again;){again=false;for(auto&r:sc.rows){if(r[3]!=0&&r[3]!=1&&r[3]!=4)continue;if(r[9]&1||tried.count(r[0]))continue;
+            size_t at=0,n=0;std::set<u32> vars;bool have=false;size_t end=0;for(size_t q=0;q<c.rows.size();q++){auto&x=c.rows[q];if(x[1]!=r[1]||x[2]!=r[2]||x[3]!=r[3])continue;end=q+1;vars.insert(x[4]);if(x[4]!=r[4])continue;if(x[9]&1){if(!at)at=q;continue;}n++;at=q+1;have|=x[5]==r[5];}
+            if(have||!end){tried.insert(r[0]);continue;}if(r[5]!=n||(!vars.count(r[4])&&r[4]!=vars.size()))continue;if(!vars.count(r[4]))at=end;
+            tried.insert(r[0]);bool pics=false,all=true;for(int q=6;q<9;q++){string t=sc.text(r[q]);if(t.empty())continue;pics=true;all&=cb->has(t);}if(!pics||!all)continue;
+            vector<u32> row=r;row[0]=++cid;for(int q=6;q<9;q++)row[q]=c.add(sc.text(r[q]));c.rows.insert(c.rows.begin()+at,row);looked++;again=true;
+            faces[who(r[1],r[2])][r[3]==0?"skin colors":r[3]==1?"faces":"underwear"].push_back(r[3]==1?r[4]*1000+r[5]:r[5]);}}
+        // The same check the game does while loading. If it fails there, no character has a skin.
+          std::set<std::array<u32,4>> shut;std::set<std::array<u32,3>> blocks;std::array<u32,3> block{~0u,0,0};u32 last=0,count=1;bool order=true;
+          for(auto&r:c.rows){std::array<u32,3> b{r[1],r[2],r[3]};if(b!=block){order&=blocks.insert(b).second;block=b;last=r[4];count=1;shut.insert({b[0],b[1],b[2],r[4]});}
+            if(r[4]!=last){count++;order&=shut.insert({b[0],b[1],b[2],r[4]}).second;}order&=last<count;last=r[4];}
+        if(!order)warn("The hair repair was skipped: the character list of %s has an unusual order.",cb->name.c_str());
+        else if(styles||cols||looked){for(auto&x:hairs)note("     hairstyles, %s: %s",x.first.c_str(),x.second.c_str());for(auto&x:faces)for(auto&y:x.second)note("     %s, %s: %zu added",y.first.c_str(),x.first.c_str(),y.second.size());say("Hair: %d hairstyles that %s lacks now borrow one of its own, %d style and color entries added",styles,gb->name.c_str(),cols);note("     %d scalp pictures left out because of their size",bare);if(looked)say("Looks: %d skins, faces and underwear that %s has pictures for, but not in its list",looked,cb->name.c_str());
+          result[fg]=g.bytes();result[fs_]=c.bytes();}
+      }else note("   (hair skipped: unknown layout)");}}
+  // Optional: newer mounts that some players find out of place look like the chicken mount of the game itself.
+  // Only with --chickens, and only for the mounts in chicken-mounts.txt. Chickens from another mod under patch-O are
+  // undone first, so nobody gets them by accident.
+  {const string f=dbcPath("CreatureDisplayInfo");const Mpq*late=nullptr,*last=nullptr,*server=nullptr;for(auto&m:over)if(m.has(f))late=&m;for(auto&m:under)if(m.has(f)){last=&m;if(!m.letter)server=&m;}
+    auto file=[](const Dbc&t,const vector<u32>&r)->string{auto i=t.id.find(r[1]);if(i==t.id.end())return "";string p=low(t.text(t.rows[i->second][2]));size_t a=p.rfind('\\'),b=p.rfind('.');a=a==string::npos?0:a+1;return p.substr(a,b==string::npos||b<a?string::npos:b-a);};
+    if(late){if(chickens)warn("No chickens: %s loads after patch-O and replaces the creature list. Remove that file and run this again.",late->name.c_str());}
+    else if(last&&models.fields==16&&srvModels.fields==16){Dbc d=result.count(f)?Dbc::parse(result[f],f):Dbc::parse(last->read(f),last->name+": CreatureDisplayInfo");
+      if(d.fields==12){bool changed=false;
+        if(server&&last!=server){Dbc sd=Dbc::parse(server->read(f),server->name+": CreatureDisplayInfo");int n=0;
+          if(sd.fields==12)for(auto&r:d.rows){auto i=sd.id.find(r[0]);if(i==sd.id.end())continue;auto&o=sd.rows[i->second];if(file(models,r)!="chickenmount"||file(srvModels,o)=="chickenmount"||!models.id.count(o[1]))continue;
+            n++;r=o;for(int c=6;c<10;c++)r[c]=d.add(sd.text(o[c]));changed=true;}
+          if(n&&!chickens)warn("%s turns %d mount looks into chickens. This run brings the mounts back. Do you want chickens? Run one of the chicken .bat files.",last->name.c_str(),n);
+          if(n)say("     Do you use Project Reforged? Then %s has to be the one from Project Reforged, not the chicken patch.",last->name.c_str());}
+        if(chickens){std::map<string,int> want;std::ifstream in(exe/"chicken-mounts.txt");string l;bool group=true;while(std::getline(in,l)){size_t a=l.find_first_not_of(" \t\r\xef\xbb\xbf");if(a==string::npos||l[a]=='#')continue;
+            if(l[a]=='['){size_t e=l.rfind(']');std::istringstream word(low(e==string::npos?"":l.substr(e+1)));string w;word>>w;if(w!="on"&&w!="off")warn("chicken-mounts.txt: write ON or OFF behind %s",l.substr(a,e==string::npos?string::npos:e-a+1).c_str());group=w=="on";continue;}
+            if(!group&&l[a]!='+')continue;size_t p=l.rfind('|');if(p==string::npos)continue;std::istringstream part(low(l.substr(p+1)));string one;while(part>>one)want[one]=0;}
+          vector<u32> bird;for(auto&r:d.rows)if(bird.empty()&&file(models,r)=="chickenmount")bird=r;int n=0;
+          if(want.empty())warn("No chickens: chicken-mounts.txt is missing or has no mount turned on.");else if(bird.empty())warn("No chickens: this game has no chicken mount.");
+          else{auto folder=[&](const vector<u32>&r)->string{auto i=models.id.find(r[1]);if(i==models.id.end())return "";string p=low(models.text(models.rows[i->second][2]));size_t a=p.rfind('\\');if(a==string::npos||!a)return "";size_t c=p.rfind('\\',a-1);return p.substr(c==string::npos?0:c+1,a-(c==string::npos?0:c+1));};
+            for(auto&r:d.rows){string x=file(models,r);if(x.empty()||x=="chickenmount")continue;auto w=want.find(folder(r)+"\\"+x);if(w==want.end())w=want.find(x);if(w==want.end())w=want.find(x+"#"+std::to_string(r[0]));if(w==want.end())continue;note("     chicken: display %u was %s",r[0],w->first.c_str());u32 id=r[0];r=bird;r[0]=id;w->second++;n++;}
+            for(auto&w:want)if(!w.second)note("     chicken-mounts.txt: no mount called %s in this game",w.first.c_str());
+            say("Chickens: %d mount looks are chickens now. To bring the mounts back, run %s.",n,visuals?"\"Rebuild raid visuals.exe\"":"\"Rebuild with HD fixes only.bat\"");changed|=n>0;}}
+        if(changed)result[f]=d.bytes();}}}
   // Every other table that a mod replaces: report only.
   say("\nChecking your other mods...");vector<const Mpq*> all;for(auto&m:under)all.push_back(&m);for(auto&m:over)all.push_back(&m);bool stale=false;
   std::map<string,vector<const Mpq*>> where;for(auto*m:all){SFILE_FIND_DATA fd;HANDLE h=SFileFindFirstFile(m->h,"*.dbc",&fd,nullptr);if(h){do where[low(fd.cFileName)].push_back(m);while(SFileFindNextFile(h,&fd));SFileFindClose(h);}}
-  std::set<string> done;for(auto&r:result)done.insert(low(r.first));for(auto&t:REPAIRS)done.insert(low(dbcPath(t.name)));
+  std::set<string> done;for(auto&r:result){bool look=false;for(auto&k:LOOKS)look|=low(r.first)==k.file;if(!look)done.insert(low(r.first));}for(auto&t:REPAIRS)done.insert(low(dbcPath(t.name)));
   std::map<string,int> looks;
   for(auto&w:where){if(done.count(w.first))continue;const Mpq*s=nullptr,*l=nullptr;for(auto*m:w.second)(m->letter?l:s)=m;if(!s||!l)continue;
-    try{Dbc a=Dbc::parse(s->read(w.first),s->name),b=Dbc::parse(l->read(w.first),l->name);const Looks*k=nullptr;for(auto&x:LOOKS)if(w.first==x.file&&a.fields==x.fields&&b.fields==x.fields)k=&x;
+    try{Dbc a=Dbc::parse(s->read(w.first),s->name),b=Dbc::parse(l->read(w.first),l->name);for(auto&x:result)if(low(x.first)==w.first)b=Dbc::parse(x.second,x.first);const Looks*k=nullptr;for(auto&x:LOOKS)if(w.first==x.file&&a.fields==x.fields&&b.fields==x.fields)k=&x;
       if(k){std::set<vector<u32>> have,gone;auto key=[&](const vector<u32>&r){vector<u32> o;for(int c:k->key)o.push_back(r[c]);return o;};for(auto&r:b.rows)have.insert(key(r));for(auto&r:a.rows)if(!have.count(key(r)))gone.insert(key(r));
         if(!gone.empty()){looks[l->name]+=(int)gone.size();note("     %s lacks %zu looks in %s",l->name.c_str(),gone.size(),w.first.c_str());}continue;}
       vector<u32> h;for(auto&r:a.rows)if(!b.id.count(r[0]))h.push_back(r[0]);
       if(!h.empty()&&w.first=="dbfilesclient\\helmetgeosetvisdata.dbc"&&items.fields==23){std::set<u32> used;for(auto&r:items.rows){used.insert(r[12]);used.insert(r[13]);}bool any=false;for(u32 x:h)any|=used.count(x)>0;
         if(!any){note("     %s lacks %zu rows in %s. No item uses them, so nothing is missing.",l->name.c_str(),h.size(),w.first.c_str());continue;}}
       if(!h.empty()){stale=true;warn("%s hides %zu server rows in %s",l->name.c_str(),h.size(),w.first.c_str());noteIds("hidden",h);}}catch(std::exception&e){note("   (skipped %s: %s)",w.first.c_str(),e.what());}}
-  for(auto&x:looks){stale=true;warn("%s has its own list of character looks, without %d newer hair, skin and face entries.",x.first.c_str(),x.second);say("     Left alone on purpose: the character models of that mod may not have them.");}
-  if(!stale)say("   none found");
+  for(auto&x:looks)say("   (%s does not know %d newer looks, such as beards. The tool leaves those alone.)",x.first.c_str(),x.second);
+  if(!stale)say("   No problems found.");
   if(check){say("\nCheck only: nothing was changed.");return 0;}
 
-  fs::path tmp=data/"patch-O.rebuild.tmp";std::error_code ec;assets.close();fs::copy_file(ap,tmp,fs::copy_options::overwrite_existing);fs::permissions(tmp,fs::perms::owner_write,fs::perm_options::add,ec);
-  try{HANDLE h;if(!SFileOpenArchive(tmp.string().c_str(),0,0,&h))throw std::runtime_error("cannot write the new patch");
-    bool ok=SFileRemoveFile(h,"edits.txt",0);
+  fs::path tmp=data/"patch-O.rebuild.tmp";std::error_code ec;assets.close();fs::remove(tmp,ec);if(visuals){fs::copy_file(ap,tmp,fs::copy_options::overwrite_existing);fs::permissions(tmp,fs::perms::owner_write,fs::perm_options::add,ec);}
+  try{HANDLE h;if(!(visuals?SFileOpenArchive(tmp.string().c_str(),0,0,&h):SFileCreateArchive(tmp.string().c_str(),MPQ_CREATE_LISTFILE|MPQ_CREATE_ATTRIBUTES|MPQ_CREATE_ARCHIVE_V1,64,&h)))throw std::runtime_error("cannot write the new patch");
+    bool ok=!visuals||SFileRemoveFile(h,"edits.txt",0);
+    if(!visuals){const string x="Made by Raid visuals rebuild, without the raid visuals.\r\n";result["patch-O.txt"]=vector<char>(x.begin(),x.end());}
     for(auto&r:result){HANDLE q;ok=ok&&SFileCreateFile(h,r.first.c_str(),0,(DWORD)r.second.size(),0,MPQ_FILE_COMPRESS|MPQ_FILE_REPLACEEXISTING,&q);if(!ok)break;ok=SFileWriteFile(q,r.second.data(),(DWORD)r.second.size(),MPQ_COMPRESSION_ZLIB);ok=SFileFinishFile(q)&&ok;}
     ok=SFileCloseArchive(h)&&ok;if(!ok)throw std::runtime_error("writing the new patch failed (is the disk full?)");
     Mpq v;if(!v.open(tmp))throw std::runtime_error("the new patch cannot be read back");bool same=true;try{for(auto&r:result)same=same&&v.read(r.first)==r.second;}catch(...){same=false;}v.close();if(!same)throw std::runtime_error("the new patch failed its check");
@@ -242,7 +325,7 @@ static int run(int argc,char**argv){
       fs::rename(tmp,target,ec);if(ec){std::error_code e2;fs::rename(b,target,e2);throw std::runtime_error("cannot put the new patch in place; your old one was put back");}}
     else fs::rename(tmp,target);
   }catch(...){fs::remove(tmp,ec);throw;}
-  say("\nDone. New %s is in place.",target.filename().string().c_str());say("Added %zu server rows that your mods lack, repaired %zu broken creatures, %d warning(s).",added,repaired,g_warnings);return 0;}
+  say("\nDone. New %s is in place.",target.filename().string().c_str());say("Added %zu server rows that your mods lack, repaired %zu broken creatures, %d warning(s).",added,repaired,g_warnings);say("\nThis patch-O only fits this game folder. Share the zip with friends, not this file.");return 0;}
 
 int main(int c,char**v){int r=1;try{r=run(c,v);}catch(std::exception&e){say("\nSTOPPED: %s\nYour current patch-O.mpq was not changed.",e.what());}
   if(g_log)fclose(g_log);
