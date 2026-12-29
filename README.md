@@ -34,11 +34,15 @@ The tool includes the raid visuals mod as it is, and adds visuals the mod lacks.
 | Ouro | Sand Blast | A yellow quarter circle of 40 yards in front of him | Not yet |
 | Eye of C'Thun | Dark Glare | An orange wedge where the beam starts, 3 seconds before. Then arrows on the side it turns to | Not yet |
 
-![The strip for Deep Breath, with an orange outline and arrows](images/onyxia-deep-breath.jpg)
+| Onyxia: Deep Breath |
+|---|
+| ![A strip with an orange outline and arrows](images/onyxia-breath-strip.jpg) |
 
-![The purple cone for Wing Buffet, with arrows away from the caster](images/drakes-wing-buffet.jpg)
+| Firemaw, Ebonroc and Flamegor: Wing Buffet |
+|---|
+| ![A purple cone with arrows away from the caster](images/drakes-wing-buffet.jpg) |
 
-| Whirlwind | Sweep | Dark Glare, turning left |
+| Battleguard Sartura: Whirlwind | Ouro: Sweep | Eye of C'Thun: Dark Glare |
 |---|---|---|
 | ![A red circle with eight curved blades](images/sartura-whirlwind.jpg) | ![A purple circle with arrows in all directions](images/ouro-sweep.jpg) | ![An orange wedge with a bright line and arrows on the left side](images/cthun-dark-glare.jpg) |
 
