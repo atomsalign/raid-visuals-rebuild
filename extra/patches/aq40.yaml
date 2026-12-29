@@ -1,0 +1,138 @@
+# Additions of this project, applied after the raid visuals mod.
+# Temple of Ahn'Qiraj: Battleguard Sartura, Ouro and the Eye of C'Thun.
+# The shapes come from extra/tools/make_aq40.py.
+
+SpellVisualEffectName.dbc:
+  - type: insert
+    key: 5010
+    values:
+      Name: Sartura Whirlwind
+      FileName: Spells\SarturaWhirl.m2
+      SpecialAttachPoint: 0.0
+      Scale: 1.0
+  - type: insert
+    key: 5011
+    values:
+      Name: Ouro Sweep
+      FileName: Spells\OuroSweep.m2
+      SpecialAttachPoint: 0.0
+      Scale: 1.0
+  - type: insert
+    key: 5012
+    values:
+      Name: Ouro Sand Blast
+      FileName: Spells\OuroSandBlast.m2
+      SpecialAttachPoint: 0.0
+      Scale: 1.0
+  - type: insert
+    key: 5013
+    values:
+      Name: Dark Glare left
+      FileName: Spells\GlareLeft.m2
+      SpecialAttachPoint: 0.0
+      Scale: 1.0
+  - type: insert
+    key: 5014
+    values:
+      Name: Dark Glare right
+      FileName: Spells\GlareRight.m2
+      SpecialAttachPoint: 0.0
+      Scale: 1.0
+  - type: insert
+    key: 5015
+    values:
+      Name: Dark Glare start
+      FileName: Spells\GlareStart.m2
+      SpecialAttachPoint: 0.0
+      Scale: 1.0
+
+SpellVisualKit.dbc:
+  - type: copy # Sartura spins: keeps the whirlwind on her chest and the sound
+    key: 6464
+    values:
+      ID: 9210
+      BaseEffect: 5010
+  - type: copy # Ouro winds up for Sweep: keeps his animation
+    key: 2229
+    values:
+      ID: 9211
+      BaseEffect: 5011
+  - type: copy # Sand Blast: he has no animation during this cast now
+    key: 2229
+    values:
+      ID: 9212
+      AnimID: 4294967295
+      BaseEffect: 5012
+  - type: copy # Dark Glare turns to the left: keeps the sound
+    key: 6481
+    values:
+      ID: 9213
+      BaseEffect: 5013
+  - type: copy # Dark Glare turns to the right
+    key: 6481
+    values:
+      ID: 9214
+      BaseEffect: 5014
+  - type: copy # 3 seconds before the beam: keeps the hands and the sound
+    key: 6491
+    values:
+      ID: 9215
+      BaseEffect: 5015
+
+SpellVisual.dbc:
+  - type: copy
+    key: 7428
+    values:
+      ID: 9970
+      StateKit: 9210
+  - type: copy
+    key: 7432
+    values:
+      ID: 9971
+      PrecastKit: 9211
+  - type: copy
+    key: 7431
+    values:
+      ID: 9972
+      PrecastKit: 9212
+  - type: copy
+    key: 7445
+    values:
+      ID: 9973
+      StateKit: 9213
+  - type: copy
+    key: 7445
+    values:
+      ID: 9974
+      StateKit: 9214
+  - type: copy
+    key: 7453
+    values:
+      ID: 9975
+      PrecastKit: 9215
+
+Spell.dbc:
+  - type: update # Sartura, Whirlwind
+    key: 26083
+    values:
+      SpellVisualID_1: 9970
+  - type: update # Ouro, Sweep
+    key: 26103
+    values:
+      SpellVisualID_1: 9971
+  - type: update # Ouro, Sand Blast
+    key: 26102
+    values:
+      SpellVisualID_1: 9972
+  - type: update # C'Thun, Rotate 360: the Eye turns to its left, against the clock seen from above
+    key: 26009
+    values:
+      SpellVisualID_1: 9973
+  - type: update # C'Thun, Rotate -360: to its right
+    key: 26136
+    values:
+      SpellVisualID_1: 9974
+  - type: update # C'Thun, Rotate Trigger: the Eye looks at the place where the beam starts
+    key: 26137
+    values:
+      SpellVisualID_1: 9975

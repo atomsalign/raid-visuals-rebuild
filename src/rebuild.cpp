@@ -111,6 +111,11 @@ static vector<Edit> parseEdits(const vector<char>&d){vector<Edit>out;std::istrin
 
 static fs::path findData(fs::path p){for(;;){for(auto q:{p/"Data",p}){std::error_code e;if(fs::exists(q/"patch.MPQ",e)&&fs::exists(q/"dbc.MPQ",e))return q;}if(!p.has_parent_path()||p==p.parent_path())return{};p=p.parent_path();}}
 
+// The version Windows shows for WoW.exe, such as 1.12.1.5875. Empty if there is no WoW.exe or no version in it.
+static string clientVersion(const fs::path&root,int&major,int&minor){std::error_code ec;fs::path exe;for(auto&e:fs::directory_iterator(root,ec))if(low(e.path().filename().string())=="wow.exe")exe=e.path();if(exe.empty())return "";
+  std::ifstream in(exe,std::ios::binary);string b((std::istreambuf_iterator<char>(in)),{});size_t at=b.find(string("\xbd\x04\xef\xfe\x00\x00\x01\x00",8));if(at==string::npos||at+16>b.size())return "";
+  u32 hi,lo;memcpy(&hi,&b[at+8],4);memcpy(&lo,&b[at+12],4);major=hi>>16;minor=hi&65535;if(!hi)return "";return std::to_string(major)+"."+std::to_string(minor)+"."+std::to_string(lo>>16)+"."+std::to_string(lo&65535);}
+
 // Puts the previous patch-O back. The current one is kept too, under another name.
 static int goBack(const fs::path&data){
   fs::path now=data/"patch-O.mpq",dir=data.parent_path()/"Raid visuals backup",last;std::error_code ec;
@@ -130,12 +135,16 @@ static int run(int argc,char**argv){
 #endif
   bool check=false,chickens=false,visuals=true,undo=false;fs::path given;for(int i=1;i<argc;i++){if(string(argv[i])=="--check")check=true;else if(string(argv[i])=="--chickens")chickens=true;else if(string(argv[i])=="--no-visuals")visuals=false;else if(string(argv[i])=="--undo")undo=true;else given=argv[i];}
   g_log=fopen((exe/"rebuild-log.txt").string().c_str(),"w");
-  say("Raid visuals rebuild 1.2.0 for WoW 1.12.1 (raid visuals 1.4.18, plus 2 by this project)\n");
+  say("Raid visuals rebuild 1.2.1 for WoW 1.12.1 (raid visuals 1.4.18, plus 7 by this project)\n");
   fs::path data=findData(given.empty()?exe:fs::absolute(given));
-  while(data.empty()){printf("Game folder not found next to this tool.\nPaste the path of your 1.12.1 game folder and press Enter: ");fflush(stdout);string s;if(!std::getline(std::cin,s)||s.empty())return 1;s.erase(std::remove(s.begin(),s.end(),'"'),s.end());data=findData(fs::path(s));}
+  while(data.empty()){printf("No 1.12.1 game folder found next to this tool.\nThis tool does not work with newer game versions, such as 1.14.2.\nPaste the path of your 1.12.1 game folder and press Enter: ");fflush(stdout);string s;if(!std::getline(std::cin,s)||s.empty())return 1;s.erase(std::remove(s.begin(),s.end(),'"'),s.end());data=findData(fs::path(s));}
   g_root=data.parent_path().string();
   say("Game data: %s\n",data.string().c_str());
   if(undo)return goBack(data);
+  int major=0,minor=0;string ver=clientVersion(data.parent_path(),major,minor);
+  if(ver.empty())say("Game version: unknown, because there is no readable WoW.exe in the game folder. This tool is for 1.12.1 only.");
+  else if(major!=1||minor!=12)throw std::runtime_error("your WoW.exe is version "+ver+". This tool only works with 1.12.1.");
+  else say("Game version: %s",ver.c_str());
   say("Raid visuals: %s. Chicken mounts: %s. Fixes for HD mods: yes, if you have them.\n",visuals?"yes":"no",chickens?"yes":"no");
 
   // The client loads dbc.MPQ, patch.MPQ, then patch-?.MPQ (one character), later names winning.
@@ -312,11 +321,19 @@ static int run(int argc,char**argv){
       if(!h.empty()){stale=true;warn("%s hides %zu server rows in %s",l->name.c_str(),h.size(),w.first.c_str());noteIds("hidden",h);}}catch(std::exception&e){note("   (skipped %s: %s)",w.first.c_str(),e.what());}}
   for(auto&x:looks)say("   (%s does not know %d newer looks, such as beards. The tool leaves those alone.)",x.first.c_str(),x.second);
   if(!stale)say("   No problems found.");
+  // The zones of this project come in two sizes. The normal game takes pictures up to 512 wide, VanillaHelpers raises that to 1024.
+  vector<string> large;if(visuals){SFILE_FIND_DATA x;HANDLE q=SFileFindFirstFile(assets.h,"Spells1024\\*",&x,nullptr);if(q){do large.push_back(x.cFileName);while(SFileFindNextFile(q,&x));SFileFindClose(q);}
+    // Active when a loader's list names it and the file is there. The list may give a full path; # switches a line off.
+    bool on=false;std::error_code e;fs::path home=data.parent_path();
+    for(const char*n:{"dlls.txt","dlls_local.txt"}){std::ifstream in(home/n);string l;while(std::getline(in,l)){size_t p=l.find_first_not_of(" \t\"\xEF\xBB\xBF");if(p==string::npos||l[p]=='#')continue;l=l.substr(p,l.find_last_not_of(" \t\r\"")-p+1);
+      size_t c=l.find_last_of("\\/");if(low(c==string::npos?l:l.substr(c+1))!="vanillahelpers.dll")continue;std::replace(l.begin(),l.end(),'\\','/');on|=fs::is_regular_file(home/l,e);}}
+    if(on)for(auto&f:large)result["Spells"+f.substr(10)]=assets.read(f);
+    say("Danger zones of this project: %s",on?"sharp pictures, because you use VanillaHelpers.":"normal pictures.");}
   if(check){say("\nCheck only: nothing was changed.");return 0;}
 
   fs::path tmp=data/"patch-O.rebuild.tmp";std::error_code ec;assets.close();fs::remove(tmp,ec);if(visuals){fs::copy_file(ap,tmp,fs::copy_options::overwrite_existing);fs::permissions(tmp,fs::perms::owner_write,fs::perm_options::add,ec);}
   try{HANDLE h;if(!(visuals?SFileOpenArchive(tmp.string().c_str(),0,0,&h):SFileCreateArchive(tmp.string().c_str(),MPQ_CREATE_LISTFILE|MPQ_CREATE_ATTRIBUTES|MPQ_CREATE_ARCHIVE_V1,64,&h)))throw std::runtime_error("cannot write the new patch");
-    bool ok=!visuals||SFileRemoveFile(h,"edits.txt",0);
+    bool ok=!visuals||SFileRemoveFile(h,"edits.txt",0);for(auto&f:large)ok=SFileRemoveFile(h,f.c_str(),0)&&ok;
     if(!visuals){const string x="Made by Raid visuals rebuild, without the raid visuals.\r\n";result["patch-O.txt"]=vector<char>(x.begin(),x.end());}
     for(auto&r:result){HANDLE q;ok=ok&&SFileCreateFile(h,r.first.c_str(),0,(DWORD)r.second.size(),0,MPQ_FILE_COMPRESS|MPQ_FILE_REPLACEEXISTING,&q);if(!ok)break;ok=SFileWriteFile(q,r.second.data(),(DWORD)r.second.size(),MPQ_COMPRESSION_ZLIB);ok=SFileFinishFile(q)&&ok;}
     ok=SFileCloseArchive(h)&&ok;if(!ok)throw std::runtime_error("writing the new patch failed (is the disk full?)");

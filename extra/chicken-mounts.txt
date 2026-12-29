@@ -22,7 +22,7 @@ Essence of Zalmos | wolfserpentmount2
 Heavenly Serpents (azure, jade, onyx, vermillion) | pandarenserpentgodmount
 Heavenly War Dragon | dragonchromaticmount
 Lunar Flying Snake, Lunar Serpent | lunarsnakemount
-Nordrassil Drake | drakemountemerald
+# Nordrassil Drake | drakemountemerald
 Other cloud serpents | pandarenserpentmount
 Old God serpents (C'Thun, Yogg-Saron, Ula-Tek, Unknown Gods) | nzothserpentmount
 Son of Deathwing | encrypted13
@@ -62,7 +62,7 @@ Invincible | wingedhorse
 Lightforged Dragonhawk | dragonhawkmountholy
 Lord of Ravens | ravenlordmount
 Lunar Steed of Good Fortune | lunarhorsemount
-Molten Corehound | corehoundmount
+# Molten Corehound | corehoundmount
 Moonwhisper Moth, Winterspring Moth | mothardenwealdmount
 Moonwhisper Sporebat | sporebat3mount
 Snowstorm | bearmountblizzard

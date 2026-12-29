@@ -1,0 +1,33 @@
+# Additions of this project, applied after the raid visuals mod.
+# Firemaw, Ebonroc and Flamegor: Wing Buffet, shown while they cast.
+# The shape comes from extra/tools/make_cone.py.
+
+SpellVisualEffectName.dbc:
+  - type: insert
+    key: 4989
+    values:
+      Name: Cone Wing Buffet
+      FileName: Spells\ConeWingBuffet.m2
+      SpecialAttachPoint: 0.0
+      Scale: 1.0
+
+SpellVisualKit.dbc:
+  - type: copy
+    key: 2189
+    values:
+      ID: 9190
+      AnimID: 4294967295 # no animation: the spell has none now
+      BaseEffect: 4989
+
+SpellVisual.dbc:
+  - type: copy
+    key: 4961
+    values:
+      ID: 9989
+      PrecastKit: 9190
+
+Spell.dbc:
+  - type: update # Wing Buffet
+    key: 23339
+    values:
+      SpellVisualID_1: 9989

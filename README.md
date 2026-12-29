@@ -27,11 +27,27 @@ The tool includes the raid visuals mod as it is, and adds visuals the mod lacks.
 | Boss | Spell | What you see | Tested in a raid |
 |---|---|---|---|
 | Grizikil, Karazhan 10 | Rain of Fire | A fire ring around the 20 yard range | Yes |
-| Onyxia | Deep Breath | A straight strip with arrows on the floor along her path | Not yet |
+| Onyxia | Deep Breath | A strip with arrows on the floor, in the direction she faces, while she flies | Not yet |
+| Firemaw, Ebonroc, Flamegor | Wing Buffet | A purple cone of 20 yards, with arrows for the knockback | Not yet |
+| Battleguard Sartura | Whirlwind | A red circle of 10 yards with spinning blades, as long as she spins | Not yet |
+| Ouro | Sweep | A purple circle of 30 yards, with arrows for the knockback | Not yet |
+| Ouro | Sand Blast | A yellow quarter circle of 40 yards in front of him | Not yet |
+| Eye of C'Thun | Dark Glare | An orange wedge where the beam starts, 3 seconds before. Then arrows on the side it turns to | Not yet |
 
-![The danger zone for Deep Breath: a strip with an orange outline and arrows](images/onyxia-deep-breath.jpg)
+![The strip for Deep Breath, with an orange outline and arrows](images/onyxia-deep-breath.jpg)
 
-The picture shows the zone in a test outside the raid. The Onyxia zone is experimental. It only works if your server announces the spell before the fire starts. No zone does not mean you are safe.
+![The purple cone for Wing Buffet, with arrows away from the caster](images/drakes-wing-buffet.jpg)
+
+| Whirlwind | Sweep | Dark Glare, turning left |
+|---|---|---|
+| ![A red circle with eight curved blades](images/sartura-whirlwind.jpg) | ![A purple circle with arrows in all directions](images/ouro-sweep.jpg) | ![An orange wedge with a bright line and arrows on the left side](images/cthun-dark-glare.jpg) |
+
+The pictures show tests on a player. Nobody tested the new zones on a boss yet, and the sizes come from the game files and open-source server code. No zone does not mean you are safe.
+
+- Colors: red and orange hurt, purple throws you back, yellow stuns.
+- Onyxia is experimental. The strip starts 17 seconds after takeoff and follows her during phase 2. Leave it when the emote or your boss addon warns for Deep Breath. On the paths between southeast and northwest, some fire lands up to 7 yards outside it.
+- Dark Glare is experimental. The arrows point the way the beam moves over the floor. The beam reaches further than the wedge.
+- Do you use VanillaHelpers? Then you get sharper pictures.
 
 Is a ring missing, in the wrong place or the wrong size? [Open an issue](../../issues/new) with a screenshot. Do you miss a ring for another boss? Add the name of the boss and the spell.
 
@@ -76,6 +92,7 @@ Run it again:
 
 - after each server update with new content
 - after you add, update or remove an HD mod
+- after you add, remove or switch off VanillaHelpers
 
 To undo it, run `Rebuild with your old patch (undo).bat`. Run it again to go back another step. Your old patches are in the `Raid visuals backup` folder.
 
@@ -101,6 +118,7 @@ Did you use a separate chicken patch? Remove it first. It replaces the whole cre
 
 ## Good to know
 
+- The tool checks the version of your `WoW.exe` first. With a client older or newer than 1.12, it stops and changes nothing.
 - Do not share your `patch-O.mpq`. It only fits your own game files. Without your HD mods, other players see checkered cubes. Share the zip.
 - `rebuild-log.txt` lists everything the tool added, repaired or skipped. Lines with `!` need your attention.
 - Do you use HD mods? Please share your `rebuild-log.txt` in an issue or on Discord. It does not contain the path of your game folder.
@@ -108,6 +126,7 @@ Did you use a separate chicken patch? Remove it first. It replaces the whole cre
 - HD character mods bring their own list of hair, skin and faces. The tool adds missing hair, and adds skins and faces if the mod has the pictures. It only reports the rest, such as some beards, because the HD models do not always have them.
 - Two hairstyles sometimes look the same with an HD mod. One of them borrows the shape of the other.
 - A mod with a letter after O loads after `patch-O` and wins. `patch-S` with HD sounds overrides 3 raid sounds this way. The tool reports it.
+- With VanillaHelpers, always start the game through your launcher, such as `VanillaFixes.exe`. The normal game only supports pictures up to 512 pixels, and the sharper ones have 1024.
 - Keep your usual `patch-O` in place when you run the tool. It keeps the extra HD models and sounds in it.
 - Windows sometimes shows a warning, because the program is unsigned. GitHub Actions builds each release from this source. The release notes link to the VirusTotal result for the .exe.
 - The program contains no networking code. It only works with files on your PC.

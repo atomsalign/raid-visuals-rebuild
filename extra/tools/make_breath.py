@@ -1,85 +1,56 @@
 #!/usr/bin/env python3
-"""Danger zones for Onyxia's Deep Breath: one model per direction.
+"""Danger zone for Onyxia's Deep Breath: one flat strip below her, in the direction she faces.
 
-The fire is a row of bursts at fixed spots, each with a 30 yard radius. Each zone is one straight strip with round ends
-that covers all of them. It follows the height of the floor.
-It hangs from the boss, who hovers about 20 yards above the floor and faces the opposite side.
-Each strip has its own picture: an outline, a light grid and arrows in the direction of her flight.
+The server only says in chat that she takes a deep breath, and a patch cannot react to that. So the strip belongs to her
+Hover buff: it is there during all of phase 2. Right after the emote she turns to her flight path, and the strip with her.
+The fire stays within 6 yards of that path and each burst has a 30 yard radius. Only two bursts on the diagonals
+(southeast to northwest and back) are 13 yards to the side.
+
+The picture holds one piece of 10 yards that repeats, and one round end. Both are half as wide as the strip and mirrored.
+make_cone.py and make_aq40.py use the functions of this file too.
 
 usage: make_breath.py OUTDIR      (needs numpy, pillow and shapely)
 """
-import json, math, struct, sys
+import struct, sys
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
-from shapely.geometry import LineString, Point, Polygon, box
-from shapely.ops import unary_union
-from shapely import affinity
+from shapely.geometry import Polygon, Point, box
 
-RADIUS = 31.0      # 30 yards, plus a margin
 SCALE = 1.9        # shapes grow with the boss: 1.8 or 2, depending on the server
-ABOVE = 0.7        # yards above the floor
-data = json.loads((Path(__file__).parent / "breath.json").read_text())
-floor = np.array(data["floor"])
-
-
-def height(xy):
-    """Smooth floor height: weighted average of the nearest known spots."""
-    d2 = ((xy[:, None, :] - floor[None, :, :2]) ** 2).sum(-1)
-    w = np.exp(-d2 / (2 * 5.0 ** 2)) + 1e-9 / (d2 + 1)
-    return (w * floor[None, :, 2]).sum(1) / w.sum(1)
-
-
-def strip(spell):
-    """A straight strip over all fire, with her flight path as the middle line, seen from the boss."""
-    (sx, sy, _), (ex, ey, _) = spell["start"], spell["end"]
-    fire = np.array(spell["fire"])[:, :2] - [sx, sy]
-    flight = math.atan2(ey - sy, ex - sx)
-    along = fire @ [math.cos(flight), math.sin(flight)]
-    side = fire @ [-math.sin(flight), math.cos(flight)]
-    return flight, float(along.min()), float(along.max()), float(np.abs(side).max()) + RADIUS
-
-
+BELOW = 21.0       # yards from her feet to the floor. It is 19 to 24, depending on the place
+HALF = 38.0        # half the width
+LAST = 150.0       # the middle of the far round end. From north to south the fire goes on into the entrance
+PIECE = 10.0       # yards, the length of the piece that repeats
+MIDDLE = 1.5       # yards of picture past the middle line, so the halves join without a seam
+PAD = 2.0          # yards of extra picture around each piece, for the same reason
+EDGE = 1.0         # yards of empty picture outside the outline
+WAIT = 17.0        # seconds before the strip shows. Nefarian has the same buff for 14 seconds, her first breath comes after 20
+MINUTES = 30       # how long the strip stays. The game starts it again after that
 RED, LIGHT = (225, 45, 35), (255, 125, 70)
-SIZE, FINE = 512, 4                        # picture size, and how much larger it is drawn first
+SIZE = 512
+SOFT = 0.75        # pixels
 
 
-def picture(first, last, half):
-    """One picture for the whole strip, with the strip lying along x. Returns it with the rectangle it covers, in yards."""
-    a = LineString([(first, 0), (last, 0)]).buffer(half, 64)
-    x0, y0, x1, y1 = a.buffer(2).bounds
-    n = SIZE * FINE
-    px = lambda g: [((x - x0) / (x1 - x0) * n, (y - y0) / (y1 - y0) * n) for x, y in g.coords]
-    layer = np.zeros((n, n), np.float32)                       # how visible
-    glow = np.zeros((n, n), np.float32)                        # red to light
+def sizes(outdir):
+    """The normal game takes pictures up to 512. With VanillaHelpers it takes 1024: those go in their own folder."""
+    sharp = outdir.parent / "Spells1024"
+    sharp.mkdir(exist_ok=True)
+    return (512, outdir), (1024, sharp)
 
-    def paint(shape, strength, light):
-        img = Image.new("L", (n, n))
-        draw = ImageDraw.Draw(img)
-        for g in getattr(shape, "geoms", [shape]):
-            if g.is_empty or g.geom_type != "Polygon":
-                continue
-            draw.polygon(px(g.exterior), fill=255)
-            for hole in g.interiors:
-                draw.polygon(px(hole), fill=0)
-        m = np.asarray(img, np.float32) / 255
-        layer[:] = np.maximum(layer, m * strength)
-        glow[:] = np.where(m > 0, np.maximum(glow, light), glow)
 
-    paint(a, 0.07, 0.0)                                                     # fill
-    for i in range(1, 9):                                                   # soft inner edge
-        paint(a.difference(a.buffer(-0.5 * i)), 0.07 + 0.012 * (9 - i), 0.0)
-    inside = a.buffer(-5.0)
-    lines = [box(x - 0.14, y0, x + 0.14, y1) for x in np.arange(math.ceil(x0 / 10) * 10, x1, 10)]
-    lines += [box(x0, y - 0.14, x1, y + 0.14) for y in range(-40, 41, 10)]
-    paint(unary_union(lines).intersection(inside), 0.20, 0.0)               # grid of 10 yards
-    chevron = Polygon([(3.2, 0), (-1.8, 5), (-4.4, 5), (0.6, 0), (-4.4, -5), (-1.8, -5)])
-    arrows = [affinity.translate(chevron, x, 0) for x in np.arange(max(first, 0) + 8, last + half - 8, 10)]
-    paint(unary_union(arrows).intersection(inside), 0.55, 0.6)              # direction of the flight
-    paint(a.buffer(-4.2).difference(a.buffer(-4.6)), 0.45, 0.3)             # thin inner line
-    paint(a.difference(a.buffer(-1.1)), 0.95, 1.0)                          # outline
-    small = lambda m: np.asarray(Image.fromarray(m).resize((SIZE, SIZE), Image.BOX))
-    return small(layer), small(glow * (layer > 0)) , (x0, y0, x1, y1), a
+def shrink(m, size):
+    """Makes the large drawing small. At 512 the edges are soft, which looks less jagged."""
+    a = np.asarray(Image.fromarray(m).resize((size, size), Image.BOX))
+    if size > 512:
+        return a
+    k = np.exp(-np.arange(-3, 4) ** 2 / (2 * SOFT ** 2))
+    k /= k.sum()
+    for axis in (0, 1):
+        pad = [(3, 3) if i == axis else (0, 0) for i in (0, 1)]
+        b = np.pad(a, pad, mode="edge")
+        a = sum(w * np.take(b, range(i, i + size), axis) for i, w in enumerate(k))
+    return a.astype(np.float32)
 
 
 def blp(alpha, glow):
@@ -122,43 +93,126 @@ def blp(alpha, glow):
     return struct.pack("<4sI4B2I", b"BLP2", 1, 2, 8, 7, 1, SIZE, SIZE) + struct.pack("<16I", *starts, *pad) + struct.pack("<16I", *sizes, *pad) + bytes(1024) + b"".join(levels)
 
 
+def loose(d):
+    """Makes the game draw the shape itself, at its own height.
+
+    The rings of the mod have flag 4, "projected texture": the game then ignores the shape and paints the picture on
+    every surface near the height of the first triangle. Normal effects have 16 there.
+    """
+    d = bytearray(d)
+    views, at = struct.unpack_from("<2I", d, 0x4C)
+    for i in range(views):
+        count, batch = struct.unpack_from("<2I", d, at + 44 * i + 32)
+        for k in range(count):
+            assert d[batch + 24 * k] in (4, 16)
+            d[batch + 24 * k] = 16
+    return bytes(d)
+
+
 def body():
-    """The one model that shows its picture in the game. Newly built models did not, for an unknown reason."""
-    d = (Path(__file__).parent / "breath-body.m2").read_bytes()
+    """The base model: a flat strip with two complete layers of 1,002 points on top of each other."""
+    d = loose((Path(__file__).parent / "breath-body.m2").read_bytes())
     count, at = struct.unpack_from("<2I", d, 0x44)
     return d, at, np.array([struct.unpack_from("<2f", d, at + 48 * i) for i in range(count)])
 
 
-def write(out, spell, rect):
-    """Copy that model, stretch it over the strip, put it on the floor and lay the picture over it. Nothing else changes."""
-    flight, first, last, half = strip(spell)
-    d, at, p = body()
+def model(quads, height, scale, picture, moments=(0, 1, 150, 119500, 120000)):
+    """The base model with new flat pieces. A piece has 4 corners: x, y in yards and the place on the picture.
+    moments: invisible until the second one, visible from the third to the fourth, gone at the last. In milliseconds."""
+    d, at, _ = body()
     d = bytearray(d)
-    lo, hi = p.min(0), p.max(0)
-    old, center = (hi[1] - lo[1]) / 2, (hi[1] + lo[1]) / 2
-    grow = (half + 1.0) / old                               # a little wider than the picture
-    y = (p[:, 1] - center) * grow
-    x = np.interp(p[:, 0], [lo[0], lo[0] + old, hi[0] - old, hi[0]], [first - half - 1, first, last, last + half + 1])
-    sx, sy, sz = spell["start"]
-    world = np.stack([sx + x * math.cos(flight) - y * math.sin(flight), sy + x * math.sin(flight) + y * math.cos(flight)], 1)
-    v = np.stack([x, y, height(world) + ABOVE - sz], 1) / SCALE
-    x0, y0, x1, y1 = rect
-    uv = np.clip(np.stack([(x - x0) / (x1 - x0), (y - y0) / (y1 - y0)], 1), 0, 1)
-    for i in range(len(p)):
-        struct.pack_into("<3f", d, at + 48 * i, *map(float, v[i]))
-        struct.pack_into("<2f", d, at + 48 * i + 32, *map(float, uv[i]))
-    struct.pack_into("<7f", d, 0xB4, *map(float, v.min(0)), *map(float, v.max(0)), float(np.linalg.norm(np.abs(v).max(0))))
-    name = ("SPELLS\\" + out.stem.upper() + ".BLP").encode()
-    assert d[0xA90:0xA97] == b"SPELLS\\" and len(name) <= 26
-    d[0xA90:0xAAB] = name.ljust(27, b"\0")
-    out.write_bytes(d)
+    points = [p for q in quads for p in q]
+    corners = [4 * i + c for i in range(len(quads)) for c in (0, 1, 2, 2, 1, 3)]
+    total = struct.unpack_from("<I", d, 0x44)[0]
+    points += [points[0]] * (total - len(points))                                           # the rest is not used
+    for i, (x, y, u, v) in enumerate(points):
+        struct.pack_into("<3f", d, at + 48 * i, x / scale, y / scale, height / scale)
+        struct.pack_into("<2f", d, at + 48 * i + 32, u, v)
+    views, view = struct.unpack_from("<2I", d, 0x4C)
+    for i in range(views):
+        count, lookup, amount, index = struct.unpack_from("<4I", d, view + 44 * i)
+        place = {v: k for k, v in enumerate(struct.unpack_from(f"<{count}H", d, lookup))}
+        struct.pack_into(f"<{amount}H", d, index, *[place[c] for c in corners], *[place[0]] * (amount - len(corners)))
+    xs, ys = [p[0] / scale for p in points], [p[1] / scale for p in points]
+    z = height / scale
+    far = (max(map(abs, xs)) ** 2 + max(map(abs, ys)) ** 2 + z ** 2) ** 0.5
+    struct.pack_into("<7f", d, 0xB4, min(xs), min(ys), z, max(xs), max(ys), z, far)
+    assert struct.unpack_from("<I", d, 0x168)[0] == 30000 and struct.unpack_from("<5I", d, 0xAE0) == (0, 150, 1000, 31000, 32000)
+    struct.pack_into("<I", d, 0x168, moments[-1])
+    struct.pack_into("<5I", d, 0xAE0, *moments)
+    struct.pack_into("<5H", d, 0xB00, 0, 0, 32767, 32767, 0)
+    path = f"SPELLS\\{picture.upper()}.BLP".encode()
+    assert d[0xA90:0xA97] == b"SPELLS\\" and len(path) <= 26, picture
+    d[0xA90:0xAAB] = path.ljust(27, b"\0")
+    return bytes(d)
+
+
+TALL = (PIECE + 2 * PAD) + (PAD + HALF + EDGE)          # yards of strip in the picture: the piece, then the round end
+
+
+def picture(size):
+    """Rows run along the strip, columns from the middle to the side."""
+    wide = MIDDLE + HALF + EDGE
+    n = size * 4
+    alpha, light = np.zeros((n, n), np.float32), np.ones((n, n), np.float32)
+
+    def paint(shape, strength, glow, low, high, start):
+        """Draws a shape of the strip. Only the part from low to high, which begins at row start of the picture."""
+        img = Image.new("L", (n, n))
+        draw = ImageDraw.Draw(img)
+        px = lambda ring: [((y + MIDDLE) / wide * n, (x - low + start) / TALL * n) for x, y in ring.coords]
+        for g in getattr(shape, "geoms", [shape]):
+            if g.geom_type == "Polygon" and not g.is_empty:
+                draw.polygon(px(g.exterior), fill=255)
+                for hole in g.interiors:
+                    draw.polygon(px(hole), fill=0)
+        rows = slice(round(start / TALL * n), round((start + high - low) / TALL * n))
+        m = np.zeros((n, n), bool)
+        m[rows] = np.asarray(img)[rows] > 0
+        m &= alpha < strength
+        alpha[m], light[m] = strength, glow
+
+    body = box(-200, -HALF, 0, HALF)
+    strip = body.union(Point(0, 0).buffer(HALF, 256))                   # 0 is the middle of the round end
+    inside = strip.buffer(-5.0, 64)
+    grid = [box(x - 0.14, -HALF, x + 0.14, HALF) for x in range(-40, 41, 10)] + [box(-200, y - 0.14, HALF, y + 0.14) for y in range(-30, 31, 10)]
+    chevron = [(3.2, 0), (-1.8, 5), (-4.4, 5), (0.6, 0), (-4.4, -5), (-1.8, -5)]
+    for low, high, start, arrows in ((-20 - PAD, -10 + PAD, 0.0, True), (-PAD, HALF + EDGE, PIECE + 2 * PAD, False)):
+        go = lambda shape, strength, glow: paint(shape, strength, glow, low, high, start)
+        go(strip, 0.08, 0.0)                                            # fill
+        for i in range(1, 9):                                           # soft inner edge
+            go(strip.difference(strip.buffer(-0.5 * i, 64)), 0.08 + 0.012 * (9 - i), 0.0)
+        for line in grid:
+            go(line.intersection(inside), 0.20, 0.0)
+        if arrows:
+            go(Polygon([(x - 14.4, y) for x, y in chevron]), 0.55, 0.6)
+        go(strip.buffer(-4.2, 64).difference(strip.buffer(-4.6, 64)), 0.45, 0.3)
+        go(strip.difference(strip.buffer(-1.1, 64)), 0.95, 1.0)         # outline
+    a = shrink(alpha, size)
+    return a, np.where(a > 0, shrink(alpha * light, size) / np.maximum(a, 1e-6), 1.0)
+
+
+def write(outdir, name):
+    global SIZE
+    for SIZE, folder in sizes(outdir):
+        alpha, light = picture(SIZE)
+        (folder / f"{name}.blp").write_bytes(blp(alpha, light.clip(0, 1)))
+    wide = MIDDLE + HALF + EDGE
+    side = HALF + EDGE
+    row = lambda yards: yards / TALL
+    # from x, to x, and the rows of the picture that belong to them
+    cap = PIECE + 2 * PAD + PAD
+    parts = [(0.0, -side, row(cap), row(cap + side))]                                       # the round end behind her
+    parts += [(x, x + PIECE, row(PAD), row(PAD + PIECE)) for x in np.arange(0, LAST, PIECE)]
+    parts += [(LAST, LAST + side, row(cap), row(cap + side))]                               # the far round end
+    quads = [[(x, y, u, v) for x, v in ((x0, v0), (x1, v1)) for y, u in ((0.0, MIDDLE / wide), (s * side, 1.0))]
+             for x0, x1, v0, v1 in parts for s in (-1, 1)]
+    end = MINUTES * 60000
+    wait = int(WAIT * 1000)
+    d = model(quads, -BELOW, SCALE, name, (0, wait, wait + 500, end - 500, end))
+    (outdir / f"{name}.m2").write_bytes(d)
+    print(f"{name}: {LAST + 2 * HALF:.0f} x {2 * HALF:.0f} yards, {1024 / TALL:.0f} x {1024 / wide:.0f} pixels per yard")
 
 
 if __name__ == "__main__":
-    outdir = Path(sys.argv[1])
-    for s in data["spells"]:
-        flight, first, last, half = strip(s)
-        alpha, glow, rect, shape = picture(first, last, half)
-        write(outdir / f"DeepBreath_{s['name']}.m2", s, rect)
-        (outdir / f"DeepBreath_{s['name']}.blp").write_bytes(blp(alpha, glow))
-        print(s["name"], s["id"], "%.0f x %.0f yards" % (last - first + 2 * half, 2 * half))
+    write(Path(sys.argv[1]), "BreathStrip")
