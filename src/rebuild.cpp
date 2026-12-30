@@ -135,7 +135,7 @@ static int run(int argc,char**argv){
 #endif
   bool check=false,chickens=false,visuals=true,undo=false;fs::path given;for(int i=1;i<argc;i++){if(string(argv[i])=="--check")check=true;else if(string(argv[i])=="--chickens")chickens=true;else if(string(argv[i])=="--no-visuals")visuals=false;else if(string(argv[i])=="--undo")undo=true;else given=argv[i];}
   g_log=fopen((exe/"rebuild-log.txt").string().c_str(),"w");
-  say("Raid visuals rebuild 1.2.1 for WoW 1.12.1 (raid visuals 1.4.18, plus 7 by this project)\n");
+  say("Raid visuals rebuild 1.2.2 for WoW 1.12.1 (own zone designs up to AQ40, based on raid visuals 1.4.18 by MarcelineVQ)\n");
   fs::path data=findData(given.empty()?exe:fs::absolute(given));
   while(data.empty()){printf("No 1.12.1 game folder found next to this tool.\nThis tool does not work with newer game versions, such as 1.14.2.\nPaste the path of your 1.12.1 game folder and press Enter: ");fflush(stdout);string s;if(!std::getline(std::cin,s)||s.empty())return 1;s.erase(std::remove(s.begin(),s.end(),'"'),s.end());data=findData(fs::path(s));}
   g_root=data.parent_path().string();

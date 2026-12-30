@@ -1,0 +1,36 @@
+# Additions of this project, applied after the raid visuals mod.
+# Vaelastrasz: Burning Adrenaline. The player who has it explodes at the end, 10 yards around him.
+# The picture comes from extra/tools/make_rings.py.
+
+SpellVisualEffectName.dbc:
+  - type: insert
+    key: 4993
+    values:
+      Name: Burning Adrenaline
+      FileName: Spells\Adrenaline.m2
+      SpecialAttachPoint: 0.0
+      Scale: 1.0
+
+SpellVisualKit.dbc:
+  - type: copy # keeps what the player has now
+    key: 5829
+    values:
+      ID: 9192
+      BaseEffect: 4993
+
+SpellVisual.dbc:
+  - type: copy
+    key: 6919
+    values:
+      ID: 9988
+      StateKit: 9192
+
+Spell.dbc:
+  - type: update # on the tank
+    key: 18173
+    values:
+      SpellVisualID_1: 9988
+  - type: update # on someone with mana
+    key: 23620
+    values:
+      SpellVisualID_1: 9988

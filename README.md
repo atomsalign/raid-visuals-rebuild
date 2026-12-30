@@ -1,6 +1,6 @@
 # Raid visuals rebuild
 
-Raid visuals rebuild brings back mounts, creatures, items and spells hidden by your visual mods. It rebuilds `patch-O.mpq`, the [raid visuals mod](https://github.com/MarcelineVQ/twow-raid-visuals) by MarcelineVQ, from your own game files. Your raid visuals and HD mods keep working. Built for the 1.12.1 client, for servers with custom content.
+Raid visuals rebuild brings back mounts, creatures, items and spells hidden by your visual mods. It rebuilds `patch-O.mpq`, the [raid visuals mod](https://github.com/MarcelineVQ/twow-raid-visuals) by MarcelineVQ, from your own game files. Your raid visuals and HD mods keep working. Nearly every danger zone up to AQ40 has a new design of its own. Built for the 1.12.1 client, for servers with custom content.
 
 ## The problem
 
@@ -22,38 +22,64 @@ Your server adds content to lists in the game files. Visual mods bring their own
 
 ## Extra raid visuals
 
-The tool includes the raid visuals mod as it is, and adds visuals the mod lacks. These come from this project.
+The base is version 1.4.18 of the raid visuals mod by MarcelineVQ. Up to AQ40 this version looks different from hers, because nearly every zone there has a new design:
 
-| Boss | Spell | What you see | Tested in a raid |
+- New zones: ten boss spells her mod has no zone for.
+- New designs: the zones show what the spell is, such as fire, ice or poison. Her mod still decides when and where the others appear.
+- New sizes: a few zones got a different size, see below.
+- From her mod: the rest, such as spell icons, models and most rings in the later raids.
+
+### Molten Core
+
+![Flames around an empty circle, a bursting sun and a purple rune circle](images/raid-mc.jpg)
+
+### Blackwing Lair
+
+![Cracked, glowing ground with arrows pointing outwards, and a cone with arrows](images/raid-bwl.jpg)
+
+### Ruins of Ahn'Qiraj
+
+![A circle of teeth in the sand, and a circle with lightning and arrows pointing outwards](images/raid-aq20.jpg)
+
+### Temple of Ahn'Qiraj
+
+![Red slashes, three turquoise zones, a poison pool and a circle of ice with arrows, and two views of a beam](images/raid-aq40.jpg)
+
+### Shared and other raids
+
+![A ring of fire with arrows, a red cross and a long strip with arrows](images/raid-shared.jpg)
+
+### New zones
+
+| Boss | Spell | Range | When it shows |
 |---|---|---|---|
-| Grizikil, Karazhan 10 | Rain of Fire | A fire ring around the 20 yard range | Yes |
-| Onyxia | Deep Breath | A strip with arrows on the floor, in the direction she faces, while she flies | Not yet |
-| Firemaw, Ebonroc, Flamegor | Wing Buffet | A purple cone of 20 yards, with arrows for the knockback | Not yet |
-| Battleguard Sartura | Whirlwind | A red circle of 10 yards with spinning blades, as long as she spins | Not yet |
-| Ouro | Sweep | A purple circle of 30 yards, with arrows for the knockback | Not yet |
-| Ouro | Sand Blast | A yellow quarter circle of 40 yards in front of him | Not yet |
-| Eye of C'Thun | Dark Glare | An orange wedge where the beam starts, 3 seconds before. Then arrows on the side it turns to | Not yet |
+| Baron Geddon | Armageddon | 20 yards | The 8 seconds before he explodes |
+| Vaelastrasz | Burning Adrenaline | 10 yards | Around each player who has it |
+| Firemaw, Ebonroc, Flamegor | Wing Buffet | 20 yards in front | While they cast |
+| Kurinnaxx | Sand Trap | 8 yards | Until the trap goes off |
+| Battleguard Sartura | Whirlwind | 10 yards | As long as she spins |
+| Ouro | Sweep | 30 yards | While he casts |
+| Ouro | Sand Blast | 40 yards in front | While he casts |
+| Eye of C'Thun | Dark Glare | The first 60 yards of the beam | 3 seconds before, and while it turns |
+| Onyxia | Deep Breath | 38 yards to each side of her path | While she flies, from 17 seconds after takeoff |
+| Grizikil, Karazhan 10 | Rain of Fire | 20 yards | As long as it burns |
 
-| Onyxia: Deep Breath |
-|---|
-| ![A strip with an orange outline and arrows](images/onyxia-breath-strip.jpg) |
+### What to know in a raid
 
-| Firemaw, Ebonroc and Flamegor: Wing Buffet |
-|---|
-| ![A purple cone with arrows away from the caster](images/drakes-wing-buffet.jpg) |
+- Short arrows without a tail mean: walk out. You see them on the ring of fire, Burning Adrenaline, Blizzard, the poison, Lightning Cloud and the exploding bugs.
+- Arrows with a tail show where something moves: you after a knockback, a Sand Blast, or the beam of C'Thun.
+- Ouro is turquoise, because the color of sand was hard to see on the floor of his room.
+- The red cross flashes when a Rain of Fire or Blizzard lands. Walk out.
+- Onyxia still needs testing. The strip shows the direction she faces, not when she breathes. Leave it when the emote or your boss addon warns for Deep Breath. On the paths between southeast and northwest, some fire lands up to 7 yards outside it.
+- The zones were tested on a player, not on each boss. The sizes come from the game files and open-source server code, so your server sometimes differs.
+- Exploding Anubisaths and the exploding bugs of the Twin Emperors have a larger circle than in the mod, because the game files show a larger range.
+- Incindis has a smaller circle for Fire Nova than in the mod. It shows the 15 yards of the damage. The slow reaches 20 yards.
+- Kurinnaxx: the teeth replace the moving sand of the trap.
+- Dark Glare: the arrows point the way the beam moves over the floor. The beam reaches further than the zone.
+- Do you use VanillaHelpers? Then you get the pictures in double sharpness.
+- No zone does not mean you are safe.
 
-| Battleguard Sartura: Whirlwind | Ouro: Sweep | Eye of C'Thun: Dark Glare |
-|---|---|---|
-| ![A red circle with eight curved blades](images/sartura-whirlwind.jpg) | ![A purple circle with arrows in all directions](images/ouro-sweep.jpg) | ![An orange wedge with a bright line and arrows on the left side](images/cthun-dark-glare.jpg) |
-
-The pictures show tests on a player. Nobody tested the new zones on a boss yet, and the sizes come from the game files and open-source server code. No zone does not mean you are safe.
-
-- Colors: red and orange hurt, purple throws you back, yellow stuns.
-- Onyxia is experimental. The strip starts 17 seconds after takeoff and follows her during phase 2. Leave it when the emote or your boss addon warns for Deep Breath. On the paths between southeast and northwest, some fire lands up to 7 yards outside it.
-- Dark Glare is experimental. The arrows point the way the beam moves over the floor. The beam reaches further than the wedge.
-- Do you use VanillaHelpers? Then you get sharper pictures.
-
-Is a ring missing, in the wrong place or the wrong size? [Open an issue](../../issues/new) with a screenshot. Do you miss a ring for another boss? Add the name of the boss and the spell.
+Is a zone missing, in the wrong place or the wrong size? [Open an issue](../../issues/new) with a screenshot. Do you miss one for another boss? Add the name of the boss and the spell.
 
 ## Example
 
@@ -151,6 +177,7 @@ The script downloads fixed versions of the mod and StormLib, and puts the zip in
 
 - Raid visuals, models and edits: [MarcelineVQ](https://github.com/MarcelineVQ/twow-raid-visuals) and contributors
 - Chicken mounts: the idea and the first five mounts are from Digits
+- Arrows: the idea is from Valsha, who also gave feedback on the designs
 - MPQ archives: [StormLib](https://github.com/ladislav-zezula/StormLib) by Ladislav Zezula
 - Written with AI help. The tool's own code has an MIT License, see [LICENSE](LICENSE). The license does not cover the raid visuals mod.
 - An unofficial fan project, not affiliated with or endorsed by Blizzard Entertainment, Microsoft, Project Reforged or any server. World of Warcraft is a trademark of Blizzard Entertainment.

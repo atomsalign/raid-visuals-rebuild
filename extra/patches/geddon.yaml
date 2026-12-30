@@ -1,0 +1,32 @@
+# Additions of this project, applied after the raid visuals mod.
+# Baron Geddon: Armageddon. He charges for 8 seconds, then explodes 20 yards around him.
+# The picture comes from extra/tools/make_rings.py.
+
+SpellVisualEffectName.dbc:
+  - type: insert
+    key: 4997
+    values:
+      Name: Armageddon
+      FileName: Spells\Armageddon.m2
+      SpecialAttachPoint: 0.0
+      Scale: 1.0
+
+SpellVisualKit.dbc:
+  - type: copy # keeps the fire around him
+    key: 3351
+    values:
+      ID: 9193
+      BaseEffect: 4997
+
+SpellVisual.dbc:
+  - type: copy
+    key: 4486
+    values:
+      ID: 9987
+      StateKit: 9193
+
+Spell.dbc:
+  - type: update
+    key: 20478
+    values:
+      SpellVisualID_1: 9987

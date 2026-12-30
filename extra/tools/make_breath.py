@@ -6,91 +6,26 @@ Hover buff: it is there during all of phase 2. Right after the emote she turns t
 The fire stays within 6 yards of that path and each burst has a 30 yard radius. Only two bursts on the diagonals
 (southeast to northwest and back) are 13 yards to the side.
 
-The picture holds one piece of 10 yards that repeats, and one round end. Both are half as wide as the strip and mirrored.
-make_cone.py and make_aq40.py use the functions of this file too.
+The picture holds one piece of 30 yards that repeats, and one round end. Both are half as wide as the strip and mirrored.
+The edges burn, with the flames of make_rings.py. The middle only has arrows, because the strip stays for minutes.
+make_zones.py uses the functions of this file too.
 
-usage: make_breath.py OUTDIR      (needs numpy, pillow and shapely)
+usage: make_breath.py OUTDIR      (needs numpy, pillow and scipy)
 """
 import struct, sys
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageDraw
-from shapely.geometry import Polygon, Point, box
 
 SCALE = 1.9        # shapes grow with the boss: 1.8 or 2, depending on the server
 BELOW = 21.0       # yards from her feet to the floor. It is 19 to 24, depending on the place
 HALF = 38.0        # half the width
 LAST = 150.0       # the middle of the far round end. From north to south the fire goes on into the entrance
-PIECE = 10.0       # yards, the length of the piece that repeats
+PIECE = 30.0       # yards, the length of the piece that repeats. Two of them are as long as a quarter of the round end
 MIDDLE = 1.5       # yards of picture past the middle line, so the halves join without a seam
 PAD = 2.0          # yards of extra picture around each piece, for the same reason
 EDGE = 1.0         # yards of empty picture outside the outline
 WAIT = 17.0        # seconds before the strip shows. Nefarian has the same buff for 14 seconds, her first breath comes after 20
 MINUTES = 30       # how long the strip stays. The game starts it again after that
-RED, LIGHT = (225, 45, 35), (255, 125, 70)
-SIZE = 512
-SOFT = 0.75        # pixels
-
-
-def sizes(outdir):
-    """The normal game takes pictures up to 512. With VanillaHelpers it takes 1024: those go in their own folder."""
-    sharp = outdir.parent / "Spells1024"
-    sharp.mkdir(exist_ok=True)
-    return (512, outdir), (1024, sharp)
-
-
-def shrink(m, size):
-    """Makes the large drawing small. At 512 the edges are soft, which looks less jagged."""
-    a = np.asarray(Image.fromarray(m).resize((size, size), Image.BOX))
-    if size > 512:
-        return a
-    k = np.exp(-np.arange(-3, 4) ** 2 / (2 * SOFT ** 2))
-    k /= k.sum()
-    for axis in (0, 1):
-        pad = [(3, 3) if i == axis else (0, 0) for i in (0, 1)]
-        b = np.pad(a, pad, mode="edge")
-        a = sum(w * np.take(b, range(i, i + size), axis) for i, w in enumerate(k))
-    return a.astype(np.float32)
-
-
-def blp(alpha, glow):
-    """BLP2 in the same format as the rings of the mod (DXT5). Colors run from RED to LIGHT."""
-    packed = lambda c: (c[0] * 31 // 255) << 11 | (c[1] * 63 // 255) << 5 | (c[2] * 31 // 255)
-    ends = struct.pack("<2H", packed(LIGHT), packed(RED))
-
-    def level(a, g):
-        n = a.shape[0]
-        if n < 4:                                                   # the smallest sizes fill one block
-            a, g = np.resize(a, (4, 4)), np.resize(g, (4, 4))
-        blocks = lambda m: m.reshape(m.shape[0] // 4, 4, m.shape[1] // 4, 4).transpose(0, 2, 1, 3).reshape(-1, 16)
-        out = []
-        for ab, gb in zip(blocks((a * 255).round().astype(int)), blocks(g)):
-            hi, lo = int(ab.max()), int(ab.min())
-            bits = 0
-            if hi > lo:
-                step = ((hi - ab) * 7 / (hi - lo)).round().astype(int)     # 0 is hi, 7 is lo
-                for i, k in enumerate(step):
-                    bits |= (0 if k == 0 else 1 if k == 7 else int(k) + 1) << 3 * i
-            mix = ((1 - gb) * 3).round().astype(int)                       # 0 is light, 3 is red
-            color = 0
-            for i, k in enumerate(mix):
-                color |= (0, 2, 3, 1)[k] << 2 * i
-            out.append(bytes((hi, lo)) + bits.to_bytes(6, "little") + ends + color.to_bytes(4, "little"))
-        return b"".join(out)
-
-    levels, a, g = [], alpha, glow
-    while True:
-        levels.append(level(a, g))
-        if a.shape[0] == 1:
-            break
-        half = lambda m: m.reshape(m.shape[0] // 2, 2, m.shape[1] // 2, 2).mean((1, 3))
-        w = half(a)
-        g, a = np.where(w > 0, half(g * a) / np.maximum(w, 1e-6), half(g)), w
-    at, starts, sizes = 148 + 1024, [], []
-    for l in levels:
-        starts.append(at); sizes.append(len(l)); at += len(l)
-    pad = [0] * (16 - len(levels))
-    return struct.pack("<4sI4B2I", b"BLP2", 1, 2, 8, 7, 1, SIZE, SIZE) + struct.pack("<16I", *starts, *pad) + struct.pack("<16I", *sizes, *pad) + bytes(1024) + b"".join(levels)
 
 
 def loose(d):
@@ -150,53 +85,38 @@ def model(quads, height, scale, picture, moments=(0, 1, 150, 119500, 120000)):
 TALL = (PIECE + 2 * PAD) + (PAD + HALF + EDGE)          # yards of strip in the picture: the piece, then the round end
 
 
-def picture(size):
-    """Rows run along the strip, columns from the middle to the side."""
-    wide = MIDDLE + HALF + EDGE
-    n = size * 4
-    alpha, light = np.zeros((n, n), np.float32), np.ones((n, n), np.float32)
-
-    def paint(shape, strength, glow, low, high, start):
-        """Draws a shape of the strip. Only the part from low to high, which begins at row start of the picture."""
-        img = Image.new("L", (n, n))
-        draw = ImageDraw.Draw(img)
-        px = lambda ring: [((y + MIDDLE) / wide * n, (x - low + start) / TALL * n) for x, y in ring.coords]
-        for g in getattr(shape, "geoms", [shape]):
-            if g.geom_type == "Polygon" and not g.is_empty:
-                draw.polygon(px(g.exterior), fill=255)
-                for hole in g.interiors:
-                    draw.polygon(px(hole), fill=0)
-        rows = slice(round(start / TALL * n), round((start + high - low) / TALL * n))
-        m = np.zeros((n, n), bool)
-        m[rows] = np.asarray(img)[rows] > 0
-        m &= alpha < strength
-        alpha[m], light[m] = strength, glow
-
-    body = box(-200, -HALF, 0, HALF)
-    strip = body.union(Point(0, 0).buffer(HALF, 256))                   # 0 is the middle of the round end
-    inside = strip.buffer(-5.0, 64)
-    grid = [box(x - 0.14, -HALF, x + 0.14, HALF) for x in range(-40, 41, 10)] + [box(-200, y - 0.14, HALF, y + 0.14) for y in range(-30, 31, 10)]
-    chevron = [(3.2, 0), (-1.8, 5), (-4.4, 5), (0.6, 0), (-4.4, -5), (-1.8, -5)]
-    for low, high, start, arrows in ((-20 - PAD, -10 + PAD, 0.0, True), (-PAD, HALF + EDGE, PIECE + 2 * PAD, False)):
-        go = lambda shape, strength, glow: paint(shape, strength, glow, low, high, start)
-        go(strip, 0.08, 0.0)                                            # fill
-        for i in range(1, 9):                                           # soft inner edge
-            go(strip.difference(strip.buffer(-0.5 * i, 64)), 0.08 + 0.012 * (9 - i), 0.0)
-        for line in grid:
-            go(line.intersection(inside), 0.20, 0.0)
-        if arrows:
-            go(Polygon([(x - 14.4, y) for x, y in chevron]), 0.55, 0.6)
-        go(strip.buffer(-4.2, 64).difference(strip.buffer(-4.6, 64)), 0.45, 0.3)
-        go(strip.difference(strip.buffer(-1.1, 64)), 0.95, 1.0)         # outline
-    a = shrink(alpha, size)
-    return a, np.where(a > 0, shrink(alpha * light, size) / np.maximum(a, 1e-6), 1.0)
+def picture():
+    """Rows run along the strip, columns from the middle to the side. Returns the colors and how visible they are."""
+    import make_rings as mr
+    n = mr.BIG
+    row, col = np.mgrid[0:n, 0:n]
+    x = (row + .5) / n * TALL - PAD
+    side = np.abs((col + .5) / n * (MIDDLE + HALF + EDGE) - MIDDLE)
+    end = x > PIECE + PAD                                               # below the piece comes the round end
+    x = np.where(end, x - PIECE - 2 * PAD, x)
+    round_ = end & (x > 0)                                              # 0 is where the end begins to bend
+    depth = np.where(round_, HALF - np.hypot(x, side), HALF - side)
+    along = np.where(round_, np.arctan2(x, side) * 2 * PIECE / (np.pi / 2), x)
+    inside = depth > 0
+    rgb, alpha = mr.over(*mr.empty(), (180, 35, 8), inside * (.06 + .10 * mr.step(-depth, -8, 0)))
+    # arrows of fire, one for each 15 yards: bright in front, dark behind
+    behind = 11 - side * .95 - x % 15
+    thick = 4.6 * np.clip(1 - side / 9.5, 0, 1) ** .6
+    q = behind / np.maximum(thick, 1e-3)
+    tone = np.stack([np.interp(q, (0, .3, .7, 1), c) for c in ((255, 252, 235, 150), (235, 160, 75, 20), (165, 30, 8, 3))], -1)
+    shape = mr.step(behind, 0, .15) * mr.step(thick - behind, 0, .15) * (side < 9.5) * ~end
+    rgb, alpha = mr.over(rgb, alpha, tone, shape * .85)
+    rgb, alpha = mr.flames(rgb, alpha, depth, along, PIECE, 5)
+    rgb, alpha = mr.over(rgb, alpha, (40, 6, 0), mr.step(1 - np.abs(depth + .35) / .4, 0, 1) * .6)
+    return mr.over(rgb, alpha, (255, 200, 105), mr.step(1 - np.abs(depth - .3) / .36, 0, .7) * .92)
 
 
 def write(outdir, name):
-    global SIZE
-    for SIZE, folder in sizes(outdir):
-        alpha, light = picture(SIZE)
-        (folder / f"{name}.blp").write_bytes(blp(alpha, light.clip(0, 1)))
+    import make_rings as mr
+    rgb, alpha = picture()
+    assert max(alpha[-1].max(), alpha[:, -1].max()) == 0, "the picture needs an empty edge"
+    (outdir.parent / "Spells1024" / f"{name}.blp").write_bytes(mr.blp(rgb, alpha))
+    (outdir / f"{name}.blp").write_bytes(mr.blp(*mr.half(rgb, alpha)))
     wide = MIDDLE + HALF + EDGE
     side = HALF + EDGE
     row = lambda yards: yards / TALL

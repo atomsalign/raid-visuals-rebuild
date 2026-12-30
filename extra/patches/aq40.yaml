@@ -1,6 +1,6 @@
 # Additions of this project, applied after the raid visuals mod.
 # Temple of Ahn'Qiraj: Battleguard Sartura, Ouro and the Eye of C'Thun.
-# The shapes come from extra/tools/make_aq40.py.
+# The shapes come from extra/tools/make_zones.py.
 
 SpellVisualEffectName.dbc:
   - type: insert

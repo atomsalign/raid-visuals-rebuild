@@ -1,13 +1,13 @@
 # Additions of this project, applied after the raid visuals mod.
 # Grizikil (Karazhan 10): Rain of Fire with a 20 yard range and no indicator.
-# Same look as Faerlina's: a flame ring, 10% wider than the range because of its soft edge.
+# The picture comes from extra/tools/make_rings.py. The line is 1.5 yards outside the range, as with the rings of the mod.
 
 SpellVisualEffectName.dbc:
   - type: insert
     key: 4990
     values:
       Name: Grizikil RoF
-      FileName: Spells\DangerZone_W44_S30_Flame.m2
+      FileName: Spells\FireRing.m2
       SpecialAttachPoint: 0.0
       Scale: 1.0
 

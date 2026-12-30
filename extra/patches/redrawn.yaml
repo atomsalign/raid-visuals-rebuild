@@ -1,0 +1,106 @@
+# Additions of this project, applied after the raid visuals mod.
+# Zones of the mod with a picture of their own spell. The mod decides when and where they show.
+# The pictures come from extra/tools/make_rings.py.
+
+SpellVisualEffectName.dbc:
+  - type: update # Rain of Fire, 10 yards: Blackwing Warlocks, Gehennas, Faerlina
+    key: 4902
+    values:
+      FileName: Spells\FireRingSmall.m2
+  - type: update # Blizzard, 10 yards: Twin Emperors and others
+    key: 4920
+    values:
+      FileName: Spells\IceShards.m2
+  - type: update # the alarm that shows when a zone lands, 10 yards wide
+    key: 4801
+    values:
+      FileName: Spells\Alarm.m2
+  - type: update # the same: Blizzard and Ignite had a smaller one
+    key: 4800
+    values:
+      FileName: Spells\Alarm.m2
+  - type: insert
+    key: 4992
+    values:
+      Name: Viscidus Poison Pool
+      FileName: Spells\PoisonPool.m2
+      SpecialAttachPoint: 0.0
+      Scale: 1.0
+  - type: update # Flamestrike, 5 yards: Blackwing Spellbinders and others
+    key: 4912
+    values:
+      FileName: Spells\Flamestrike.m2
+  - type: update # Explode, 20 yards: Anubisath Defenders and Guardians
+    key: 4909
+    values:
+      FileName: Spells\AnubisExplode.m2
+  - type: update # Explode Bug: Twin Emperors
+    key: 4715
+    values:
+      FileName: Spells\BugExplode.m2
+  - type: update # Fire Nova: Incindis
+    key: 4904
+    values:
+      FileName: Spells\IncindisNova.m2
+  - type: update # Quake, 8 yards: the dirt mounds of Ouro
+    key: 4908
+    values:
+      FileName: Spells\SandCracks.m2
+  - type: update # Lightning Cloud, 10 yards: Captain Drenn
+    key: 4708
+    values:
+      FileName: Spells\Lightning.m2
+  - type: update # Chill, 3 yards: the Blizzard of Sapphiron
+    key: 4980
+    values:
+      FileName: Spells\FrostClaws.m2
+  - type: update # the same, right when it lands
+    key: 4981
+    values:
+      FileName: Spells\FrostClawsStart.m2
+  - type: insert
+    key: 4994
+    values:
+      Name: Inferno
+      FileName: Spells\Inferno.m2
+      SpecialAttachPoint: 0.0
+      Scale: 1.0
+  - type: insert
+    key: 4995
+    values:
+      Name: Living Bomb
+      FileName: Spells\LivingBomb.m2
+      SpecialAttachPoint: 0.0
+      Scale: 1.0
+  - type: insert
+    key: 4996
+    values:
+      Name: Kri Poison Pool
+      FileName: Spells\KriPool.m2
+      SpecialAttachPoint: 0.0
+      Scale: 1.0
+
+SpellVisualKit.dbc:
+  - type: update # Viscidus: the pool is green by itself, so no extra color
+    key: 9001
+    values:
+      BaseEffect: 4992
+      CharProc_1: 4294967295
+      CharParamZero_1: 0
+      CharParamOne_1: 0
+      CharParamTwo_1: 0
+  - type: update # Baron Geddon, Inferno: 20 yards
+    key: 8900
+    values:
+      BaseEffect: 4994
+  - type: update # Baron Geddon, Living Bomb: 18 yards. Red instead of green, because the color also lands on the zone
+    key: 8901
+    values:
+      BaseEffect: 4995
+      CharParamZero_1: 16716055.0
+
+SpellVisual.dbc:
+  - type: update # Lord Kri: the poison he leaves behind
+    key: 9000
+    values:
+      AreaModel: 4996

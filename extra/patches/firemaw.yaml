@@ -1,6 +1,6 @@
 # Additions of this project, applied after the raid visuals mod.
 # Firemaw, Ebonroc and Flamegor: Wing Buffet, shown while they cast.
-# The shape comes from extra/tools/make_cone.py.
+# The shape comes from extra/tools/make_zones.py.
 
 SpellVisualEffectName.dbc:
   - type: insert
