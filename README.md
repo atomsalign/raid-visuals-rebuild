@@ -1,6 +1,8 @@
 # Raid visuals rebuild
 
-Raid visuals rebuild brings back mounts, creatures, items and spells hidden by your visual mods. It rebuilds `patch-O.mpq`, the [raid visuals mod](https://github.com/MarcelineVQ/twow-raid-visuals) by MarcelineVQ, from your own game files. Your raid visuals and HD mods keep working. Nearly every danger zone up to AQ40 has a new design of its own. Built for the 1.12.1 client, for servers with custom content.
+Raid visuals rebuild shows you where boss spells hit, with its own designs for nearly every danger zone up to AQ40. It also brings back mounts, creatures, items and spells hidden by your visual mods.
+
+The tool is for the 1.12.1 client, on servers with custom content. It builds a new `patch-O.mpq` from your own game files, and your HD mods keep working. The base is the [raid visuals mod](https://github.com/MarcelineVQ/twow-raid-visuals) by MarcelineVQ.
 
 ## The problem
 
