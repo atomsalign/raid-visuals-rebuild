@@ -3,6 +3,7 @@
 
 usage: ./build.sh first, then: python3 extra/make_images.py
 New zone or another boss? Add it to the lists at the bottom. A design that more bosses use goes in one place, with their names below it.
+The number behind a zone is the size of the boss, times the hidden scale of the model (see ZONES in src/rebuild.cpp).
 """
 import glob, struct, sys
 from pathlib import Path
@@ -64,7 +65,7 @@ def sheet(name,title,note,cols,cells,P=500):
 if __name__=='__main__':
     f=lambda d,fl,**k:dict(d,fl=fl,**k)
     shared=[('Ring of fire','MC: Gehennas, Incindis, Geddon (Inferno)|BWL: Warlocks, Spellbinders, Hatchers|AQ20 and AQ40: exploding Anubisaths|Karazhan 10: Grizikil',f(ring('FireRingSmall',1,11),'stone')),('Alarm','Flashes when a Rain of Fire or Blizzard|lands, and on the bugs of the Twin Emperors',f(ring('Alarm',1,6.2),'stone')),
-      ('Onyxia','Deep Breath: the way she faces in phase 2',f(dict(items=[(S_('BreathStrip'),1.9)],view=118,mid=75),'cave',dot=0.))]
+      ('Onyxia','Deep Breath: the way she faces in phase 2',f(dict(items=[(S_('BreathStrip'),1.8*5.5)],view=118,mid=75),'cave',dot=0.))]
     mc=[('Baron Geddon','Living Bomb: this player walks away',f(ring('LivingBomb',1,20),'fire')),('Baron Geddon','Armageddon, just before he dies',f(ring('Armageddon',4,22),'fire')),('Thaurissan','Rune of Power',f(ring('RunePower',1,8.8),'fire'))]
     bwl=[('Vaelastrasz','Burning Adrenaline: this player explodes|Also: the exploding bugs in AQ40',f(ring('Adrenaline',1,11.2),'stone')),('Firemaw, Ebonroc and Flamegor','Wing Buffet: the arrows show where you fly',f(dict(items=[(S_('ConeWingBuffet'),1.3)],view=20,mid=10.5),'stone',dot=0.))]
     aq20=[('Kurinnaxx','Sand Trap: silences you',f(dict(items=[('World/Kalimdor/Silithus/ActiveDoodads/AhnQirajDoor/AhnQirajSandTrap.m2',1)],view=9.7),'sand')),('Captain Drenn','Lightning Cloud',f(ring('Lightning',1,11.3),'sand'))]
