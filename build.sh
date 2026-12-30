@@ -3,7 +3,7 @@
 # Needs: git cmake g++ g++-mingw-w64-x86-64 zip, python3 and the packages in extra/tools/requirements.txt
 set -euo pipefail
 cd "$(dirname "$0")"
-MOD=862af96                                          # twow-raid-visuals 1.4.18
+MOD=862af96                                          # raid visuals 1.4.18 by MarcelineVQ
 STORM=d60b7e6d3501474f4d92c7b9c752a37e78385f67       # StormLib
 mkdir -p work dist
 [ -d work/mod ]   || git clone -q https://github.com/MarcelineVQ/twow-raid-visuals work/mod
@@ -22,7 +22,7 @@ cmake -S work/storm -B work/win $F -DCMAKE_SYSTEM_NAME=Windows \
 cmake --build work/win -j"$(nproc)" >/dev/null
 P="work/Raid visuals rebuild"; rm -rf "$P"; mkdir -p "$P"
 python3 src/compile_edits.py work/mod work/edits.txt extra/patches
-# Draws the pictures and models of the zones. It takes about two minutes, so only when a drawing tool changed.
+# Draws the pictures and models of the zones. It takes about four minutes, so only when a drawing tool changed.
 KEY=$(cat extra/tools/* | sha256sum); PIC=work/pictures
 if [ "$(cat work/pictures.key 2>/dev/null)" != "$KEY" ]; then
   rm -rf "$PIC" work/pictures.key; mkdir -p "$PIC/Spells" "$PIC/Spells1024"
@@ -30,6 +30,7 @@ if [ "$(cat work/pictures.key 2>/dev/null)" != "$KEY" ]; then
   python3 extra/tools/make_rings.py "$PIC/Spells" work/mod/includes/Spells
   python3 extra/tools/make_zones.py "$PIC/Spells"
   python3 extra/tools/make_breath.py "$PIC/Spells"
+  python3 extra/tools/make_moving.py "$PIC/Spells"
   echo "$KEY" > work/pictures.key
 fi
 rm -rf work/includes; cp -r work/mod/includes work/includes; cp -r "$PIC/." work/includes/

@@ -117,14 +117,14 @@ def strokes(parts):
     return smooth(paint)
 
 
-def leave(rgb, alpha, start, color, dark, size=1.0):
+def leave(rgb, alpha, start, color, dark, size=1.0, shadow=(9, 2.6)):
     """Six thick arrows that point outwards: walk out of this. start: how far from the middle they begin."""
     shape = [(.21, 0), (.07, .115), (0, .115), (.14, 0), (0, -.115), (.07, -.115)]
     def at(q, w, t):
         q, w = start + q * size, w * size
         return BIG + BIG * (q * math.cos(t) - w * math.sin(t)), BIG + BIG * (q * math.sin(t) + w * math.cos(t))
     arrows = smooth(lambda d: [d.polygon([at(q, w, (i + .5) * math.pi / 3) for q, w in shape], fill=255) for i in range(6)])
-    rgb, alpha = over(rgb, alpha, dark, np.clip(gaussian_filter(arrows, 9) * 2.6, 0, 1) * .9)         # a shadow lifts them off the ground
+    rgb, alpha = over(rgb, alpha, dark, np.clip(gaussian_filter(arrows, shadow[0]) * shadow[1], 0, 1) * .9)         # a shadow lifts them off the ground
     return over(rgb, alpha, color, arrows * .97)
 
 
@@ -204,40 +204,6 @@ def burst():
     rgb, alpha = over(rgb, alpha, (40, 6, 0), step(band(R + .017, .012), 0, 1) * .6)
     rgb, alpha = over(rgb, alpha, (255, 175, 60), step(band(R, .017), 0, .6))
     return over(rgb, alpha, (255, 240, 190), step(band(R, .007), 0, .7))
-
-
-def rune():
-    """A circle with runes on the edge of the range."""
-    k = RUNE_EDGE
-    im = Image.new("L", (BIG * 2, BIG * 2))
-    draw = ImageDraw.Draw(im)
-    at = lambda rad, t: (BIG + rad * BIG * math.cos(t), BIG + rad * BIG * math.sin(t))
-    for rad, w in ((k, 18), (k * .84, 8), (k * .44, 8), (k * .39, 4)):
-        draw.ellipse([BIG - rad * BIG, BIG - rad * BIG, BIG + rad * BIG, BIG + rad * BIG], outline=255, width=w)
-    for s in (0, math.pi / 4):
-        p = [at(k * .84, s + i * math.pi / 2) for i in range(4)]
-        draw.line(p + [p[0]], fill=170, width=8)
-    for i in range(8):
-        q = at(k * .84, i * math.pi / 4)
-        draw.ellipse([q[0] - 26, q[1] - 26, q[0] + 26, q[1] + 26], fill=0, outline=255, width=8)
-    rng = np.random.default_rng(11)
-    for i in range(32):
-        if i % 4 == 0:
-            continue
-        t = i * math.pi / 16
-        u, o = np.array([math.cos(t), math.sin(t)]), np.array(at(k * .919, t))
-        v = np.array([-u[1], u[0]])
-        pt = lambda h, w: tuple(o + (u * h + v * w) * 46)
-        draw.line([pt(-1, 0), pt(1, 0)], fill=255, width=9)
-        for _ in range(2):
-            h, s = rng.choice([-.6, -.1, .4, .9]), rng.choice([-1, 1])
-            draw.line([pt(h, 0), pt(h - rng.choice([.5, -.4]), .55 * s)], fill=255, width=9)
-    line = np.asarray(im.resize((BIG, BIG), Image.LANCZOS)) / 255.
-    glow = gaussian_filter(line, 9)
-    alpha = np.maximum.reduce([line * .97, glow / glow.max() * .5, (r < k) * (.16 + .22 * step(clouds(60), .35, .7))])
-    alpha = alpha * step(1 - r, .005, .03)
-    w = np.clip(line, 0, 1)[..., None]
-    return np.array([140, 45, 215.]) * (1 - w) + np.array([238, 205, 255.]) * w, alpha
 
 
 def outline(rgb, alpha, R, color, dark, w=.010):
@@ -394,27 +360,6 @@ def burning():
     return outline(rgb, alpha, R, (255, 208, 120), (40, 6, 0), .010)
 
 
-def jaws():
-    """Kurinnaxx, Sand Trap: teeth in the sand. The dark line around the edge makes it stand out on light sand."""
-    R, rng, inside, n = JAWS_EDGE, np.random.default_rng(3), r < JAWS_EDGE, clouds(5, 6)
-    turn = a - 1.2 * np.log(np.maximum(r, .02))
-    rgb, alpha = over(*empty(), (58, 30, 14), inside * (.30 + .10 * n))
-    rgb, alpha = over(rgb, alpha, (26, 10, 6), (1 - step(r, .10, .52)) * .62)
-    rgb, alpha = over(rgb, alpha, (120, 72, 36), inside * step(np.sin(9 * turn + 2.5 * (n - .5)), .55, 1) * .30 * step(r, .12, .4))
-    polygon = lambda p: smooth(lambda c: c.polygon(p, fill=255)) * inside
-    for long, w, shift, s in ((.20, .105, .5, .75), (.34, .115, 0, 1)):
-        for i in range(18):
-            t = (i + shift) * math.pi / 9 + rng.uniform(-.03, .03)
-            left, right, mid = (polar(R - .01, t + k) for k in (-w, w, .02))
-            tip = polar(R - long * rng.uniform(.88, 1.1), t + .05)
-            rgb, alpha = over(rgb, alpha, (24, 8, 4), np.clip(gaussian_filter(polygon([left, tip, right]), 7) * 1.5, 0, 1) * inside * .45)
-            rgb, alpha = over(rgb, alpha, (196, 164, 120), polygon([left, mid, tip]) * .88 * s)
-            rgb, alpha = over(rgb, alpha, (250, 234, 204), polygon([mid, right, tip]) * .92 * s)
-    rgb, alpha = over(rgb, alpha, (30, 10, 4), step(1 - np.abs(r - R) / .034, 0, .6) * .80)
-    rgb, alpha = over(rgb, alpha, (255, 86, 30), step(1 - np.abs(r - R) / .017, 0, .6) * .98)
-    return over(rgb, alpha, (255, 214, 150), step(1 - np.abs(r - R) / .006, 0, .8) * .9)
-
-
 def alarm():
     """Shows for a moment when a zone lands on you. It looks the same from every side."""
     def slash(wide):
@@ -531,16 +476,12 @@ if __name__ == "__main__":
             ("FireRing", fire, (("FireRing", body, FIRE), ("FireRingSmall", zone("W22_S12_Flame"), SMALL_FIRE),
                                 ("Inferno", zone("W10_S30_Flame"), 21.5 / 4), ("IncindisNova", zone("W7_S30_Flame"), 2.70),
                                 ("Flamestrike", zone("W12_S8"), 6.0), ("AnubisExplode", zone("W4_S7_Flame"), 2.6))),
-            ("RunePower", rune, (("RunePower", zone("W25_S13_Arcane"), RUNE),)),
             ("PoisonPool", pool, (("PoisonPool", zone("W12_S30_Jagged"), POOL), ("KriPool", zone("W20_S120_Jagged"), 10.2))),
             ("IceShards", ice, (("IceShards", zone("W22_S12_Frost"), ICE),)),
-            ("Adrenaline", burst, (("Adrenaline", body, BURST), ("BugExplode", zone("W17_S30_Jagged"), 9.6))),
+            ("Adrenaline", burst, (("BugExplode", zone("W17_S30_Jagged"), 9.6),)),
             ("SandCracks", cracks, (("SandCracks", zone("W8_S30"), 9.0 / 2.25),)),
             ("Lightning", lightning, (("Lightning", zone("W23_S30"), 11.3),)),
             ("FrostClaws", claws, (("FrostClaws", zone("W7_S18_Orange"), 3.6), ("FrostClawsStart", zone("W7_S2_Orange_Fast"), 3.6))),
-            ("Armageddon", sun, (("Armageddon", body, 22.0 / 4),)),
-            ("LivingBomb", burning, (("LivingBomb", zone("W35_S30"), 20.0),)),
-            ("SandTrap", jaws, ()),
             ("Alarm", alarm, (("Alarm", zone("W10_S2_X"), 5.0),))):
         rgb, alpha = draw()
         edge = np.concatenate([alpha[0], alpha[-1], alpha[:, 0], alpha[:, -1]]).max()
@@ -550,12 +491,3 @@ if __name__ == "__main__":
         for file, source, wide in models:
             (out / f"{file}.m2").write_bytes(model(source.read_bytes(), wide, name))
             print(f"{file}: {wide * 2:.1f} yards wide")
-    # The trap is an object on the floor with its own model, not an effect of a spell. For those only a flat shape was tested in the game.
-    # It is there for 5 seconds and never fades. The range is 8 yards, the line is at 8.6.
-    import make_breath as mb
-    size = 8.6 / JAWS_EDGE
-    trap = bytearray(mb.model([[(px, py, (py / size + 1) / 2, (px / size + 1) / 2) for px in (-size, size) for py in (-size, size)]], 0.2, 1.0, "SandTrap"))
-    struct.pack_into("<5H", trap, 0xB00, *[32767] * 5)
-    place = out.parent / "World/Kalimdor/Silithus/ActiveDoodads/AhnQirajDoor"
-    place.mkdir(parents=True, exist_ok=True)
-    (place / "AhnQirajSandTrap.m2").write_bytes(trap)

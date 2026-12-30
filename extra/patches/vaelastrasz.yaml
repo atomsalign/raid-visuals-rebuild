@@ -1,6 +1,6 @@
 # Additions of this project, applied after the raid visuals mod.
 # Vaelastrasz: Burning Adrenaline. The player who has it explodes at the end, 10 yards around him.
-# The picture comes from extra/tools/make_rings.py.
+# The picture comes from extra/tools/make_moving.py.
 
 SpellVisualEffectName.dbc:
   - type: insert

@@ -1,6 +1,6 @@
 # Additions of this project, applied after the raid visuals mod.
 # Baron Geddon: Armageddon. He charges for 8 seconds, then explodes 20 yards around him.
-# The picture comes from extra/tools/make_rings.py.
+# The picture comes from extra/tools/make_moving.py.
 
 SpellVisualEffectName.dbc:
   - type: insert

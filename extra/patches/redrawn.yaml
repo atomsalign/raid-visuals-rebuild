@@ -1,6 +1,6 @@
 # Additions of this project, applied after the raid visuals mod.
 # Zones of the mod with a picture of their own spell. The mod decides when and where they show.
-# The pictures come from extra/tools/make_rings.py.
+# The pictures come from extra/tools/make_rings.py. Living Bomb moves, and comes from make_moving.py.
 
 SpellVisualEffectName.dbc:
   - type: update # Rain of Fire, 10 yards: Blackwing Warlocks, Gehennas, Faerlina

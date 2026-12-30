@@ -1,6 +1,6 @@
 # Additions of this project, applied after the raid visuals mod.
 # Thaurissan: Rune of Power, 8 yards. The mod has a zone for it, this gives the zone a sharper picture.
-# The picture comes from extra/tools/make_rings.py.
+# The picture comes from extra/tools/make_moving.py.
 
 SpellVisualEffectName.dbc:
   - type: update

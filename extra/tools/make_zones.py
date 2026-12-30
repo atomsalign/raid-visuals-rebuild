@@ -175,7 +175,6 @@ def glare(outdir, name, turns, flipped=None):
 if __name__ == "__main__":
     out = Path(sys.argv[1])
     save(out, "SarturaWhirl", *slashes())                               # 10 yards, the line is at 10.7
-    flat(out, "SarturaWhirl", 10.7 / .955, SARTURA)
     detail(2048)
     cut = (-.03, .99, -.03, .99)
     save(out, "OuroSweep", *part(*sweep(), *cut), sides=2)              # 30 yards, the line is at 31. One quarter, four times
