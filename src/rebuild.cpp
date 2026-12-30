@@ -197,10 +197,10 @@ static int run(int argc,char**argv){
       else if(d.id.count(r[0])){if(!own.count(r[0]))warn("the server now uses %s %u itself; that visual is skipped",t.name,r[0]);continue;}
       else{own.insert(r[0]);d.push(r);}
       applied++;}
-    if(visuals&&t.keepExtras&&havePrev){auto x=fill(d,prev,t);if(!x.empty())say("   + %zu extra rows kept from your current patch-O (HD models/sounds)",x.size());}
+    if(visuals&&t.keepExtras&&havePrev){auto x=fill(d,prev,t);if(!x.empty())say("   + %zu extra %s kept from your current patch-O (HD models or sounds)",x.size(),x.size()==1?"row":"rows");}
     for(auto&r:srv.rows)if(!d.id.count(r[0]))throw std::runtime_error("internal check failed: a server row went missing");
-    note("   %d visual edits applied",applied);if(visuals||!hd.empty())result[f]=d.bytes();if(string(t.name)=="CreatureModelData"){models=d;srvModels=srv;}
-    for(auto&m:over)if(m.has(f)){Dbc o=Dbc::parse(m.read(f),m.name);int n=0;for(auto&r:srv.rows)n+=!o.id.count(r[0]);if(n)warn("%s loads after patch-O and replaces this table, so these %d visual edits do nothing. It also hides %d server rows",m.name.c_str(),applied,n);else if(applied)say("   (%s brings its own version of this list, so %d small edits of the raid visuals are not used. Nothing to fix.)",m.name.c_str(),applied);}
+    note("   %d visual %s applied",applied,applied==1?"edit":"edits");if(visuals||!hd.empty())result[f]=d.bytes();if(string(t.name)=="CreatureModelData"){models=d;srvModels=srv;}
+    for(auto&m:over)if(m.has(f)){Dbc o=Dbc::parse(m.read(f),m.name);int n=0;for(auto&r:srv.rows)n+=!o.id.count(r[0]);if(n)warn("%s loads after patch-O and replaces this table, so these %d visual edits do nothing. It also hides %d server rows",m.name.c_str(),applied,n);else if(applied)say("   (%s loads later and brings its own version of this list. The game uses that one, without the %d edits above. Nothing to fix.)",m.name.c_str(),applied);}
   }
   // The original models and skins are in archives without tables. Without them nothing could be judged.
   vector<Mpq> game;struct GameCloser{vector<Mpq>&v;~GameCloser(){for(auto&m:v)m.close();}}gameCloser{game};int core=0;
@@ -296,7 +296,7 @@ static int run(int argc,char**argv){
           for(auto&r:c.rows){std::array<u32,3> b{r[1],r[2],r[3]};if(b!=block){order&=blocks.insert(b).second;block=b;last=r[4];count=1;shut.insert({b[0],b[1],b[2],r[4]});}
             if(r[4]!=last){count++;order&=shut.insert({b[0],b[1],b[2],r[4]}).second;}order&=last<count;last=r[4];}
         if(!order)warn("The hair repair was skipped: the character list of %s has an unusual order.",cb->name.c_str());
-        else if(styles||cols||looked||!lent.empty()){for(auto&x:hairs)note("     hairstyles, %s: %s",x.first.c_str(),x.second.c_str());for(auto&x:faces)for(auto&y:x.second)note("     %s, %s: %zu added",y.first.c_str(),x.first.c_str(),y.second.size());say("Hair: %d hairstyles that %s lacks now borrow one of its own, %d style and color entries added",styles,gb->name.c_str(),cols);note("     %d scalp pictures left out because of their size",bare);if(looked)say("Looks: %d skins, faces and underwear that %s has pictures for, but not in its list",looked,cb->name.c_str());for(auto&x:lent)say("Faces: %s, %d skin colors",x.first.c_str(),x.second);
+        else if(styles||cols||looked||!lent.empty()){for(auto&x:hairs)note("     hairstyles, %s: %s",x.first.c_str(),x.second.c_str());for(auto&x:faces)for(auto&y:x.second)note("     %s, %s: %zu added",y.first.c_str(),x.first.c_str(),y.second.size());say("Hair: %d hairstyles that %s lacks now borrow one of its own, %d style and color entries added",styles,gb->name.c_str(),cols);note("     %d scalp pictures left out, because their size does not fit the HD skin. The hair covers that spot",bare);if(looked)say("Looks: %d skins, faces and underwear that %s has pictures for, but not in its list",looked,cb->name.c_str());for(auto&x:lent)say("Faces: %s, %d skin colors",x.first.c_str(),x.second);
           result[fg]=g.bytes();result[fs_]=c.bytes();}
       }else note("   (hair skipped: unknown layout)");}}
   // Optional: newer mounts that some players find out of place look like the chicken mount of the game itself.
@@ -312,13 +312,14 @@ static int run(int argc,char**argv){
             n++;r=o;for(int c=6;c<10;c++)r[c]=d.add(sd.text(o[c]));changed=true;}
           if(n&&!chickens)warn("%s turns %d mount looks into chickens. This run brings the mounts back. Do you want chickens? Run one of the chicken .bat files.",last->name.c_str(),n);
           if(n)say("     Do you use Project Reforged? Then %s has to be the one from Project Reforged, not the chicken patch.",last->name.c_str());}
-        if(chickens){std::map<string,int> want;std::ifstream in(exe/"chicken-mounts.txt");string l;bool group=true;while(std::getline(in,l)){size_t a=l.find_first_not_of(" \t\r\xef\xbb\xbf");if(a==string::npos||l[a]=='#')continue;
+        if(chickens){std::map<string,int> want;std::map<string,string> label;std::map<string,vector<u32>> birds;std::ifstream in(exe/"chicken-mounts.txt");string l;bool group=true;while(std::getline(in,l)){size_t a=l.find_first_not_of(" \t\r\xef\xbb\xbf");if(a==string::npos||l[a]=='#')continue;
             if(l[a]=='['){size_t e=l.rfind(']');std::istringstream word(low(e==string::npos?"":l.substr(e+1)));string w;word>>w;if(w!="on"&&w!="off")warn("chicken-mounts.txt: write ON or OFF behind %s",l.substr(a,e==string::npos?string::npos:e-a+1).c_str());group=w=="on";continue;}
-            if(!group&&l[a]!='+')continue;size_t p=l.rfind('|');if(p==string::npos)continue;std::istringstream part(low(l.substr(p+1)));string one;while(part>>one)want[one]=0;}
+            if(!group&&l[a]!='+')continue;size_t p=l.rfind('|');if(p==string::npos)continue;std::istringstream part(low(l.substr(p+1)));string one;string title=l.substr(a,p-a);title.erase(0,title.find_first_not_of("+ \t"));title.erase(title.find_last_not_of(" \t")+1);while(part>>one){want[one]=0;label[one]=title;}}
           vector<u32> bird;for(auto&r:d.rows)if(bird.empty()&&file(models,r)=="chickenmount")bird=r;int n=0;
           if(want.empty())warn("No chickens: chicken-mounts.txt is missing or has no mount turned on.");else if(bird.empty())warn("No chickens: this game has no chicken mount.");
           else{auto folder=[&](const vector<u32>&r)->string{auto i=models.id.find(r[1]);if(i==models.id.end())return "";string p=low(models.text(models.rows[i->second][2]));size_t a=p.rfind('\\');if(a==string::npos||!a)return "";size_t c=p.rfind('\\',a-1);return p.substr(c==string::npos?0:c+1,a-(c==string::npos?0:c+1));};
-            for(auto&r:d.rows){string x=file(models,r);if(x.empty()||x=="chickenmount")continue;auto w=want.find(folder(r)+"\\"+x);if(w==want.end())w=want.find(x);if(w==want.end())w=want.find(x+"#"+std::to_string(r[0]));if(w==want.end())continue;note("     chicken: display %u was %s",r[0],w->first.c_str());u32 id=r[0];r=bird;r[0]=id;w->second++;n++;}
+            for(auto&r:d.rows){string x=file(models,r);if(x.empty()||x=="chickenmount")continue;auto w=want.find(folder(r)+"\\"+x);if(w==want.end())w=want.find(x);if(w==want.end())w=want.find(x+"#"+std::to_string(r[0]));if(w==want.end())continue;birds[label[w->first]].push_back(r[0]);u32 id=r[0];r=bird;r[0]=id;w->second++;n++;}
+            for(auto&b:birds)note("     chicken: %s (%s)",b.first.c_str(),ranges(b.second).c_str());
             for(auto&w:want)if(!w.second)note("     chicken-mounts.txt: no mount called %s in this game",w.first.c_str());
             say("Chickens: %d mount looks are chickens now. To bring the mounts back, run %s.",n,visuals?"\"Rebuild raid visuals.exe\"":"\"Rebuild with HD fixes only.bat\"");changed|=n>0;}}
         if(changed)result[f]=d.bytes();}}}
@@ -335,8 +336,8 @@ static int run(int argc,char**argv){
       if(!h.empty()&&w.first=="dbfilesclient\\helmetgeosetvisdata.dbc"&&items.fields==23){std::set<u32> used;for(auto&r:items.rows){used.insert(r[12]);used.insert(r[13]);}bool any=false;for(u32 x:h)any|=used.count(x)>0;
         if(!any){note("     %s lacks %zu rows in %s. No item uses them, so nothing is missing.",l->name.c_str(),h.size(),w.first.c_str());continue;}}
       if(!h.empty()){stale=true;warn("%s hides %zu server rows in %s",l->name.c_str(),h.size(),w.first.c_str());noteIds("hidden",h);}}catch(std::exception&e){note("   (skipped %s: %s)",w.first.c_str(),e.what());}}
-  for(auto&x:looks)say("   (%s does not know %d newer looks, such as beards. The tool leaves those alone.)",x.first.c_str(),x.second);
-  if(!stale)say("   No problems found.");
+  for(auto&x:looks)say("   (%s lacks %d newer looks for characters, mostly beards and other facial hair. The tool does not add those.)",x.first.c_str(),x.second);
+  if(!stale)say("   None of them hides anything else from your server.");
   // The zones of this project come in two sizes. The normal game takes pictures up to 512 wide, VanillaHelpers raises that to 1024.
   vector<string> large;if(visuals){SFILE_FIND_DATA x;HANDLE q=SFileFindFirstFile(assets.h,"Spells1024\\*",&x,nullptr);if(q){do large.push_back(x.cFileName);while(SFileFindNextFile(q,&x));SFileFindClose(q);}
     // Active when a loader's list names it and the file is there. The list may give a full path; # switches a line off.
