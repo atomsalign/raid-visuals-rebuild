@@ -117,15 +117,14 @@ def strokes(parts):
     return smooth(paint)
 
 
-def leave(rgb, alpha, start, color, dark, size=1.0, strong=False):
-    """Six thick arrows that point outwards: walk out of this. start: how far from the middle they begin. strong: a darker shadow."""
+def leave(rgb, alpha, start, color, dark, size=1.0):
+    """Six thick arrows that point outwards: walk out of this. start: how far from the middle they begin."""
     shape = [(.21, 0), (.07, .115), (0, .115), (.14, 0), (0, -.115), (.07, -.115)]
     def at(q, w, t):
         q, w = start + q * size, w * size
         return BIG + BIG * (q * math.cos(t) - w * math.sin(t)), BIG + BIG * (q * math.sin(t) + w * math.cos(t))
     arrows = smooth(lambda d: [d.polygon([at(q, w, (i + .5) * math.pi / 3) for q, w in shape], fill=255) for i in range(6)])
-    blur, more, dim = (9, 2.6, .9) if strong else (5, 1.6, .7)
-    rgb, alpha = over(rgb, alpha, dark, np.clip(gaussian_filter(arrows, blur) * more, 0, 1) * dim)
+    rgb, alpha = over(rgb, alpha, dark, np.clip(gaussian_filter(arrows, 9) * 2.6, 0, 1) * .9)         # a shadow lifts them off the ground
     return over(rgb, alpha, color, arrows * .97)
 
 
@@ -163,7 +162,7 @@ def pool():
         rgb, alpha = over(rgb, alpha, (205, 255, 110), step(1 - np.abs(d - s) / .0055, 0, .8) * .95)
         rgb, alpha = over(rgb, alpha, (245, 255, 215), step(1 - np.hypot(x - bx + s * .36, y - by + s * .36) / (s * .26), 0, .6) * .9)
     rgb, alpha = over(rgb, alpha, (14, 40, 4), step(1 - np.abs(r - edge - .013) / .012, 0, 1) * .6)
-    rgb, alpha = leave(rgb, alpha, .43, (255, 255, 255), (0, 20, 0), strong=True)
+    rgb, alpha = leave(rgb, alpha, .43, (255, 255, 255), (0, 20, 0))
     return over(rgb, alpha, (190, 255, 70), step(1 - np.abs(r - edge) / .012, 0, .7))
 
 
