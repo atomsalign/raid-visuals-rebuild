@@ -83,9 +83,22 @@ The outer edge of these zones stays in place, so you always see where it is safe
 - A timer starts when the zone appears on your screen. Do you walk up from far away halfway through? Then it runs behind.
 - The exploding bugs in AQ40 have a zone without a timer, because they explode at another moment.
 - Dark Glare: the arrows point the way the beam moves over the floor. The beam reaches further than the zone.
-- Gnomes: a zone on a gnome, such as Living Bomb, is about half as large as the real range. Their model makes it smaller, and the tool does not correct this yet.
 - Do you use VanillaHelpers? Then you get the pictures in double sharpness, also for the moving zones.
 - No zone does not mean you are safe.
+
+#### Known issue: zones on players differ per race
+
+Living Bomb and Burning Adrenaline hang on a player, and the model of each race changes their size. The timers stay correct.
+
+| Race | Living Bomb, real range 20 yards |
+|---|---|
+| Gnomes | About 12 yards. Too small, so keep running after you leave the circle |
+| Tauren | 25 to 27 yards, or about 32 for men with an HD model |
+| Troll men | About 27 yards |
+| Night elf men with an HD model | About 23 yards |
+| Other races | About 20 yards |
+
+There is a possible fix: the tool corrects one number in your own model of each race. This is a drastic step. It changes player models, which the tool leaves alone until now, and it also resizes other effects at the feet, such as auras. It needs testing first, so it is not in this version.
 
 Is a zone missing, in the wrong place or the wrong size? [Open an issue](../../issues/new) with a screenshot. Do you miss one for another boss? Add the name of the boss and the spell.
 
