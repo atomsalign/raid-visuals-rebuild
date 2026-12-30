@@ -16,7 +16,7 @@ import struct, sys
 from pathlib import Path
 import numpy as np
 
-SCALE = 1.9        # shapes grow with the boss: 1.8 or 2, depending on the server
+SCALE = 1.8 * 5.5  # shapes grow with the boss. Her size is 1.8, and the point at her feet in her model makes everything 5.5 times larger
 BELOW = 21.0       # yards from her feet to the floor. It is 19 to 24, depending on the place
 HALF = 38.0        # half the width
 LAST = 150.0       # the middle of the far round end. From north to south the fire goes on into the entrance

@@ -26,7 +26,7 @@ The base is version 1.4.18 of the raid visuals mod by MarcelineVQ. Up to AQ40 th
 
 - New zones: ten boss spells her mod has no zone for.
 - New designs: the zones show what the spell is, such as fire, ice or poison. Her mod still decides when and where the others appear.
-- New sizes: a few zones got a different size, see below.
+- Fitted sizes: some HD models make a zone on a boss larger or smaller than the original model does. The tool reads your models and fits those zones.
 - From her mod: the rest, such as spell icons, models and most rings in the later raids.
 
 ### Molten Core
@@ -70,12 +70,12 @@ The base is version 1.4.18 of the raid visuals mod by MarcelineVQ. Up to AQ40 th
 - Arrows with a tail show where something moves: you after a knockback, a Sand Blast, or the beam of C'Thun.
 - Ouro is turquoise, because the color of sand was hard to see on the floor of his room.
 - The red cross flashes when a Rain of Fire or Blizzard lands. Walk out.
-- Onyxia still needs testing. The strip shows the direction she faces, not when she breathes. Leave it when the emote or your boss addon warns for Deep Breath. On the paths between southeast and northwest, some fire lands up to 7 yards outside it.
+- Onyxia still needs testing. The strip had the wrong size before version 1.2.3. It shows the direction she faces, not when she breathes. Leave it when the emote or your boss addon warns for Deep Breath. On the paths between southeast and northwest, some fire lands up to 7 yards outside it.
 - The zones were tested on a player, not on each boss. The sizes come from the game files and open-source server code, so your server sometimes differs.
-- Exploding Anubisaths and the exploding bugs of the Twin Emperors have a larger circle than in the mod, because the game files show a larger range.
 - Incindis has a smaller circle for Fire Nova than in the mod. It shows the 15 yards of the damage. The slow reaches 20 yards.
 - Kurinnaxx: the teeth replace the moving sand of the trap.
 - Dark Glare: the arrows point the way the beam moves over the floor. The beam reaches further than the zone.
+- Gnomes: a zone on a gnome, such as Living Bomb, is about half as large as the real range. Their model makes it smaller, and the tool does not correct this yet.
 - Do you use VanillaHelpers? Then you get the pictures in double sharpness.
 - No zone does not mean you are safe.
 
@@ -179,6 +179,7 @@ The script downloads fixed versions of the mod and StormLib, draws the pictures 
 - Raid visuals, models and edits: [MarcelineVQ](https://github.com/MarcelineVQ/twow-raid-visuals) and contributors
 - Chicken mounts: the idea and the first five mounts are from Digits
 - Arrows: the idea is from Valsha, who also gave feedback on the designs
+- Testing: Bu recorded the Onyxia fight, which showed the wrong size
 - MPQ archives: [StormLib](https://github.com/ladislav-zezula/StormLib) by Ladislav Zezula
 - Written with AI help. The tool's own code has an MIT License, see [LICENSE](LICENSE). The license does not cover the raid visuals mod.
 - An unofficial fan project, not affiliated with or endorsed by Blizzard Entertainment, Microsoft, Project Reforged or any server. World of Warcraft is a trademark of Blizzard Entertainment.

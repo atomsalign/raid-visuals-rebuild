@@ -75,6 +75,22 @@ static const vector<Looks> LOOKS={{"dbfilesclient\\charsections.dbc",10,{1,2,3,4
 static int skinSlots(const vector<char>&d){auto u=[&](size_t o){u32 v=0;if(o+4<=d.size())memcpy(&v,&d[o],4);return v;};
   if(d.size()<0x64||memcmp(d.data(),"MD20",4)||u(4)<256||u(4)>257)return -1;
   u32 n=u(0x5C),o=u(0x60);if(n>64||(uint64_t)o+n*16>d.size())return -1;int m=0;for(u32 i=0;i<n;i++){u32 t=u(o+i*16);if(t>=11&&t<=13)m|=1<<(t-11);}return m;}
+// Zones at the feet of a boss, the model of that boss, and the hidden scale the zone was drawn for. Some models enlarge
+// everything at their feet (attachment 19), and HD models do that by another amount than the original.
+struct Zone{const char*file,*model;float drawn;};
+static const vector<Zone> ZONES={{"BreathStrip","Creature\\Dragon\\DragonOnyxia",5.5f},{"AnubisExplode","Creature\\Anubisath\\Anubisath",3.6f},{"IncindisNova","Creature\\Diemetradon\\Diemetradon",1},
+  {"BugExplode","Creature\\SilithidScarab\\SilithidScarab",1.5f},{"Inferno","Creature\\FireElemental\\FireElemental",1},{"Armageddon","Creature\\FireElemental\\FireElemental",1},
+  {"SarturaWhirl","Creature\\QuirajBattleguard\\BattleGuard",1},{"OuroSweep","Creature\\SandWorm\\SandWorm",1},{"OuroSandBlast","Creature\\SandWorm\\SandWorm",1},{"ConeWingBuffet","Creature\\Drake\\Drake",1},
+  {"GlareStart","Creature\\EyeOfKathune\\EyeofKathune",1},{"GlareLeft","Creature\\EyeOfKathune\\EyeofKathune",1},{"GlareRight","Creature\\EyeOfKathune\\EyeofKathune",1}};
+// How much a model enlarges what is at its feet. 0 when we cannot tell.
+static float feetScale(const vector<char>&d){auto u=[&](size_t o){u32 v=0;if(o+4<=d.size())memcpy(&v,&d[o],4);return v;};auto h=[&](size_t o){int16_t v=-1;if(o+2<=d.size())memcpy(&v,&d[o],2);return v;};
+  if(d.size()<0x150||memcmp(d.data(),"MD20",4)||u(4)<256||u(4)>257)return 0;u32 bones=u(0x34),bo=u(0x38),n=u(0x104),at=u(0x108);if(bones>2000||n>200)return 0;
+  for(u32 i=0;i<n;i++){size_t o=size_t(at)+48*i;if(u(o)!=19)continue;float all=1;int b=h(o+4);
+    for(int k=0;k<40&&b>=0&&b<(int)bones;k++){size_t q=size_t(bo)+108*b;if(u(q+88)){u32 v=u(u(q+92));float f;memcpy(&f,&v,4);all*=f;}b=h(q+8);}
+    return all>.05f&&all<50?all:0;}
+  return 0;}
+static void resize(vector<char>&d,float by){auto mul=[&](size_t o,int n){for(;n--;o+=4){if(o+4>d.size())return;float f;memcpy(&f,&d[o],4);f*=by;memcpy(&d[o],&f,4);}};
+  u32 n,o;memcpy(&n,&d[0x44],4);memcpy(&o,&d[0x48],4);for(u32 i=0;i<n;i++)mul(size_t(o)+48*i,3);mul(0xB4,7);mul(0xD0,7);}
 // Looks files up the way the game does: the last archive that has the file wins.
 struct Files{vector<const Mpq*> all;std::map<string,int> slots;std::map<string,bool> seen,modded;std::map<string,int> optional;
   bool has(const string&f){auto i=seen.find(f);if(i!=seen.end())return i->second;bool b=false;for(auto*m:all)if(m->has(f)){b=true;break;}return seen[f]=b;}
@@ -328,7 +344,9 @@ static int run(int argc,char**argv){
     for(const char*n:{"dlls.txt","dlls_local.txt"}){std::ifstream in(home/n);string l;while(std::getline(in,l)){size_t p=l.find_first_not_of(" \t\"\xEF\xBB\xBF");if(p==string::npos||l[p]=='#')continue;l=l.substr(p,l.find_last_not_of(" \t\r\"")-p+1);
       size_t c=l.find_last_of("\\/");if(low(c==string::npos?l:l.substr(c+1))!="vanillahelpers.dll")continue;std::replace(l.begin(),l.end(),'\\','/');on|=fs::is_regular_file(home/l,e);}}
     if(on)for(auto&f:large)result["Spells"+f.substr(10)]=assets.read(f);
-    say("Danger zones of this project: %s",on?"sharp pictures, because you use VanillaHelpers.":"normal pictures.");}
+    say("Danger zones of this project: %s",on?"sharp pictures, because you use VanillaHelpers.":"normal pictures.");
+    for(auto&z:ZONES){string f=string("Spells\\")+z.file+".m2",m=string(z.model)+".m2";float now=0;for(size_t q=files.all.size();q-->0;)if(files.all[q]->has(m)){try{now=feetScale(files.all[q]->read(m));}catch(...){}break;}
+      if(now<=0||std::abs(now/z.drawn-1)<.02f)continue;auto d=assets.read(f);if(d.size()<0x100)continue;resize(d,z.drawn/now);result[f]=d;char x[200];snprintf(x,sizeof x,"     %s fitted to your model of the boss: %s enlarges it %.2f times, not %.2f",z.file,m.c_str(),now,z.drawn);logLine(x);}}
   if(check){say("\nCheck only: nothing was changed.");return 0;}
 
   fs::path tmp=data/"patch-O.rebuild.tmp";std::error_code ec;assets.close();fs::remove(tmp,ec);if(visuals){fs::copy_file(ap,tmp,fs::copy_options::overwrite_existing);fs::permissions(tmp,fs::perms::owner_write,fs::perm_options::add,ec);}

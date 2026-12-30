@@ -527,14 +527,15 @@ if __name__ == "__main__":
     # picture, then the models that show it: name, the ring of the mod it is made from, and yards from the middle to the side.
     # A ring on a boss grows with him, so it is made smaller by his size: Geddon 4, dirt mounds 2.25, Incindis about 6,
     # Anubisath Defenders 2.25 and Guardians 2.5 (their explosion reaches 20 yards), the bugs of the Twins 1.2 to 1.65 (15 yards).
+    # Some models make everything at their feet larger on top of that: Anubisath 3.6 times, scarabs 1.5 times.
     for name, draw, models in (
             ("FireRing", fire, (("FireRing", body, FIRE), ("FireRingSmall", zone("W22_S12_Flame"), SMALL_FIRE),
                                 ("Inferno", zone("W10_S30_Flame"), 21.5 / 4), ("IncindisNova", zone("W7_S30_Flame"), 2.70),
-                                ("Flamestrike", zone("W12_S8"), 6.0), ("AnubisExplode", zone("W4_S7_Flame"), 9.2))),
+                                ("Flamestrike", zone("W12_S8"), 6.0), ("AnubisExplode", zone("W4_S7_Flame"), 2.6))),
             ("RunePower", rune, (("RunePower", zone("W25_S13_Arcane"), RUNE),)),
             ("PoisonPool", pool, (("PoisonPool", zone("W12_S30_Jagged"), POOL), ("KriPool", zone("W20_S120_Jagged"), 10.2))),
             ("IceShards", ice, (("IceShards", zone("W22_S12_Frost"), ICE),)),
-            ("Adrenaline", burst, (("Adrenaline", body, BURST), ("BugExplode", zone("W17_S30_Jagged"), 13.0))),
+            ("Adrenaline", burst, (("Adrenaline", body, BURST), ("BugExplode", zone("W17_S30_Jagged"), 9.6))),
             ("SandCracks", cracks, (("SandCracks", zone("W8_S30"), 9.0 / 2.25),)),
             ("Lightning", lightning, (("Lightning", zone("W23_S30"), 11.3),)),
             ("FrostClaws", claws, (("FrostClaws", zone("W7_S18_Orange"), 3.6), ("FrostClawsStart", zone("W7_S2_Orange_Fast"), 3.6))),
