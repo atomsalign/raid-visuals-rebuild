@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds dist/Raid-visuals-rebuild.zip on Linux (or WSL).
-# Needs: git cmake g++ g++-mingw-w64-x86-64 python3-yaml zip
+# Needs: git cmake g++ g++-mingw-w64-x86-64 zip, python3 and the packages in extra/tools/requirements.txt
 set -euo pipefail
 cd "$(dirname "$0")"
 MOD=862af96                                          # twow-raid-visuals 1.4.18
@@ -22,7 +22,17 @@ cmake -S work/storm -B work/win $F -DCMAKE_SYSTEM_NAME=Windows \
 cmake --build work/win -j"$(nproc)" >/dev/null
 P="work/Raid visuals rebuild"; rm -rf "$P"; mkdir -p "$P"
 python3 src/compile_edits.py work/mod work/edits.txt extra/patches
-rm -rf work/includes; cp -r work/mod/includes work/includes; cp -r extra/includes/. work/includes/
+# Draws the pictures and models of the zones. It takes about two minutes, so only when a drawing tool changed.
+KEY=$(cat extra/tools/* | sha256sum); PIC=work/pictures
+if [ "$(cat work/pictures.key 2>/dev/null)" != "$KEY" ]; then
+  rm -rf "$PIC" work/pictures.key; mkdir -p "$PIC/Spells" "$PIC/Spells1024"
+  export PYTHONDONTWRITEBYTECODE=1
+  python3 extra/tools/make_rings.py "$PIC/Spells" work/mod/includes/Spells
+  python3 extra/tools/make_zones.py "$PIC/Spells"
+  python3 extra/tools/make_breath.py "$PIC/Spells"
+  echo "$KEY" > work/pictures.key
+fi
+rm -rf work/includes; cp -r work/mod/includes work/includes; cp -r "$PIC/." work/includes/
 g++ -std=c++17 -O2 -Iwork/storm/src src/mkassets.cpp work/linux/libstorm.a -o work/mkassets
 work/mkassets "$P/raid-visuals-assets.mpq" work/includes work/edits.txt
 x86_64-w64-mingw32-windres -I src src/app.rc -O coff -o work/app.o

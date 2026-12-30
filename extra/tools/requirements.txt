@@ -1,0 +1,5 @@
+# Fixed versions, because another version draws a few pixels differently.
+numpy==2.5.3
+scipy==1.18.1
+pillow==13.0.0
+pyyaml==6.0.3

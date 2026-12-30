@@ -167,11 +167,12 @@ Did you use a separate chicken patch? Remove it first. It replaces the whole cre
 On Linux or WSL (Ubuntu 24.04):
 
 ```bash
-sudo apt install git cmake g++ g++-mingw-w64-x86-64 python3-yaml zip
+sudo apt install git cmake g++ g++-mingw-w64-x86-64 python3-pip zip
+pip install --break-system-packages -r extra/tools/requirements.txt
 ./build.sh
 ```
 
-The script downloads fixed versions of the mod and StormLib, and puts the zip in `dist/`. For a newer version of the mod, change `MOD` in `build.sh` and the mod version in `src/rebuild.cpp`. The version number of the tool is in `src/rebuild.cpp` and `src/app.rc`. Extra raid visuals are in `extra/`, release notes in `release-notes/`.
+The script downloads fixed versions of the mod and StormLib, draws the pictures of the danger zones with `extra/tools/`, and puts the zip in `dist/`. For a newer version of the mod, change `MOD` in `build.sh` and the mod version in `src/rebuild.cpp`. The version number of the tool is in `src/rebuild.cpp` and `src/app.rc`. Extra raid visuals are in `extra/`, release notes in `release-notes/`.
 
 ## Credits
 

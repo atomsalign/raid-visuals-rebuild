@@ -9,7 +9,11 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y cmake g++ g++-mingw-w64-x86-64 python3-yaml zip
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r extra/tools/requirements.txt
+      - run: sudo apt-get update && sudo apt-get install -y cmake g++ g++-mingw-w64-x86-64 zip
       - run: ./build.sh
       - run: |
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes "Unzip next to WoW.exe, close the game and run the exe."
