@@ -29,25 +29,17 @@ The base is version 1.4.18 of the raid visuals mod by MarcelineVQ. Up to AQ40 th
 - Fitted sizes: some HD models make a zone on a boss larger or smaller than the original model does. The tool reads your models and fits those zones.
 - From her mod: the rest, such as spell icons, models and most rings in the later raids.
 
-### Molten Core
+### All designs, per raid
 
-![Flames around an empty circle, a bursting sun and a purple rune circle](images/raid-mc.jpg)
+![Molten Core: flames around an empty circle, a bursting sun and a purple rune circle](images/raid-mc.jpg)
 
-### Blackwing Lair
+![Blackwing Lair: cracked, glowing ground with arrows pointing outwards, and a cone with arrows](images/raid-bwl.jpg)
 
-![Cracked, glowing ground with arrows pointing outwards, and a cone with arrows](images/raid-bwl.jpg)
+![Ruins of Ahn'Qiraj: a circle of teeth in the sand, and a circle with lightning and arrows pointing outwards](images/raid-aq20.jpg)
 
-### Ruins of Ahn'Qiraj
+![Temple of Ahn'Qiraj: red slashes, three turquoise zones, a poison pool and a circle of ice with arrows, and two views of a beam](images/raid-aq40.jpg)
 
-![A circle of teeth in the sand, and a circle with lightning and arrows pointing outwards](images/raid-aq20.jpg)
-
-### Temple of Ahn'Qiraj
-
-![Red slashes, three turquoise zones, a poison pool and a circle of ice with arrows, and two views of a beam](images/raid-aq40.jpg)
-
-### Shared and other raids
-
-![A ring of fire with arrows, a red cross and a long strip with arrows](images/raid-shared.jpg)
+![Shared and other raids: a ring of fire with arrows, a red cross and a long strip with arrows](images/raid-shared.jpg)
 
 ### New zones
 
