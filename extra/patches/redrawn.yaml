@@ -11,7 +11,7 @@ SpellVisualEffectName.dbc:
     key: 4920
     values:
       FileName: Spells\IceShards.m2
-  - type: update # the alarm that shows when a zone lands, 10 yards wide
+  - type: update # the alarm that shows when a zone lands, 13 yards wide
     key: 4801
     values:
       FileName: Spells\Alarm.m2

@@ -10,7 +10,7 @@ import math, struct, sys
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
-from scipy.ndimage import gaussian_filter, map_coordinates
+from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
 from scipy.spatial import cKDTree
 
 BIG = 1024
@@ -20,6 +20,7 @@ SMALL_FIRE = 11.0                 # the same picture for the Rain of Fire with a
 RUNE, RUNE_EDGE = 8.8, 0.945      # the range is 8 yards. The circle in the old picture had the same size
 POOL, POOL_EDGE = 6.0, 0.93       # the range is 5 yards
 ICE, ICE_EDGE = 11.0, 0.965       # the range is 10 yards
+ALARM = 7.5                            # yards from the middle to the side of the picture of the red cross
 CRACKS_EDGE, LIGHTNING_EDGE, CLAWS_EDGE, SUN_EDGE, BURNING_EDGE, JAWS_EDGE = 0.95, 0.95, 0.90, 0.955, 0.955, 0.94
 TURQUOISE, TURQUOISE_LIGHT, TURQUOISE_LINE = (0, 190, 214), (214, 255, 255), (70, 240, 255)
 TURQUOISE_FLOOR, TURQUOISE_DARK = (0, 70, 92), (0, 22, 34)
@@ -361,7 +362,9 @@ def burning():
 
 
 def alarm():
-    """Shows for a moment when a zone lands on you. It looks the same from every side."""
+    """Shows for a moment when a zone lands on you. It looks the same from every side. 13 yards from tip to tip, so you see it around a player."""
+    size = 6.6 / .9 / ALARM                                             # the drawing is .9 to the tips, and they are at 6.6 yards
+
     def slash(wide):
         out = []
         for t in (math.pi / 4, math.pi * 3 / 4):
@@ -370,15 +373,16 @@ def alarm():
                 k = 1 - (h / .9) ** 2
                 for side, points in zip((-1, 1), sides):
                     w = .055 * k + side * wide * max(0, 1 - abs(h) / .9) ** .8
-                    points.append((BIG + BIG * (ux * h - uy * w + .055 * math.sqrt(2)), BIG + BIG * (uy * h + ux * w)))
+                    points.append((BIG + BIG * size * (ux * h - uy * w + .055 * math.sqrt(2)), BIG + BIG * size * (uy * h + ux * w)))
             out.append(sides[0] + sides[1][::-1])
         return smooth(lambda c: [c.polygon(p, fill=255) for p in out])
     cross = slash(.105)
-    rgb, alpha = over(*empty(), (34, 4, 6), np.clip(gaussian_filter(cross, 9) * 1.9, 0, 1) * .62)
-    rgb, alpha = over(rgb, alpha, (255, 40, 20), np.clip(gaussian_filter(cross, 16) * 1.2, 0, 1) * .40)
-    rgb, alpha = over(rgb, alpha, (255, 52, 36), cross * .97)
-    rgb, alpha = over(rgb, alpha, (255, 232, 214), slash(.040) * .95)
-    return rgb, alpha * step(1 - np.maximum(np.abs(x), np.abs(y)), .005, .03)
+    away = distance_transform_edt(cross < .5) / (BIG / 2 / ALARM)       # yards to the cross, for a wide and a tight shadow
+    rgb, alpha = over(*empty(), (10, 1, 3), np.exp(-(away / .9) ** 2) * .62)
+    rgb, alpha = over(rgb, alpha, (12, 0, 2), np.exp(-(away / .16) ** 2) * .80)
+    rgb, alpha = over(rgb, alpha, (255, 46, 32), cross * .98)
+    rgb, alpha = over(rgb, alpha, (255, 236, 220), slash(.040) * .96)
+    return rgb, alpha * step(1 - np.maximum(np.abs(x), np.abs(y)), .005, .06)
 
 
 def dxt5(rgb, alpha):
@@ -482,7 +486,7 @@ if __name__ == "__main__":
             ("SandCracks", cracks, (("SandCracks", zone("W8_S30"), 9.0 / 2.25),)),
             ("Lightning", lightning, (("Lightning", zone("W23_S30"), 11.3),)),
             ("FrostClaws", claws, (("FrostClaws", zone("W7_S18_Orange"), 3.6), ("FrostClawsStart", zone("W7_S2_Orange_Fast"), 3.6))),
-            ("Alarm", alarm, (("Alarm", zone("W10_S2_X"), 5.0),))):
+            ("Alarm", alarm, (("Alarm", zone("W10_S2_X"), ALARM),))):
         rgb, alpha = draw()
         edge = np.concatenate([alpha[0], alpha[-1], alpha[:, 0], alpha[:, -1]]).max()
         assert edge == 0, f"{name}: the picture needs an empty edge"
