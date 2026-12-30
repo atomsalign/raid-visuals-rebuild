@@ -7,7 +7,7 @@ The fire stays within 6 yards of that path and each burst has a 30 yard radius. 
 (southeast to northwest and back) are 13 yards to the side.
 
 The picture holds one piece of 30 yards that repeats, and one round end. Both are half as wide as the strip and mirrored.
-The edges burn, with the flames of make_rings.py. The middle only has arrows, because the strip stays for minutes.
+The scales are thick at the edge. The middle only has arrows, because the strip stays for minutes.
 make_zones.py uses the functions of this file too.
 
 usage: make_breath.py OUTDIR      (needs numpy, pillow and scipy)
@@ -86,9 +86,12 @@ TALL = (PIECE + 2 * PAD) + (PAD + HALF + EDGE)          # yards of strip in the 
 
 
 def picture():
-    """Rows run along the strip, columns from the middle to the side. Returns the colors and how visible they are."""
+    """The back of Onyxia herself: black scales with fire between them, and the plates of her spine as arrows.
+    The game draws it over everything, because the floor of the cave goes up and down. So you look through it at the people in it.
+    Rows run along the strip, columns from the middle to the side. Returns the colors and how visible they are."""
     import make_rings as mr
-    n = mr.BIG
+    from scipy.ndimage import gaussian_filter
+    n, step, over = mr.BIG, mr.step, mr.over
     row, col = np.mgrid[0:n, 0:n]
     x = (row + .5) / n * TALL - PAD
     side = np.abs((col + .5) / n * (MIDDLE + HALF + EDGE) - MIDDLE)
@@ -98,17 +101,40 @@ def picture():
     depth = np.where(round_, HALF - np.hypot(x, side), HALF - side)
     along = np.where(round_, np.arctan2(x, side) * 2 * PIECE / (np.pi / 2), x)
     inside = depth > 0
-    rgb, alpha = mr.over(*mr.empty(), (180, 35, 8), inside * (.06 + .10 * mr.step(-depth, -8, 0)))
-    # arrows of fire, one for each 15 yards: bright in front, dark behind
-    behind = 11 - side * .95 - x % 15
-    thick = 4.6 * np.clip(1 - side / 9.5, 0, 1) ** .6
+    rgb, alpha = over(*mr.empty(), (34, 12, 16), inside * (.08 + .18 * step(-depth, -18, -2)))      # the game draws this over the players too, so the middle stays clear
+    # scales of 6 yards, thick at the edge and gone at 21 yards from it: people stand in the middle for minutes
+    wide, tall = PIECE / 5, 4.3
+    seen = (1 - step(depth, 8, 21)) * inside
+    for k in range(-1, 9):                                              # from the edge to the middle, each row lies over the one before
+        across = ((along / wide + (.5 if k % 2 else 0)) % 1 - .5) * 2   # -1 to 1
+        v = (depth - k * tall + 1) / (tall * 2.1)                       # 0 at the tip, 1 at the root
+        there = (v > 0) & (v < 1)
+        border = np.minimum((np.clip(v * 2.3, 0, 1) ** .55 - np.abs(across)) * wide / 2, v * tall * 1.89)      # yards to the border of the scale
+        shape = step(border, 0, .12) * there * inside * (1 - step(v, .55, 1)) * seen
+        rgb, alpha = over(rgb, alpha, (255, 96, 20), np.clip(1 - np.abs(border + .12) / .62, 0, 1) * there * (1 - step(v, .6, 1)) * seen * .85)
+        light = np.clip(.59 + .33 * across - .5 * v, 0, 1)[..., None]
+        ridge = (np.clip(1 - np.abs(across) / .16, 0, 1) * step(v, .05, .4))[..., None]
+        rgb, alpha = over(rgb, alpha, np.array([24, 15, 20.]) + light * np.array([62, 44, 56.]) + ridge * np.array([70, 50, 56.]), shape * .44)
+        rgb, alpha = over(rgb, alpha, (196, 72, 34), np.clip(1 - np.abs(border - .2) / .2, 0, 1) * shape * .55)
+    # her spine: one plate for each 15 yards, with a bright front and a shadow
+    rgb, alpha = over(rgb, alpha, (255, 84, 18), np.clip(1 - side / 8, 0, 1) ** 1.6 * .26 * np.where(end, 1 - step(x, 0, 20), 1) * inside)
+    behind = 13.6 - side * 1.22 - x % 15
+    behind = np.where(behind < -7.5, behind + 15, behind)
+    thick = 8.4 * np.clip(1 - side / 8.8, 0, 1) ** .92
+    plate = step(behind, 0, .18) * step(thick - behind, 0, .18) * (side < 8.8) * ~end
+    shadow = gaussian_filter(plate, (n / TALL, n / (MIDDLE + HALF + EDGE)))
+    rgb, alpha = over(rgb, alpha, (8, 2, 2), np.clip(shadow * 3, 0, 1) * .80 * (1 - plate * .75) * ~end)
     q = behind / np.maximum(thick, 1e-3)
-    tone = np.stack([np.interp(q, (0, .3, .7, 1), c) for c in ((255, 252, 235, 150), (235, 160, 75, 20), (165, 30, 8, 3))], -1)
-    shape = mr.step(behind, 0, .15) * mr.step(thick - behind, 0, .15) * (side < 9.5) * ~end
-    rgb, alpha = mr.over(rgb, alpha, tone, shape * .85)
-    rgb, alpha = mr.flames(rgb, alpha, depth, along, PIECE, 5)
-    rgb, alpha = mr.over(rgb, alpha, (40, 6, 0), mr.step(1 - np.abs(depth + .35) / .4, 0, 1) * .6)
-    return mr.over(rgb, alpha, (255, 200, 105), mr.step(1 - np.abs(depth - .3) / .36, 0, .7) * .92)
+    tone = np.stack([np.interp(q, (0, .16, .2, .62, 1), c) for c in ((255, 255, 255, 214, 120), (250, 232, 196, 116, 34), (226, 170, 96, 40, 16))], -1)
+    rgb, alpha = over(rgb, alpha, tone * (1 - .16 * np.clip(1 - side / .9, 0, 1))[..., None], plate * .48)
+    # a bright border, so the plates stay clear while you see who stands under them
+    slant = np.hypot(1, 1.22)                                           # from yards along the strip to yards across the border
+    rim = np.minimum(behind / slant, (thick - behind) / 1.1)
+    rgb, alpha = over(rgb, alpha, tone * .55 + np.array([255, 214, 130.]) * .45, plate * (1 - step(rim, .55, 1.0)) * .97)
+    # the edge
+    rgb, alpha = over(rgb, alpha, (30, 4, 0), step(1 - np.abs(depth + .35) / .45, 0, 1) * .7)
+    rgb, alpha = over(rgb, alpha, (255, 90, 20), np.clip(1 - np.abs(depth - .5) / 1.5, 0, 1) ** 1.4 * .8 * (depth > -.1))
+    return over(rgb, alpha, (255, 214, 130), step(1 - np.abs(depth - .35) / .5, 0, .7) * .96)
 
 
 def write(outdir, name):

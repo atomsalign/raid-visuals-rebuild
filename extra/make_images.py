@@ -84,6 +84,13 @@ def sheet(name,title,note,cols,cells,P=500):
     if any('dot' in c[2] for c in cells):
         y=H-32; D.ellipse((G+4,y,G+20,y+16),fill=(20,20,22),outline=SPOT,width=3); D.text((G+30,y-5),'The boss, facing up',font=FONT(21),fill=(165,160,152))
     o.save(ROOT/'images'/f'{name}.jpg',quality=90); print(name,o.size)
+def wide(name,title,note,path,scale,left,right,half,fl):
+    """One long zone on its side. The boss looks to the right. left, right and half: yards to show."""
+    G,TOP,W=22,104,1544; H=round(W*2*half/(left+right)); z=draw(path,scale,(left+right)/2,H,W,mid=(right-left)/2); z=np.rot90(z,-1); im=floor(*FLOORS[fl],W,W,5)[:H]; im=im*(1-z[...,3:]/255)+z[...,:3]
+    o=Image.new('RGB',(W+2*G,TOP+H+G+44),(22,22,25)); D=ImageDraw.Draw(o); D.text((G+3,26),title,font=FONT(46),fill=(245,240,230)); w=D.textlength(note,font=FONT(24)); D.text((G+W-w-4,45),note,font=FONT(24),fill=(165,160,152)); o.paste(Image.fromarray(im.clip(0,255).astype('u1')),(G,TOP))
+    X,Y=G+W*left/(left+right),TOP+H/2; q=(G+12,TOP+H+27)
+    for x,y in ((X,Y),q): D.ellipse([x-8,y-8,x+8,y+8],fill=(20,20,20),outline=(255,255,255),width=4)
+    D.text((G+31,TOP+H+12),'Onyxia. The arrows show which way she faces',font=FONT(23),fill=(165,160,152)); o.save(ROOT/'images'/f'{name}.jpg',quality=90); print(name,o.size)
 def film(name,title,note,cols,cells,P=224,long=24.,rate=9):
     """The same layout as sheet(), but it moves. cells: boss, spell, floor, file, size of the boss, yards to show, seconds until it starts again."""
     G,TOP,CAP=14,58,48; rows=-(-len(cells)//cols); W,H=cols*(P+G)+G,TOP+rows*(P+CAP+G); o=Image.new('RGB',(W,H),(22,22,25)); D=ImageDraw.Draw(o); D.text((G+2,12),title,font=FONT(27),fill=(245,240,230)); w=D.textlength(note,font=FONT(14)); D.text((W-G-4-w,24),note,font=FONT(14),fill=(165,160,152)); todo=[]
@@ -100,12 +107,11 @@ def film(name,title,note,cols,cells,P=224,long=24.,rate=9):
     print(name,(W,H),len(out),'frames',to.stat().st_size//1024,'KB'); assert to.stat().st_size<9.5*2**20
 if __name__=='__main__':
     f=lambda d,fl,**k:dict(d,fl=fl,**k)
-    shared=[('Ring of fire','MC: Gehennas, Incindis, Geddon (Inferno)|BWL: Warlocks, Spellbinders, Hatchers|AQ20 and AQ40: exploding Anubisaths|Karazhan 10: Grizikil',f(ring('FireRingSmall',1,11),'stone')),('Alarm','Flashes when a Rain of Fire or Blizzard|lands, and on the bugs of the Twin Emperors',f(ring('Alarm',1,6.2),'stone')),
-      ('Onyxia','Deep Breath: the way she faces in phase 2',f(dict(items=[(S_('BreathStrip'),1.8*5.5)],view=118,mid=75),'cave',dot=0.))]
+    shared=[('Ring of fire','MC: Gehennas, Incindis, Geddon (Inferno)|BWL: Warlocks, Spellbinders, Hatchers|AQ20 and AQ40: exploding Anubisaths|Karazhan 10: Grizikil',f(ring('FireRingSmall',1,11),'stone')),('Alarm','Flashes when a Rain of Fire or Blizzard|lands, and on the bugs of the Twin Emperors',f(ring('Alarm',1,6.2),'stone'))]
     bwl=[('Firemaw, Ebonroc and Flamegor','Blackwing Lair. Wing Buffet: you fly this way',f(dict(items=[(S_('ConeWingBuffet'),1.3)],view=20,mid=10.5),'stone',dot=0.)),('Captain Drenn',"Ruins of Ahn'Qiraj. Lightning Cloud",f(ring('Lightning',1,11.3),'sand'))]
     aq40=[('Ouro','Sweep: the arrows show where you fly',f(ring('OuroSweep',7.5,32.3),'temple')),('Ouro','Sand Blast: he aims it forward',f(dict(items=[(S_('OuroSandBlast'),7.5)],view=32,mid=19),'temple',dot=0.)),('Ouro','Dirt mounds: the zone moves along',f(ring('SandCracks',2.25,9),'temple')),
       ('Viscidus','Poison clouds|Also: Lord Kri, when he dies',f(ring('PoisonPool',1,6),'temple')),('Twin Emperors','Exploding bugs',f(ring('BugExplode',1,9.6),'temple')),('Twin Emperors','Blizzard',f(ring('IceShards',1,11),'temple')),("C'Thun",'Dark Glare, 3 seconds before',f(dict(items=[(S_('GlareStart'),1)],view=34,mid=30),'cave',dot=0.)),("C'Thun",'Dark Glare: it turns this way',f(dict(items=[(S_('GlareLeft'),1)],view=34,mid=30),'cave',dot=0.))]
     note='Colors and shapes as in the game. Not to scale.'
-    sheet('raid-shared','Shared and other raids',note,3,shared); sheet('raid-bwl-aq20',"Blackwing Lair and Ruins of Ahn'Qiraj",'Not to scale.',2,bwl); sheet('raid-aq40',"Temple of Ahn'Qiraj",note,4,aq40)
+    sheet('raid-shared','Shared and other raids',note,2,shared); wide('raid-onyxia','Onyxia: Deep Breath','226 yards long, 76 yards wide',S_('BreathStrip'),1.8*5.5,46,196,45,'cave'); sheet('raid-bwl-aq20',"Blackwing Lair and Ruins of Ahn'Qiraj",'Not to scale.',2,bwl); sheet('raid-aq40',"Temple of Ahn'Qiraj",note,4,aq40)
     film('moving-zones','Moving zones','As in the game, but not to scale.',3,(('Baron Geddon','MC. Living Bomb: 8 s','fire',S_('LivingBomb'),1,21.3,8),('Baron Geddon','MC. Armageddon: 8 s','fire',S_('Armageddon'),4,23,8),('Thaurissan','MC. Rune of Power','fire',S_('RunePower'),1,9.3,24),
       ('Vaelastrasz','BWL. Burning Adrenaline: 20 s','stone',S_('Adrenaline'),1,11.9,24),('Kurinnaxx','AQ20. Sand Trap: silences you','sand','World/Kalimdor/Silithus/ActiveDoodads/AhnQirajDoor/AhnQirajSandTrap.m2',1,9.7,4.8),('Battleguard Sartura','AQ40. Whirlwind','temple',S_('SarturaWhirl'),2.75,11.9,2)))
