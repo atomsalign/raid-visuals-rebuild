@@ -53,7 +53,9 @@ The outer edge of these zones stays in place, so you always see where it is safe
 
 ![Temple of Ahn'Qiraj: three turquoise zones, a poison pool, cracked and glowing ground, a circle of ice, and two views of a beam](images/raid-aq40.jpg)
 
-![Shared and other raids: a ring of fire with arrows, a red cross and a long strip with arrows](images/raid-shared.jpg)
+![Onyxia: a long strip with a golden edge, dragon scales along the sides and ten arrows in the middle](images/raid-onyxia.jpg)
+
+![Shared and other raids: a ring of fire with arrows, and a red cross](images/raid-shared.jpg)
 
 ### New zones
 
@@ -76,7 +78,8 @@ The outer edge of these zones stays in place, so you always see where it is safe
 - Arrows with a tail show where something moves: you after a knockback, a Sand Blast, or the beam of C'Thun.
 - Ouro is turquoise, because the color of sand was hard to see on the floor of his room.
 - The red cross flashes when a Rain of Fire or Blizzard lands. Walk out.
-- Onyxia still needs testing. The strip had the wrong size before version 1.2.3. It shows the direction she faces, not when she breathes. Leave it when the emote or your boss addon warns for Deep Breath. On the paths between southeast and northwest, some fire lands up to 7 yards outside it.
+- Onyxia: the scales show you are close to the edge, and the arrows show which way she faces. They do not show when she breathes. Leave the strip when the emote or your boss addon warns for Deep Breath. On the paths between southeast and northwest, some fire lands up to 7 yards outside it.
+- The strip of Onyxia lies over everything, also over players, because the floor of her cave goes up and down. So it is see-through. The new size and design still need a test in her cave.
 - The zones were tested on a player, not on each boss. This includes the moving ones. The sizes come from the game files and open-source server code, so your server sometimes differs.
 - Incindis has a smaller circle for Fire Nova than in the mod. It shows the 15 yards of the damage. The slow reaches 20 yards.
 - Kurinnaxx: the teeth replace the moving sand of the trap. Do not use the bites as a timer.
