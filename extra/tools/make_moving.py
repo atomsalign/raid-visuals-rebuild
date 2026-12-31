@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zones that move: Armageddon, Living Bomb, Burning Adrenaline, Rune of Power, Sartura and the Sand Trap.
+"""Zones that move: Armageddon, Living Bomb, Burning Adrenaline, three explosions, Rune of Power, Sartura and the Sand Trap.
 
 A zone is a stack of pictures. Each picture has its own bone, which turns it or changes its size, and its own track for how visible it is.
 Blizzard builds Ragnaros' fire nova and the auras of paladins in the same way. The outer edge of a zone never moves.
@@ -240,12 +240,29 @@ def clock():
     g = step(PI / BLOCKS - .022 - np.abs(a), 0, .012) * step(r, .80, .812) * (1 - step(r, .925, .937))
     block = over(*over(*empty(), (255, 96, 20), g * .92), (255, 226, 150), np.clip(gaussian_filter(g, 1.5) - gaussian_filter(g, 7), 0, 1) * g * 2.4)
     pictures = {"ClockBase": base, "ClockRed": alarm_red(R), "ClockBlock": cut(*block, BLOCK, 256), "ClockArrow": leave(*empty(), .43, (255, 214, 110), (22, 3, 0), shadow=(15, 3.6)),
-                "ClockWhite": leave(*empty(), .43, (255, 250, 235), (22, 0, 0), shadow=(15, 3.6)), "ClockBright": bright_edge(R)}
+                "ClockWhite": leave(*empty(), .43, (255, 250, 235), (22, 0, 0), shadow=(15, 3.6), solid=True), "ClockBright": bright_edge(R)}
     f = lambda t: flash(t, 15, 1, 2.8, 20)
     layers = [Layer("ClockBase"), Layer("ClockRed", lambda t: f(t) * min(1, (t - 15) / 2 + .3))]
     layers += [Layer("ClockBlock", lambda t, k=k: min(max((t - k) / .15, 0), 1), piece=BLOCK, at=(k + .5) * 360 / BLOCKS) for k in range(BLOCKS)]
     layers += [Layer("ClockArrow", lambda t: 1 - step(t, 14.9, 15.05)), Layer("ClockWhite", lambda t: step(t, 14.9, 15.05), lambda t: 1 + .06 * f(t)), Layer("ClockBright", f)]
     return pictures, layers
+
+
+def boom(seconds, last):
+    """Anubisaths, the bugs of the Twins and Incindis: a wave of fire grows from the middle. They explode when it reaches the edge.
+    last: how many seconds before that it starts to flash."""
+    R = BOOM_EDGE
+    base, edge = over(*empty(), (130, 26, 8), (r < R) * (.10 + .12 * step(r, .4, R))), still_edge(R)
+    wave = over(*empty(), (225, 60, 10), (r < R) * (.20 + .45 * step(r, .45, R) ** 2))
+    wave = over(*wave, (255, 170, 60), np.clip(1 - np.abs(r - R + .02) / .035, 0, 1) * .95)
+    wave = over(*wave, (255, 245, 210), np.clip(1 - np.abs(r - R + .02) / .012, 0, 1))
+    arrow = lambda color, solid: mr.leave(*empty(), .43, color, (40, 4, 0), shadow=(12, 3), solid=solid)
+    pictures = {"BoomBase": over(*base, *edge), "BoomWave": (wave[0], wave[1] * (1 - step(r, R + .01, R + .03))), "BoomArrow": arrow((255, 214, 110), False),
+                "BoomWhite": arrow((255, 250, 235), True), "BoomBright": bright_edge(R)}
+    start = seconds - last
+    f, end = lambda t: flash(t, start, 2, 2.6, seconds), lambda t: step(t, start - .1, start + .05)
+    return pictures, [Layer("BoomBase"), Layer("BoomWave", size=lambda t: .06 + .94 * min(t / seconds, 1)), Layer("BoomArrow", lambda t: 1 - end(t)),
+                      Layer("BoomWhite", end, lambda t: 1 + .06 * f(t)), Layer("BoomBright", f)]
 
 
 def power():
@@ -299,67 +316,44 @@ def spin():
     return {}, [Layer("SarturaWhirl", turn=lambda t: -180 * t, loop=2)]
 
 
-BITES, SNAP, HOLD, OPEN = ((.7, .35), (1.9, .5), (3.0, .65), (4.35, 1.)), .10, .18, .55
+def quicksand():
+    """Kurinnaxx, Sand Trap: sand turns and sinks into a dark hole. The game does not tell when the trap goes off, so this is not a timer.
+    Dark inside, with a dark line around the edge, because the floor has the color of sand too."""
+    R, inside = mr.TRAP_EDGE, r < mr.TRAP_EDGE
+    base = over(*empty(), (52, 26, 12), inside * (.42 + .16 * step(r, .45, R)))
+    base = over(*base, (14, 5, 3), (1 - step(r, .04, .40)) * .92)
+    base = over(*base, (24, 6, 2), step(1 - np.abs(r - R) / .050, 0, .7) * .9)
+    base = over(*base, (255, 70, 20), step(1 - np.abs(r - R) / .024, 0, .6))
+    base = over(*base, (255, 226, 170), step(1 - np.abs(r - R) / .009, 0, .8) * .95)
+    arms = np.sin(3 * (a - 1.9 * np.log(np.maximum(r, .03))) + 2.2 * (clouds(5, 6) - .5))
+    there = step(r, .06, .22) * (1 - step(r, R - .10, R - .03))
+    sand = over(*over(*empty(), (30, 13, 6), step(arms, 0, .9) * .50 * there), (255, 214, 150), step(arms, .80, 1) * .72 * there)
+    pictures = {"TrapBase": base, "TrapSand": sand, "TrapArrow": mr.leave(*empty(), .43, (255, 250, 238), (20, 6, 2), shadow=(9, 3.6))}
+    return pictures, [Layer("TrapBase"), Layer("TrapSand", turn=lambda t: -30 * t, loop=12), Layer("TrapArrow")]
 
 
-def bite(t):
-    out = 0
-    for start, deep in BITES:
-        v = t - start
-        if 0 <= v < SNAP:
-            out = max(out, deep * (v / SNAP) ** 2)
-        elif SNAP <= v < SNAP + HOLD:
-            out = max(out, deep)
-        elif SNAP + HOLD <= v < SNAP + HOLD + OPEN:
-            out = max(out, deep * (1 - step(v - SNAP - HOLD, 0, OPEN)))
-    return float(out)
-
-
-def biting():
-    """Kurinnaxx, Sand Trap: the teeth bite, harder each time. The trap goes off after about 5 seconds, and starts again if it does not."""
-    R, inside, n = mr.JAWS_EDGE, r < mr.JAWS_EDGE, clouds(5, 6)
-
-    def teeth(rgb, alpha, long, wide, shift, count, shade):
-        rng = np.random.default_rng(3)
-        polygon = lambda p: smooth(lambda d: d.polygon(p, fill=255)) * inside
-        for i in range(count):
-            t = (i + shift) * 2 * PI / count + rng.uniform(-.02, .02)
-            left, right, mid = (polar(R - .01, t + k) for k in (-wide, wide, .02))
-            tip = polar(R - long * rng.uniform(.92, 1.06), t + .03)
-            rgb, alpha = over(rgb, alpha, (24, 8, 4), np.clip(gaussian_filter(polygon([left, tip, right]), 7) * 1.5, 0, 1) * inside * .5)
-            rgb, alpha = over(rgb, alpha, (196, 164, 120), polygon([left, mid, tip]) * .95 * shade)
-            rgb, alpha = over(rgb, alpha, (250, 234, 204), polygon([mid, right, tip]) * .97 * shade)
-        return rgb, alpha
-
-    base = over(*empty(), (58, 30, 14), inside * (.34 + .10 * n))
-    base = teeth(*over(*base, (26, 10, 6), (1 - step(r, .10, .62)) * .70), .20, .105, .5, 18, .8)
-    base = over(*base, (30, 10, 4), step(1 - np.abs(r - R) / .034, 0, .6) * .80)
-    base = over(*base, (255, 86, 30), step(1 - np.abs(r - R) / .017, 0, .6))
-    base = over(*base, (255, 214, 150), step(1 - np.abs(r - R) / .006, 0, .8) * .9)
-    lines = np.sin(6 * (a - 1.6 * np.log(np.maximum(r, .02))) + 1.5 * (n - .5))
-    sand = over(*empty(), (150, 96, 50), (r < R - .02) * step(lines, .25, 1) * .42 * step(r, .05, .3))
-    sand = over(*sand, (232, 190, 130), (r < R - .02) * step(lines, .86, 1) * .45 * step(r, .05, .3))
-    gum = over(*empty(), (96, 30, 22), np.clip(gaussian_filter((inside & (r > R - .13)) * 1., 3), 0, 1) * .95 * inside)
-    pictures = {"TrapBase": base, "TrapSand": sand, "TrapTeeth": teeth(*gum, .40, .125, 0, 16, 1), "TrapBright": bright_edge(R)}
-    layers = [Layer("TrapBase"), Layer("TrapSand", turn=lambda t: 60 * t, loop=6), Layer("TrapTeeth", size=lambda t: 1 - .42 * bite(t % 5), turn=lambda t: -14 * bite(t % 5)),
-              Layer("TrapBright", lambda t: .9 * bite(t % 5))]
-    return pictures, layers
-
+# Explosions with a fixed moment. A zone grows with the creature, and with the hidden scale in its model, so these are smaller than the range:
+# Anubisath Defenders 2.25 and Guardians 2.5, times 3.6 (20 yards). The bugs 1.2 to 1.65, and scarabs times 1.5 (15 yards). Incindis about 6 (15 yards).
+BOOM_EDGE = .955
 
 # file: the drawing, yards from the middle to the side, how the game draws it, seconds until the end, the size of the boss, yards above the floor
 TRAP = "World/Kalimdor/Silithus/ActiveDoodads/AhnQirajDoor/AhnQirajSandTrap"      # an object on the floor with its own model, not an effect of a spell
 ZONES = {
     "Spells/Armageddon": (armageddon, 22.0, PAINTED, 8.0, 4.0, 0.0),
     "Spells/LivingBomb": (fuse, 20.0, PAINTED, 8.0, 1.0, 0.0),
-    "Spells/Adrenaline": (clock, mr.BURST, PAINTED, 20.0, 1.0, 0.0),                # the bugs of the Twins explode at another time, so BugExplode stands still
+    "Spells/Adrenaline": (clock, mr.BURST, PAINTED, 20.0, 1.0, 0.0),
+    "Spells/AnubisExplode": (lambda: boom(6.0, 1.5), 2.655, PAINTED, 6.0, 1.0, 0.0),
+    "Spells/BugExplode": (lambda: boom(3.0, 1.0), 9.6, PAINTED, 3.0, 1.0, 0.0),
+    "Spells/IncindisNova": (lambda: boom(4.5, 1.5), 2.757, PAINTED, 4.5, 1.0, 0.0),
     "Spells/RunePower": (power, mr.RUNE, PAINTED, None, 1.0, 0.0),
     "Spells/SarturaWhirl": (spin, 10.7 / .955, FLAT, None, mz.SARTURA, mz.ABOVE),   # 10 yards, the line is at 10.7
-    TRAP: (biting, 8.6 / mr.JAWS_EDGE, FLAT, 120.0, 1.0, 0.2),                      # 8 yards, the line is at 8.6
+    TRAP: (quicksand, 8.6 / mr.TRAP_EDGE, FLAT, None, 1.0, 0.2),                      # 8 yards, the line is at 8.6
 }
 
 # The same zones without movement, for players who prefer that: how each one looks at this second, without these pictures
 STILL = {"Spells/Armageddon": (5.2, ("ArmaWave",)), "Spells/LivingBomb": (7.9, ("FuseRed", "FuseBright", "FuseSpark")), "Spells/Adrenaline": (19.9, ("ClockRed", "ClockWhite", "ClockBright", "ClockArrow")),
-         "Spells/RunePower": (0.0, ("PowerWave",)), "Spells/SarturaWhirl": (0.0, ()), TRAP: (0.0, ("TrapBright",))}
+         **{f"Spells/{n}": (0.0, ("BoomWave", "BoomWhite", "BoomBright")) for n in ("AnubisExplode", "BugExplode", "IncindisNova")},
+         "Spells/RunePower": (0.0, ("PowerWave",)), "Spells/SarturaWhirl": (0.0, ()), TRAP: (0.0, ())}
 
 
 def still(name, layers):
@@ -372,9 +366,13 @@ def still(name, layers):
 if __name__ == "__main__":
     out, source = Path(sys.argv[1]), Path(__file__).with_name("ring-body.m2").read_bytes()
     sharp = out.parent / "Spells1024"
+    done = set()
     for name, (draw, half, kind, end, scale, height) in ZONES.items():
         pictures, layers = draw()
         for p, (rgb, alpha) in pictures.items():
+            if p in done:                                               # more zones with the same picture
+                continue
+            done.add(p)
             if not any(l.piece and l.picture == p for l in layers):
                 border = np.concatenate([alpha[0], alpha[-1], alpha[:, 0], alpha[:, -1]]).max()
                 assert border == 0, f"{p}: the picture needs an empty edge"

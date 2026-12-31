@@ -75,20 +75,20 @@ def slashes():
 
 
 def arrows(rgb, alpha, at, lines, inside, far, color, tip, dark, wide):
-    """Thin lines that grow into an arrow. lines: angle, start, and the tip."""
+    """Thin lines that grow into a hollow arrow. lines: angle, start, and the tip."""
     parts = [([at(q0 + (q1 - .15 - q0) * v, t) for v in np.linspace(0, 1, 16)], 1, 13, 1.6) for t, q0, q1 in lines]
     heads = [[at(q1, t), at(q1 - .17, t + wide), at(q1 - .14, t), at(q1 - .17, t - wide)] for t, _, q1 in lines]
     line, head = strokes(parts) * inside, smooth(lambda d: [d.polygon(p, fill=255) for p in heads]) * inside
     rgb, alpha = over(rgb, alpha, dark, np.clip(gaussian_filter(np.maximum(line, head), BIG / 256) * 1.5, 0, 1) * inside * .45)
     rgb, alpha = over(rgb, alpha, color, line * step(far, .15, .72) * .80)
-    return over(rgb, alpha, tip, head * .92)
+    return over(rgb, alpha, tip, mr.hollow(head, 6) * .92)
 
 
 def sweep():
     """Ouro, Sweep: you fly away from him, whichever side you are on."""
     R, lines = .95, [((i + .5) * math.pi / 4, .30, .90, .125) for i in range(8)]
     rgb, alpha = over(*empty(), mr.TURQUOISE_FLOOR, (r < R) * (.20 + .24 * step(r, .35, R)))
-    rgb, alpha = mr.raised(rgb, alpha, mr.darts(polar, lines), mr.darts(polar, lines, True))
+    rgb, alpha = mr.flying(rgb, alpha, mr.darts(polar, lines))
     return outline(rgb, alpha, R, mr.TURQUOISE_LINE, mr.TURQUOISE_DARK, .014)
 
 
@@ -123,7 +123,7 @@ def blast():
     lines = [(-.57, .42, .90, .100), (-.20, .46, .95, .108), (.20, .46, .95, .108), (.57, .42, .90, .100),
              (-.30, .17, .46, .060), (.30, .17, .46, .060), (0, .20, .52, .064)]
     rgb, alpha = c.fill(mr.TURQUOISE_FLOOR, .20, .24, .20)
-    rgb, alpha = mr.raised(rgb, alpha, mr.darts(c.at, lines), mr.darts(c.at, lines, True))
+    rgb, alpha = mr.flying(rgb, alpha, mr.darts(c.at, lines))
     return c.edge(rgb, alpha, mr.TURQUOISE_LINE, mr.TURQUOISE_DARK, .014)
 
 

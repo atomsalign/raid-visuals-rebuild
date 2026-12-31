@@ -10,7 +10,7 @@ import math, struct, sys
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
-from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
+from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates, zoom
 from scipy.spatial import cKDTree
 
 BIG = 1024
@@ -21,7 +21,7 @@ RUNE, RUNE_EDGE = 8.8, 0.945      # the range is 8 yards. The circle in the old 
 POOL, POOL_EDGE = 6.0, 0.93       # the range is 5 yards
 ICE, ICE_EDGE = 11.0, 0.965       # the range is 10 yards
 ALARM = 7.5                            # yards from the middle to the side of the picture of the red cross
-CRACKS_EDGE, LIGHTNING_EDGE, CLAWS_EDGE, SUN_EDGE, BURNING_EDGE, JAWS_EDGE = 0.95, 0.95, 0.90, 0.955, 0.955, 0.94
+CRACKS_EDGE, LIGHTNING_EDGE, CLAWS_EDGE, SUN_EDGE, BURNING_EDGE, TRAP_EDGE = 0.95, 0.95, 0.90, 0.955, 0.955, 0.94
 TURQUOISE, TURQUOISE_LIGHT, TURQUOISE_LINE = (0, 190, 214), (214, 255, 255), (70, 240, 255)
 TURQUOISE_FLOOR, TURQUOISE_DARK = (0, 70, 92), (0, 22, 34)
 BURST, BURST_EDGE = 11.2, 0.955   # the range is 10 yards. It grows with the player: gnomes and male tauren get a larger one
@@ -118,15 +118,32 @@ def strokes(parts):
     return smooth(paint)
 
 
-def leave(rgb, alpha, start, color, dark, size=1.0, shadow=(9, 2.6)):
-    """Six thick arrows that point outwards: walk out of this. start: how far from the middle they begin."""
-    shape = [(.21, 0), (.07, .115), (0, .115), (.14, 0), (0, -.115), (.07, -.115)]
+def hollow(shape, line):
+    """Only the outline of a shape. line: pixels at 1024."""
+    n = len(shape)
+    inside = zoom(shape, 2, order=1)
+    away = distance_transform_edt(inside > .5) / 2
+    return (np.clip(line * n / 1024 + .5 - away, 0, 1) * (inside > .5)).reshape(n, 2, n, 2).mean((1, 3)) * np.clip(shape * 1.5, 0, 1)
+
+
+def around_line(shape, line, wide, strong):
+    """The shadow of a hollow arrow: half as dark as under a solid one, and almost none in the hole, so you see the ground there."""
+    return np.clip(gaussian_filter(shape, wide * len(shape) / 1024) * strong, 0, 1) * (1 - .85 * np.clip(shape - line, 0, 1)) * .5
+
+
+def leave(rgb, alpha, start, color, dark, size=1.0, shadow=(9, 2.6), solid=False):
+    """Six hollow arrows that point outwards: walk out of this. start: how far from the middle they begin. solid: only for the last seconds of a timer."""
+    shape = [(.235, 0), (.075, .135), (-.03, .135), (.13, 0), (-.03, -.135), (.075, -.135)]
     def at(q, w, t):
         q, w = start + q * size, w * size
         return BIG + BIG * (q * math.cos(t) - w * math.sin(t)), BIG + BIG * (q * math.sin(t) + w * math.cos(t))
     arrows = smooth(lambda d: [d.polygon([at(q, w, (i + .5) * math.pi / 3) for q, w in shape], fill=255) for i in range(6)])
-    rgb, alpha = over(rgb, alpha, dark, np.clip(gaussian_filter(arrows, shadow[0]) * shadow[1], 0, 1) * .9)         # a shadow lifts them off the ground
-    return over(rgb, alpha, color, arrows * .97)
+    if solid:
+        rgb, alpha = over(rgb, alpha, dark, np.clip(gaussian_filter(arrows, shadow[0]) * shadow[1], 0, 1) * .9)
+        return over(rgb, alpha, color, arrows * .97)
+    line = hollow(arrows, 8)
+    rgb, alpha = over(rgb, alpha, dark, around_line(arrows, line, *shadow) * .9)
+    return over(rgb, alpha, color, line * .97)
 
 
 def fire():
@@ -141,7 +158,7 @@ def fire():
 
 
 def pool():
-    """Viscidus: a pool of poison with bubbles. The edge moves less than 2% in and out."""
+    """Viscidus: a pool of poison with bubbles at the edge. The middle stays calm, so you see the ground and the arrows. The edge moves less than 2% in and out."""
     rng = np.random.default_rng(5)
     edge = POOL_EDGE + .009 * np.sin(9 * a + 1) + .008 * np.sin(14 * a + 4) + .005 * np.sin(5 * a)
     inside = r < edge
@@ -153,9 +170,11 @@ def pool():
         t, s = rng.random() * 2 * math.pi, rng.choice([.012, .018, .026, .038, .055], p=[.33, .27, .2, .13, .07])
         q = (1 - rng.random() ** 1.5 * .8) * (POOL_EDGE - .04 - s)
         b = (q * math.cos(t), q * math.sin(t), s)
+        if q - s < .69:
+            continue
         if all(math.hypot(b[0] - o[0], b[1] - o[1]) > s + o[2] + .012 for o in bubbles):
             bubbles.append(b)
-        if len(bubbles) == 95:
+        if len(bubbles) == 60:
             break
     for bx, by, s in bubbles:
         d = np.hypot(x - bx, y - by)
@@ -187,7 +206,7 @@ def ice():
 
 
 def burst():
-    """Vaelastrasz, Burning Adrenaline: the ground breaks open, and arrows point away from the player who explodes."""
+    """Burning Adrenaline: the ground breaks open at the edge. The middle stays calm, or the cracks hide the arrows."""
     R, rng = BURST_EDGE, np.random.default_rng(9)
     points, sample = rng.uniform(-1.15, 1.15, (110, 2)), rng.uniform(-1.15, 1.15, (40000, 2))
     for _ in range(3):                                                  # spreads the pieces evenly
@@ -196,7 +215,7 @@ def burst():
     bent = np.dstack([x + .05 * (clouds(12, 6) - .5), y + .05 * (clouds(22, 6) - .5)]).reshape(-1, 2)
     d, near = cKDTree(points).query(bent, k=5)
     crack = np.min([(d[:, j] ** 2 - d[:, 0] ** 2) / np.linalg.norm(points[near[:, j]] - points[near[:, 0]], axis=1) for j in range(1, 5)], 0).reshape(BIG, BIG)
-    inside, hot = r < R, .35 + .65 * step(r, .25, .95)
+    inside, hot = r < R, step(r, .66, .90)
     rgb, alpha = over(*empty(), (150, 18, 4), inside * (.14 + .22 * step(r, .35, .95)))
     rgb, alpha = over(rgb, alpha, (225, 55, 6), inside * np.clip(1 - crack / .06, 0, 1) ** 1.4 * .75 * hot)
     rgb, alpha = over(rgb, alpha, (255, 190, 70), inside * step(1 - crack / .016, 0, .8) * .95 * hot)
@@ -225,16 +244,21 @@ def bolt(rng, p, q, bend, times):
     return points
 
 
-def darts(at, lines, core=False):
-    """Bold arrows with a tail. lines: angle, start, tip and width. core: the light part inside them."""
+def darts(at, lines):
+    """Arrows with a tail. lines: angle, start, tip and width."""
     shapes = []
     for t, q0, q1, w in lines:
-        if core:
-            q0, q1, w = q0 + (q1 - q0) * .22, q1 - (q1 - q0) * .09, w * .45
         n = q1 - (q1 - q0) * .42
         back = n - (q1 - q0) * .06
         shapes.append([at(q1, t), at(back, t + w / n), at(n, t + w * .4 / n), at(q0, t), at(n, t - w * .4 / n), at(back, t - w / n)])
     return smooth(lambda d: [d.polygon(p, fill=255) for p in shapes])
+
+
+def flying(rgb, alpha, shape):
+    """Hollow arrows in the turquoise of Ouro."""
+    line = hollow(shape, 7)
+    rgb, alpha = over(rgb, alpha, TURQUOISE_DARK, around_line(shape, line, 9, 2.6))
+    return over(rgb, alpha, TURQUOISE_LINE, line * .97)
 
 
 def raised(rgb, alpha, shape, core):
@@ -272,7 +296,7 @@ def lightning():
     lines = []
     for i in range(6):                                                   # between the arrows
         t = i * math.pi / 3 + rng.uniform(-.07, .07)
-        end = rng.uniform(.24, .46)
+        end = rng.uniform(.24, .46) + .20                                # not between the arrows
         p = bolt(rng, at(R, t), at(end, t + rng.uniform(-.16, .16)), .13, 5)
         lines += [([p[k], p[k + 1]], 12 * (1 - k / len(p)) + 3) for k in range(len(p) - 1)]
         for _ in range(3):
@@ -473,16 +497,13 @@ if __name__ == "__main__":
     body = Path(__file__).with_name("ring-body.m2")
     zone = lambda n: mod / f"DangerZone_{n}.m2"
     # picture, then the models that show it: name, the ring of the mod it is made from, and yards from the middle to the side.
-    # A ring on a boss grows with him, so it is made smaller by his size: Geddon 4, dirt mounds 2.25, Incindis about 6,
-    # Anubisath Defenders 2.25 and Guardians 2.5 (their explosion reaches 20 yards), the bugs of the Twins 1.2 to 1.65 (15 yards).
-    # Some models make everything at their feet larger on top of that: Anubisath 3.6 times, scarabs 1.5 times.
+    # A ring on a boss grows with him, so it is made smaller by his size: Geddon 4, dirt mounds 2.25.
     for name, draw, models in (
             ("FireRing", fire, (("FireRing", body, FIRE), ("FireRingSmall", zone("W22_S12_Flame"), SMALL_FIRE),
-                                ("Inferno", zone("W10_S30_Flame"), 21.5 / 4), ("IncindisNova", zone("W7_S30_Flame"), 2.70),
-                                ("Flamestrike", zone("W12_S8"), 6.0), ("AnubisExplode", zone("W4_S7_Flame"), 2.6))),
+                                ("Inferno", zone("W10_S30_Flame"), 21.5 / 4),
+                                ("Flamestrike", zone("W12_S8"), 6.0))),
             ("PoisonPool", pool, (("PoisonPool", zone("W12_S30_Jagged"), POOL), ("KriPool", zone("W20_S120_Jagged"), 10.2))),
             ("IceShards", ice, (("IceShards", zone("W22_S12_Frost"), ICE),)),
-            ("Adrenaline", burst, (("BugExplode", zone("W17_S30_Jagged"), 9.6),)),
             ("SandCracks", cracks, (("SandCracks", zone("W8_S30"), 9.0 / 2.25),)),
             ("Lightning", lightning, (("Lightning", zone("W23_S30"), 11.3),)),
             ("FrostClaws", claws, (("FrostClaws", zone("W7_S18_Orange"), 3.6), ("FrostClawsStart", zone("W7_S2_Orange_Fast"), 3.6))),

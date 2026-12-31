@@ -91,7 +91,7 @@ def wide(name,title,note,path,scale,left,right,half,fl):
     X,Y=G+W*left/(left+right),TOP+H/2; q=(G+12,TOP+H+27)
     for x,y in ((X,Y),q): D.ellipse([x-8,y-8,x+8,y+8],fill=(20,20,20),outline=(255,255,255),width=4)
     D.text((G+31,TOP+H+12),'Onyxia. The arrows show which way she faces',font=FONT(23),fill=(165,160,152)); o.save(ROOT/'images'/f'{name}.jpg',quality=90); print(name,o.size)
-def film(name,title,note,cols,cells,P=224,long=24.,rate=9):
+def film(name,title,note,cols,cells,P=208,long=24.,rate=8):
     """The same layout as sheet(), but it moves. cells: boss, spell, floor, file, size of the boss, yards to show, seconds until it starts again."""
     G,TOP,CAP=14,58,48; rows=-(-len(cells)//cols); W,H=cols*(P+G)+G,TOP+rows*(P+CAP+G); o=Image.new('RGB',(W,H),(22,22,25)); D=ImageDraw.Draw(o); D.text((G+2,12),title,font=FONT(27),fill=(245,240,230)); w=D.textlength(note,font=FONT(14)); D.text((W-G-4-w,24),note,font=FONT(14),fill=(165,160,152)); todo=[]
     for k,(boss,spell,fl,file,scale,view,again) in enumerate(cells):
@@ -107,11 +107,12 @@ def film(name,title,note,cols,cells,P=224,long=24.,rate=9):
     print(name,(W,H),len(out),'frames',to.stat().st_size//1024,'KB'); assert to.stat().st_size<9.5*2**20
 if __name__=='__main__':
     f=lambda d,fl,**k:dict(d,fl=fl,**k)
-    shared=[('Ring of fire','MC: Gehennas, Incindis, Geddon (Inferno)|BWL: Warlocks, Spellbinders, Hatchers|AQ20 and AQ40: exploding Anubisaths|Karazhan 10: Grizikil',f(ring('FireRingSmall',1,11),'stone')),('Alarm','Flashes when a Rain of Fire or Blizzard|lands, and on the bugs of the Twin Emperors',f(ring('Alarm',1,8),'stone'))]
+    shared=[('Ring of fire','MC: Gehennas, Geddon (Inferno)|BWL: Warlocks, Spellbinders, Hatchers|Karazhan 10: Grizikil',f(ring('FireRingSmall',1,11),'stone')),('Alarm','Flashes when a Rain of Fire or Blizzard|lands, and on the bugs of the Twin Emperors',f(ring('Alarm',1,8),'stone'))]
     bwl=[('Firemaw, Ebonroc and Flamegor','Blackwing Lair. Wing Buffet: you fly this way',f(dict(items=[(S_('ConeWingBuffet'),1.3)],view=20,mid=10.5),'stone',dot=0.)),('Captain Drenn',"Ruins of Ahn'Qiraj. Lightning Cloud",f(ring('Lightning',1,11.3),'sand'))]
     aq40=[('Ouro','Sweep: the arrows show where you fly',f(ring('OuroSweep',7.5,32.3),'temple')),('Ouro','Sand Blast: he aims it forward',f(dict(items=[(S_('OuroSandBlast'),7.5)],view=32,mid=19),'temple',dot=0.)),('Ouro','Dirt mounds: the zone moves along',f(ring('SandCracks',2.25,9),'temple')),
-      ('Viscidus','Poison clouds|Also: Lord Kri, when he dies',f(ring('PoisonPool',1,6),'temple')),('Twin Emperors','Exploding bugs',f(ring('BugExplode',1,9.6),'temple')),('Twin Emperors','Blizzard',f(ring('IceShards',1,11),'temple')),("C'Thun",'Dark Glare, 3 seconds before',f(dict(items=[(S_('GlareStart'),1)],view=34,mid=30),'cave',dot=0.)),("C'Thun",'Dark Glare: it turns this way',f(dict(items=[(S_('GlareLeft'),1)],view=34,mid=30),'cave',dot=0.))]
+      ('Viscidus','Poison clouds|Also: Lord Kri, when he dies',f(ring('PoisonPool',1,6),'temple')),('Twin Emperors','Blizzard',f(ring('IceShards',1,11),'temple')),("C'Thun",'Dark Glare, 3 seconds before',f(dict(items=[(S_('GlareStart'),1)],view=34,mid=30),'cave',dot=0.)),("C'Thun",'Dark Glare: it turns this way',f(dict(items=[(S_('GlareLeft'),1)],view=34,mid=30),'cave',dot=0.))]
     note='Colors and shapes as in the game. Not to scale.'
     sheet('raid-shared','Shared and other raids',note,2,shared); wide('raid-onyxia','Onyxia: Deep Breath','226 yards long, 76 yards wide',S_('BreathStrip'),1.8*5.5,46,196,45,'cave'); sheet('raid-bwl-aq20',"Blackwing Lair and Ruins of Ahn'Qiraj",'Not to scale.',2,bwl); sheet('raid-aq40',"Temple of Ahn'Qiraj",note,4,aq40)
     film('moving-zones','Moving zones','As in the game, but not to scale.',3,(('Baron Geddon','MC. Living Bomb: 8 s','fire',S_('LivingBomb'),1,21.3,8),('Baron Geddon','MC. Armageddon: 8 s','fire',S_('Armageddon'),4,23,8),('Thaurissan','MC. Rune of Power','fire',S_('RunePower'),1,9.3,24),
-      ('Vaelastrasz','BWL. Burning Adrenaline: 20 s','stone',S_('Adrenaline'),1,11.9,24),('Kurinnaxx','AQ20. Sand Trap: silences you','sand','World/Kalimdor/Silithus/ActiveDoodads/AhnQirajDoor/AhnQirajSandTrap.m2',1,9.7,4.8),('Battleguard Sartura','AQ40. Whirlwind','temple',S_('SarturaWhirl'),2.75,11.9,2)))
+      ('Vaelastrasz','BWL. Burning Adrenaline: 20 s','stone',S_('Adrenaline'),1,11.9,24),('Kurinnaxx','AQ20. Sand Trap: silences you','sand','World/Kalimdor/Silithus/ActiveDoodads/AhnQirajDoor/AhnQirajSandTrap.m2',1,9.7,12),('Battleguard Sartura','AQ40. Whirlwind','temple',S_('SarturaWhirl'),2.75,11.9,2),
+      ('Anubisaths','AQ20 and AQ40. Explosion: 6 s','temple',S_('AnubisExplode'),1,2.8,8),('Twin Emperors','AQ40. Exploding bugs: 3 s','temple',S_('BugExplode'),1,10,4),('Incindis','MC. Fire Nova: 4.5 s','fire',S_('IncindisNova'),1,2.9,6)))

@@ -1,0 +1,20 @@
+# Additions of this project, applied after the raid visuals mod.
+# Anubisath Defenders and Guardians: Explode. The mod shows the zone at the end of the cast. Here it belongs to the buff that counts down,
+# so it goes away when he dies first. The picture comes from extra/tools/make_moving.py.
+
+SpellVisualKit.dbc:
+  - type: copy # keeps the fire in his hands
+    key: 69
+    values:
+      ID: 9216
+      BaseEffect: 4909
+  - type: update # the kit of the mod gets its own effect back
+    key: 8805
+    values:
+      BaseEffect: 2994
+
+SpellVisual.dbc:
+  - type: update
+    key: 8805
+    values:
+      StateKit: 9216
