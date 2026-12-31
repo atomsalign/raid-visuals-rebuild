@@ -7,7 +7,7 @@
 #include <string>
 #include <utility>
 #include <vector>
-constexpr const char*VERSION="1.4.0";
+constexpr const char*VERSION="1.4.1";
 
 // Every danger zone of this project, from visuals.txt in raid-visuals-assets.mpq. Each one belongs to its own spells, so you
 // can turn it off by itself, also when another boss uses the same picture.
