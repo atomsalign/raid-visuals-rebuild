@@ -1,6 +1,6 @@
 # Raid visuals rebuild
 
-Raid visuals rebuild shows you where boss spells hit, with its own designs for nearly every danger zone up to AQ40. Six of them move, and three of those show you how much time is left. It also brings back mounts, creatures, items and spells hidden by your visual mods.
+Raid visuals rebuild shows you where boss spells hit, with its own designs for nearly every danger zone up to AQ40. Nine of them move, and six of those show you how much time is left. It also brings back mounts, creatures, items and spells hidden by your visual mods.
 
 The tool is for the 1.12.1 client, on servers with custom content. It builds a new `patch-O.mpq` from your own game files, and your HD mods keep working. You see every visual before you use it, and turn off the ones you do not want. The base is the [raid visuals mod](https://github.com/MarcelineVQ/twow-raid-visuals) by MarcelineVQ.
 
@@ -27,14 +27,14 @@ Your server adds content to lists in the game files. Visual mods bring their own
 The base is version 1.4.18 of the raid visuals mod by MarcelineVQ. Up to AQ40 this version looks different from hers, because nearly every zone there has a new design:
 
 - New zones: ten boss spells her mod has no zone for.
-- Moving zones: two bombs and Armageddon fill up or grow until they explode. Three others spin, bite or glow.
+- Moving zones: six explosions fill up or grow until they go off. Three other zones turn.
 - New designs: the zones show what the spell is, such as fire, ice or poison. Her mod still decides when and where the others appear.
 - Fitted sizes: some HD models make a zone on a boss larger or smaller than the original model does. The tool reads your models and fits those zones.
 - From her mod: the rest, such as spell icons, models and most rings in the later raids.
 
 ### Moving zones
 
-![Six moving zones: a burning edge that fills up, a sun that grows, a purple rune circle that turns, a clock with twenty blocks, a circle of biting teeth and spinning red slashes](images/moving-zones.gif)
+![Nine moving zones: a burning edge that fills up, a sun that grows, a purple rune circle that turns, a clock with twenty blocks, sand that sinks into a hole, spinning red slashes, and three circles with a growing wave of fire](images/moving-zones.gif)
 
 | Boss | Spell | What you see |
 |---|---|---|
@@ -42,8 +42,11 @@ The base is version 1.4.18 of the raid visuals mod by MarcelineVQ. Up to AQ40 th
 | Baron Geddon, MC | Armageddon | The sun grows and beats faster. It fills the circle after 8 seconds |
 | Thaurissan, MC | Rune of Power | The runes and squares turn, and waves of light flow outwards |
 | Vaelastrasz, BWL | Burning Adrenaline | One block for each of the 20 seconds. The circle flashes red in the last 5 |
-| Kurinnaxx, AQ20 | Sand Trap | The teeth bite, harder each time |
+| Kurinnaxx, AQ20 | Sand Trap | Sand turns and sinks into a dark hole |
 | Battleguard Sartura, AQ40 | Whirlwind | The slashes spin around her |
+| Anubisaths, AQ20 and AQ40 | Explosion | A wave of fire grows. It reaches the edge after about 6 seconds, and then he explodes |
+| Twin Emperors, AQ40 | Exploding bugs | The same wave, in about 3 seconds |
+| Incindis, MC | Fire Nova | The same wave, in about 4.5 seconds |
 
 The outer edge of these zones stays in place, so you always see where it is safe.
 
@@ -51,7 +54,7 @@ The outer edge of these zones stays in place, so you always see where it is safe
 
 ![Blackwing Lair and Ruins of Ahn'Qiraj: a cone with arrows, and a circle with lightning and arrows pointing outwards](images/raid-bwl-aq20.jpg)
 
-![Temple of Ahn'Qiraj: three turquoise zones, a poison pool, cracked and glowing ground, a circle of ice, and two views of a beam](images/raid-aq40.jpg)
+![Temple of Ahn'Qiraj: three turquoise zones, a poison pool, a circle of ice, and two views of a beam](images/raid-aq40.jpg)
 
 ![Onyxia: a long strip with a golden edge, dragon scales along the sides and ten arrows in the middle](images/raid-onyxia.jpg)
 
@@ -74,7 +77,7 @@ The outer edge of these zones stays in place, so you always see where it is safe
 
 ### What to know in a raid
 
-- Short arrows without a tail mean: walk out. You see them on the ring of fire, Burning Adrenaline, Blizzard, the poison, Lightning Cloud and the exploding bugs.
+- Short arrows without a tail mean: walk out. You see them on the ring of fire, Burning Adrenaline, Blizzard, the poison, Lightning Cloud, the Sand Trap and the three explosions with a wave. Solid white arrows mean: it goes off in a moment.
 - Arrows with a tail show where something moves: you after a knockback, a Sand Blast, or the beam of C'Thun.
 - Ouro is turquoise, because the color of sand was hard to see on the floor of his room.
 - The red cross flashes when a Rain of Fire or Blizzard lands. Walk out.
@@ -83,9 +86,9 @@ The outer edge of these zones stays in place, so you always see where it is safe
 - The strip of Onyxia lies over everything, also over players, because the floor of her cave goes up and down. So it is see-through. Bu tested it in her cave, and it works there. Does it distract you? Turn it off under "See and choose".
 - The zones were tested on a player, not on each boss. This includes the moving ones. The sizes come from the game files and open-source server code, so your server sometimes differs.
 - Incindis has a smaller circle for Fire Nova than in the mod. It shows the 15 yards of the damage. The slow reaches 20 yards.
-- Kurinnaxx: the teeth replace the moving sand of the trap. Do not use the bites as a timer.
+- Kurinnaxx: the zone replaces the moving sand of the trap. It is not a timer.
 - A timer starts when the zone appears on your screen. Do you walk up from far away halfway through? Then it runs behind.
-- The exploding bugs in AQ40 have a zone without a timer, because they explode at another moment.
+- The seconds of the Anubisaths, the exploding bugs and Fire Nova come from the game files. Your server sometimes uses other times.
 - Dark Glare: the arrows point the way the beam moves over the floor. The beam reaches further than the zone.
 - Do you use VanillaHelpers? Then you get the pictures in double sharpness, also for the moving zones.
 - No zone does not mean you are safe.
@@ -136,18 +139,18 @@ This is a Windows program, not an addon. Git Addons Manager does not run it.
 4. Close the game and run `Rebuild raid visuals.exe`.
 5. Press the large button. The tool patches your game and shows you the result.
 
-![The window of the tool: two switches for danger zones and chicken mounts, and a turtle in a circle of fire](images/launcher.png)
+![The window of the tool: two switches for danger zones and chicken mounts, and a turtle in a circle of fire](images/window.png)
 
 After this, start your game the way you always do. There is also a "Play" button. Open the tool after a game update: it tells you if you need to patch again. The .bat files of earlier versions are no longer needed, so remove them.
 
 ### What you choose
 
-![The page with all visuals: a large ring of fire with a red cross on the left, and a list of bosses with switches on the right](images/launcher-visuals.png)
+![The page with all visuals: a large ring of fire with a red cross on the left, and a list of bosses with switches on the right](images/all-visuals.png)
 
 | Choice | What it does |
 |---|---|
 | Danger zones | All raid visuals on or off. "See and choose" shows each one, with its own switch |
-| Moving zones | Off: the six moving zones stand still |
+| Moving zones | Off: the nine moving zones stand still |
 | Same size on every race | Experimental, see the known issue above |
 | Chicken mounts | Turns the mounts you choose into chickens, see below |
 | The arrow next to "Play" | Which program starts the game: `VanillaFixes.exe`, `WoW_tweaked.exe`, `WoW.exe` or your own choice |
