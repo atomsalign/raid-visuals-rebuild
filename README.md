@@ -1,8 +1,8 @@
 # Raid visuals rebuild
 
-Raid visuals rebuild shows you where boss spells hit, with its own designs for nearly every danger zone up to AQ40. Nine of them move, and six of those show you how much time is left. It also brings back mounts, creatures, items and spells hidden by your visual mods.
+See where boss spells hit, and how long you have to get out. Raid visuals rebuild puts danger zones on the ground, and brings back the mounts, creatures, items and spells your visual mods hide.
 
-The tool is for the 1.12.1 client, on servers with custom content. It builds a new `patch-O.mpq` from your own game files, and your HD mods keep working. You see every visual before you use it, and turn off the ones you do not want. The base is the [raid visuals mod](https://github.com/MarcelineVQ/twow-raid-visuals) by MarcelineVQ.
+It is a Windows program for the 1.12.1 client, on servers with custom content. It builds a new `patch-O.mpq` from your own game files, based on the [raid visuals mod](https://github.com/MarcelineVQ/twow-raid-visuals) by MarcelineVQ. Your HD mods keep working.
 
 ## The problem
 
@@ -14,43 +14,36 @@ Your server adds content to lists in the game files. Visual mods bring their own
 
 ## What it does
 
-- Raid visuals: takes the current lists from your server and adds the raid visuals to them.
-- Hidden creatures and items: finds what your HD mod lacks and adds it, under the original number.
-- White creatures: checks the model and skin files of each creature. When the HD version is broken and the server version is complete, you get the server version.
-- Footprints: six new mount and companion models leave a large blank shape in snow. The tool gives them paw or claw prints, until your server fixes them.
-- Bald characters: an HD mod turns characters bald if it lacks their hairstyle or hair color. The tool adds the missing hair colors. A missing hairstyle borrows another HD style of the same race and gender, because the HD model has no shape for it.
-- Missing skins and faces: an HD mod sometimes has the pictures of a skin or face, but forgets it in its list. The tool adds those to the list. A face without an HD picture borrows another HD face.
+- Danger zones: adds the raid visuals to the current lists from your server, so nothing new disappears.
+- Hidden creatures and items: finds what your HD mod lacks and adds it.
+- White creatures: gives you the server version when the HD version is broken.
+- Hair, skins and faces: fills the gaps in HD character mods. A missing hairstyle or face borrows another HD one.
+- Footprints: gives six new mounts and companions paw or claw prints, instead of a large blank shape in snow.
 - Your mods: working HD creatures and items stay as they are. The tool only replaces `patch-O.mpq` and saves your old one.
 
-## Extra raid visuals
+## Danger zones
 
-The base is version 1.4.18 of the raid visuals mod by MarcelineVQ. Up to AQ40 this version looks different from hers, because nearly every zone there has a new design:
-
-- New zones: ten boss spells her mod has no zone for.
-- Moving zones: six explosions fill up or grow until they go off. Three other zones turn.
-- New designs: the zones show what the spell is, such as fire, ice or poison. Her mod still decides when and where the others appear.
-- Fitted sizes: some HD models make a zone on a boss larger or smaller than the original model does. The tool reads your models and fits those zones.
-- From her mod: the rest, such as spell icons, models and most rings in the later raids.
+Nearly every zone up to AQ40 has its own design. Fire burns, ice has shards and poison is a pool. The later raids have the rings of the original mod. You see every zone in the tool first, and turn off the ones you do not want.
 
 ### Moving zones
 
 ![Nine moving zones: a burning edge that fills up, a sun that grows, a purple rune circle that turns, a clock with twenty blocks, sand that sinks into a hole, spinning red slashes, and three circles with a growing wave of fire](images/moving-zones.gif)
 
-| Boss | Spell | What you see |
-|---|---|---|
-| Baron Geddon, MC | Living Bomb | A spark runs around the edge. When the circle is full, after 8 seconds, the player explodes |
-| Baron Geddon, MC | Armageddon | The sun grows and beats faster. It fills the circle after 8 seconds |
-| Thaurissan, MC | Rune of Power | The runes and squares turn, and waves of light flow outwards |
-| Vaelastrasz, BWL | Burning Adrenaline | One block for each of the 20 seconds. The circle flashes red in the last 5 |
-| Kurinnaxx, AQ20 | Sand Trap | Sand turns and sinks into a dark hole |
-| Battleguard Sartura, AQ40 | Whirlwind | The slashes spin around her |
-| Anubisaths, AQ20 and AQ40 | Explosion | A wave of fire grows. It reaches the edge after about 6 seconds, and then he explodes |
-| Twin Emperors, AQ40 | Exploding bugs | The same wave, in about 3 seconds |
-| Incindis, MC | Fire Nova | The same wave, in about 4.5 seconds |
+Six of these are timers. The outer edge never moves, so you always see where to stand.
 
-The outer edge of these zones stays in place, so you always see where it is safe.
+| Boss | Spell | Range | What you see |
+|---|---|---|---|
+| Baron Geddon, MC | Living Bomb | 18 yards | A spark runs around the edge. The player explodes when the circle is full, after 8 seconds |
+| Baron Geddon, MC | Armageddon | 20 yards | The sun fills the circle in 8 seconds |
+| Incindis, MC | Fire Nova | 15 yards | A wave of fire reaches the edge in about 4.5 seconds |
+| Vaelastrasz, BWL | Burning Adrenaline | 10 yards | One block for each of the 20 seconds. The last 5 flash red |
+| Anubisaths, AQ20 and AQ40 | Explosion | 20 yards | The wave of fire, in about 6 seconds |
+| Twin Emperors, AQ40 | Exploding bugs | 15 yards | The wave of fire, in about 3 seconds |
+| Thaurissan, MC | Rune of Power | 8 yards | Runes and squares turn. No timer |
+| Kurinnaxx, AQ20 | Sand Trap | 8 yards | Sand sinks into a dark hole. No timer |
+| Battleguard Sartura, AQ40 | Whirlwind | 10 yards | Slashes spin around her. No timer |
 
-### Designs per raid
+### Zones per raid
 
 ![Blackwing Lair and Ruins of Ahn'Qiraj: a cone with arrows, and a circle with lightning and arrows pointing outwards](images/raid-bwl-aq20.jpg)
 
@@ -60,44 +53,28 @@ The outer edge of these zones stays in place, so you always see where it is safe
 
 ![Shared and other raids: a ring of fire with arrows, and a red cross](images/raid-shared.jpg)
 
-### New zones
+### How to read them
 
-| Boss | Spell | Range | When it shows |
-|---|---|---|---|
-| Baron Geddon | Armageddon | 20 yards | The 8 seconds before he explodes |
-| Vaelastrasz | Burning Adrenaline | 10 yards | Around each player who has it |
-| Firemaw, Ebonroc, Flamegor | Wing Buffet | 20 yards in front | While they cast |
-| Kurinnaxx | Sand Trap | 8 yards | Until the trap goes off |
-| Battleguard Sartura | Whirlwind | 10 yards | As long as she spins |
-| Ouro | Sweep | 30 yards | While he casts |
-| Ouro | Sand Blast | 40 yards in front | While he casts |
-| Eye of C'Thun | Dark Glare | The first 60 yards of the beam | 3 seconds before, and while it turns |
-| Onyxia | Deep Breath | 38 yards to each side of her path | While she flies, from 17 seconds after takeoff |
-| Grizikil, Karazhan 10 | Rain of Fire | 20 yards | As long as it burns |
+- Short arrows: walk out.
+- Solid white arrows: it goes off in a moment.
+- Arrows with a tail: something moves this way. You after a knockback, a Sand Blast, or the beam of C'Thun.
+- Red cross: a Rain of Fire or Blizzard lands on this spot now.
+- No zone does not mean you are safe.
 
 ### What to know in a raid
 
-- Short arrows without a tail mean: walk out. You see them on the ring of fire, Burning Adrenaline, Blizzard, the poison, Lightning Cloud, the Sand Trap and the three explosions with a wave. Solid white arrows mean: it goes off in a moment.
-- Arrows with a tail show where something moves: you after a knockback, a Sand Blast, or the beam of C'Thun.
-- Ouro is turquoise, because the color of sand was hard to see on the floor of his room.
-- The red cross flashes when a Rain of Fire or Blizzard lands. Walk out.
-- The arrows of every round zone with short arrows start at the same distance from the middle.
-- Onyxia: the scales show you are close to the edge, and the arrows show which way she faces. They do not show when she breathes. The strip hangs on Onyxia herself, because the game has no spell for it to use. It swings when she picks a new target. Leave the strip when the emote or your boss addon warns for Deep Breath. On the paths between southeast and northwest, some fire lands up to 7 yards outside it.
-- The strip of Onyxia lies over everything, also over players, because the floor of her cave goes up and down. So it is see-through. Bu tested it in her cave, and it works there. Does it distract you? Turn it off under "See and choose".
-- The zones were tested on a player, not on each boss. This includes the moving ones. The sizes come from the game files and open-source server code, so your server sometimes differs.
-- Incindis has a smaller circle for Fire Nova than in the mod. It shows the 15 yards of the damage. The slow reaches 20 yards.
-- Kurinnaxx: the zone replaces the moving sand of the trap. It is not a timer.
+- The zones were tested on a player, not on each boss. Sizes and seconds come from the game files and open-source server code, so your server sometimes differs.
 - A timer starts when the zone appears on your screen. Do you walk up from far away halfway through? Then it runs behind.
-- The seconds of the Anubisaths, the exploding bugs and Fire Nova come from the game files. Your server sometimes uses other times.
-- Dark Glare: the arrows point the way the beam moves over the floor. The beam reaches further than the zone.
-- Do you use VanillaHelpers? Then you get the pictures in double sharpness, also for the moving zones.
-- No zone does not mean you are safe.
+- Incindis: the circle shows the damage. The slow reaches 20 yards.
+- C'Thun: the zone shows the first 60 yards of Dark Glare. The beam reaches further.
+- Onyxia: the strip shows which way she faces, not when she breathes. It appears 17 seconds after takeoff and swings when she picks a new target. Leave it when the emote or your boss addon warns for Deep Breath. On the paths between southeast and northwest, some fire lands up to 7 yards outside it.
+- Is the strip of Onyxia in your way? Turn it off under "See and choose".
 
 #### Known issue: zones on players differ per race
 
-Living Bomb and Burning Adrenaline hang on a player, and the model of each race changes their size. The timers stay correct.
+Living Bomb and Burning Adrenaline hang on a player, and the model of each race changes their size. The timers stay correct. The explosion of Living Bomb reaches 18 yards.
 
-| Race | Living Bomb, real range 20 yards |
+| Race | Size of the Living Bomb circle |
 |---|---|
 | Gnomes | About 12 yards. Too small, so keep running after you leave the circle |
 | Tauren | 25 to 27 yards, or about 32 for men with an HD model |
@@ -105,43 +82,58 @@ Living Bomb and Burning Adrenaline hang on a player, and the model of each race 
 | Night elf men with an HD model | About 23 yards |
 | Other races | About 20 yards |
 
-The tool has an experimental switch for this: "Same size on every race". It is off at the start.
+"Same size on every race" corrects this. The switch is experimental and off at the start.
 
-- It corrects one number in your own model of each race: the size of the point at the feet.
-- It resizes everything the game shows there, so also auras and buffs, and also on enemies in PvP.
-- Characters keep their size and their hitbox. Only the point at the feet is different in the model files.
+- It also resizes auras and buffs at the feet, also on enemies in PvP.
+- Characters keep their size and their hitbox.
 - Nobody tested it in a raid or in PvP yet. Does something look wrong? Turn it off and patch again.
 
-Is a zone missing, in the wrong place or the wrong size? [Open an issue](../../issues/new) with a screenshot. Do you miss one for another boss? Add the name of the boss and the spell.
+Is a zone missing, in the wrong place or the wrong size? [Open an issue](../../issues/new) with the boss, the spell and a screenshot.
+
+## Chicken mounts
+
+Do you prefer chickens over the newer mounts? Turn on Chicken mounts. Only you see them, on every player who rides such a mount.
+
+- Choose them per group or one at a time, in the window or in `chicken-mounts.txt`.
+- On at the start: dragons and serpents, machines, and mounts that glow or burn. Off: animals and mounts that fit the old game.
+- Patch again after you change the list, or after you turn the chickens off.
+- Did you use a separate chicken patch? Remove it first, because it hides newer content. If it took the place of the `patch-C.mpq` from Project Reforged, put that one back.
 
 ## Example
 
-One install with a full HD pack and the raid visuals, version 1.0.2:
+One install with a full HD pack, patched with version 1.4.0:
 
 | What | Result |
 |---|---|
-| Creatures added | 20, including two raven mounts |
+| Creatures added | 20 |
 | Creature models added | 7 |
 | Items added | 4 |
-| Broken creatures repaired | 12, including three drakes, a gryphon and two ogres |
-| HD creatures left as they were | 13,410 |
-| HD items left as they were | 45,251 |
+| Broken creatures repaired | 12, including three drakes |
+| Missing hairstyles filled in | 89 |
+| Skins, faces and underwear added | 313 |
 
 You do not use HD mods? The tool still restores what the raid visuals hide.
 
 ## How to use it
 
-This is a Windows program, not an addon. Git Addons Manager does not run it.
-
-1. Update your game client. The tool only restores content from your own game files.
-2. Download `Raid-visuals-rebuild.zip` from the [latest release](../../releases/latest).
-3. Unzip it into your game folder, next to `WoW.exe`, not inside `Data`. Replace the old files if you used an earlier version.
-4. Close the game and run `Rebuild raid visuals.exe`.
-5. Press the large button. The tool patches your game and shows you the result.
+1. Update your game client.
+2. Do you use Project Reforged? Put its `patch-C.mpq` in `Data`, even if it replaces the one from your server.
+3. Download `Raid-visuals-rebuild.zip` from the [latest release](../../releases/latest).
+4. Unzip it into your game folder, next to `WoW.exe`, not inside `Data`. Replace the old files if you used an earlier version.
+5. Close the game and run `Rebuild raid visuals.exe`.
+6. Press the large button.
 
 ![The window of the tool: two switches for danger zones and chicken mounts, and a turtle in a circle of fire](images/window.png)
 
-After this, start your game the way you always do. There is also a "Play" button. Open the tool after a game update: it tells you if you need to patch again. The .bat files of earlier versions are no longer needed, so remove them.
+After this, start your game the way you always do, or with "Play".
+
+Patch again:
+
+- after each server update with new content
+- after you add, update or remove an HD mod
+- after you add, remove or switch off VanillaHelpers
+
+The tool tells you when your game files changed.
 
 ### What you choose
 
@@ -149,20 +141,19 @@ After this, start your game the way you always do. There is also a "Play" button
 
 | Choice | What it does |
 |---|---|
-| Danger zones | All raid visuals on or off. "See and choose" shows each one, with its own switch |
-| Moving zones | Off: the nine moving zones stand still |
+| Danger zones | All raid visuals on or off. "See and choose" has a switch for each one |
+| Moving zones | Off: the moving zones stand still |
 | Same size on every race | Experimental, see the known issue above |
-| Chicken mounts | Turns the mounts you choose into chickens, see below |
-| The arrow next to "Play" | Which program starts the game: `VanillaFixes.exe`, `WoW_tweaked.exe`, `WoW.exe` or your own choice |
+| Chicken mounts | Turns the mounts you choose into chickens |
+| The arrow next to "Play" | Which program starts the game |
 
-The fixes for HD mods are always in the patch. Do you turn both switches off? Then "Take them out" makes a patch with only those fixes.
+The fixes for HD mods are always in the patch, also with both main switches off.
 
 ### Updates
 
-- The tool asks GitHub for new visuals when it starts, and again before it patches.
-- New visuals come in with one click. They bring their own names, texts and switches along, so the program stays the same.
+- The tool asks GitHub for new visuals when it starts, and again before it patches. One click brings them in, and the program stays the same.
 - Without internet, it patches with the visuals you have.
-- A new version of the program itself is a download by hand. The tool tells you when there is one.
+- A new version of the program is a download by hand. The tool tells you when there is one.
 
 ### Undo
 
@@ -170,15 +161,9 @@ The fixes for HD mods are always in the patch. Do you turn both switches off? Th
 
 ### Test mode
 
-Click the turtle five times. You put danger zones on four spells of your own class, so you see them anywhere. In the game, point at a spell to read which zone it shows. Patch again before you raid.
+Click the turtle five times and put danger zones on four spells of your own class. Now you see them anywhere. The tooltip of the spell tells you which zone it shows. Patch again before you raid.
 
-Do you use Project Reforged? Use its `patch-C.mpq`, even if it replaces the one from your server. Do this before you run the tool.
-
-Patch again:
-
-- after each server update with new content
-- after you add, update or remove an HD mod
-- after you add, remove or switch off VanillaHelpers
+The druid spells were tested in the game. The spells of the other classes come from the game files.
 
 ## Commands
 
@@ -191,35 +176,21 @@ Patch again:
 | `"Rebuild raid visuals.exe" --same-size` | The same size on every race (experimental) |
 | `"Rebuild raid visuals.exe" --undo` | Put your previous `patch-O` back |
 
-## Chicken mounts
-
-Some newer mounts look out of place to some players. Do you prefer chickens? Turn on Chicken mounts. This changes how these mounts look on your screen, for every player who rides one.
-
-- You choose the mounts with switches, for a whole group or one at a time. The list is also in `chicken-mounts.txt`, for Notepad.
-- On at the start: dragons and serpents, machines, and mounts that glow or burn. Off: animals and mounts that fit the old game.
-- Patch again after you change the list.
-- To get the mounts back, turn off Chicken mounts and patch again.
-
-Did you use a separate chicken patch? Remove it first. It replaces the whole creature list and hides newer content. If it took the place of the `patch-C.mpq` from Project Reforged, put that one back.
-
 ## Good to know
 
-- The tool checks the version of your `WoW.exe` first. With a client older or newer than 1.12, it stops and changes nothing.
-- Do not share your `patch-O.mpq`. It only fits your own game files. Without your HD mods, other players see checkered cubes. Share the zip.
-- `rebuild-log.txt` lists everything the tool added, repaired or skipped. Lines with `!` need your attention.
-- Do you use HD mods? Please share your `rebuild-log.txt` in an issue or on Discord. It does not contain the path of your game folder.
-- A repaired creature gets its original look, not an HD look.
-- HD character mods bring their own list of hair, skin and faces. The tool adds missing hair, and adds skins and faces if the mod has the pictures. It only reports the rest, such as some beards, because the HD models do not always have them.
-- Two hairstyles sometimes look the same with an HD mod. One of them borrows the shape of the other.
-- A mod with a letter after O loads after `patch-O` and wins. `patch-S` with HD sounds overrides 3 raid sounds this way. The tool reports it.
-- With VanillaHelpers, always start the game through a program such as `VanillaFixes.exe`. The normal game only supports pictures up to 512 pixels, and the sharper ones have 1024.
+- This is not an addon, so Git Addons Manager does not run it.
+- With a client older or newer than 1.12, the tool stops and changes nothing.
+- Share the zip, not your `patch-O.mpq`. It only fits your own game files, and other players see checkered cubes.
 - Keep your usual `patch-O` in place when you run the tool. It keeps the extra HD models and sounds in it.
-- Windows sometimes shows a warning, because the program is unsigned. GitHub Actions builds each release from this source. The release notes link to the VirusTotal result for the .exe.
-- The tool contacts GitHub only, to look for new visuals and test files. It checks the SHA-256 of each download and never downloads a program. It sends nothing about you or your game files.
-- Your choices are in `settings.txt`, next to the program. Remove the file to start over.
+- A mod with a letter after O loads later and wins. `patch-S` with HD sounds overrides 3 raid sounds this way.
+- With VanillaHelpers you get the zones in double sharpness. Always start the game through a program such as `VanillaFixes.exe` then.
+- A repaired creature gets its original look, not an HD look.
+- Some beards stay missing with an HD mod, and two hairstyles sometimes look the same.
+- `rebuild-log.txt` lists everything the tool added, repaired or skipped. Lines with `!` need your attention. Do you use HD mods? Please share it in an issue or on Discord. It does not contain the path of your game folder.
+- Your choices are in `settings.txt`. Remove the file to start over.
+- Windows sometimes shows a warning, because the program is unsigned. GitHub builds each release from this source, and the release notes link to the VirusTotal result.
+- The tool contacts GitHub only. It checks each download, never downloads a program, and sends nothing about you or your game files.
 - The window is in English and Simplified Chinese. A native reader still has to check the Chinese texts.
-- In test mode, the druid spells were tested in the game. The spells of the other classes come from the game files.
-- Share this tool, not your finished `patch-O.mpq`. The finished file goes out of date and contains lists from your client.
 
 ## Building
 
