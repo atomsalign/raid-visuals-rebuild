@@ -200,7 +200,7 @@ def burst():
     rgb, alpha = over(*empty(), (150, 18, 4), inside * (.14 + .22 * step(r, .35, .95)))
     rgb, alpha = over(rgb, alpha, (225, 55, 6), inside * np.clip(1 - crack / .06, 0, 1) ** 1.4 * .75 * hot)
     rgb, alpha = over(rgb, alpha, (255, 190, 70), inside * step(1 - crack / .016, 0, .8) * .95 * hot)
-    rgb, alpha = leave(rgb, alpha, .55, (255, 214, 110), (50, 6, 0))
+    rgb, alpha = leave(rgb, alpha, .43, (255, 214, 110), (50, 6, 0))
     rgb, alpha = over(rgb, alpha, (255, 90, 10), inside * step(r, .86, R) * .6)
     rgb, alpha = over(rgb, alpha, (40, 6, 0), step(band(R + .017, .012), 0, 1) * .6)
     rgb, alpha = over(rgb, alpha, (255, 175, 60), step(band(R, .017), 0, .6))
@@ -285,7 +285,7 @@ def lightning():
     rgb, alpha = over(rgb, alpha, (70, 130, 255), far / far.max() * .55 * (r < R))
     rgb, alpha = over(rgb, alpha, (130, 180, 255), np.clip(gaussian_filter(m, 4) * 1.5, 0, 1) * .6 * (r < R))
     rgb, alpha = over(rgb, alpha, (226, 240, 255), m * .95)
-    rgb, alpha = leave(rgb, alpha, .50, (222, 236, 255), (12, 22, 70))
+    rgb, alpha = leave(rgb, alpha, .43, (222, 236, 255), (12, 22, 70))
     return outline(rgb, alpha, R, (175, 208, 255), (8, 14, 44))
 
 
