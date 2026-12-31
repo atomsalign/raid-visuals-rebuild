@@ -1,0 +1,76 @@
+# Every danger zone: what it is called, which file it is and which spells it belongs to. This list goes into raid-visuals-assets.mpq,
+# so new zones come along with a download. Columns are split by tabs. Texts are in English and Chinese.
+# zone  name, model, what it does, seconds of one round, second of its picture, spell:original look
+#       moves: it moves. dot: shows where the boss stands. cross: the red cross flashes. lies: longer than high. done: on the last page.
+# feet  model of a zone at the feet of a boss, model of that boss, the hidden scale the zone was drawn for
+# raid  name | row  zone, boss, spell, what to do | about  a text under the last row
+zone	bomb	Spells\LivingBomb.m2	moves,done	8	3.2	20475:4486
+zone	armageddon	Spells\Armageddon.m2	moves,done	8	4.4	20478:4486
+zone	inferno	Spells\Inferno.m2	-	20	1	19695:781
+zone	rune	Spells\RunePower.m2	moves	48	0.1	52729:7970
+zone	rain	Spells\FireRingSmall.m2	cross	20	1	19717:329
+zone	nova	Spells\IncindisNova.m2	-	20	1	42037:963
+zone	breath	Spells\BreathStrip.m2	dot,lies,done	20	1	17131:4380
+zone	adrenaline	Spells\Adrenaline.m2	moves,done	20	9.5	18173:6919,23620:6919
+zone	buffet	Spells\ConeWingBuffet.m2	dot	20	1	23339:0
+zone	strike	Spells\Flamestrike.m2	-	20	1	22275:33
+zone	trap	World\Kalimdor\Silithus\ActiveDoodads\AhnQirajDoor\AhnQirajSandTrap.m2	moves,done	5	3.7	-
+zone	lightning	Spells\Lightning.m2	-	20	1	26550:125
+zone	anubis	Spells\AnubisExplode.m2	-	20	1	25698:103
+zone	whirl	Spells\SarturaWhirl.m2	moves,done	2	0.3	26083:7428
+zone	sweep	Spells\OuroSweep.m2	-	20	1	26103:7432
+zone	blast	Spells\OuroSandBlast.m2	dot	20	1	26102:7431
+zone	mounds	Spells\SandCracks.m2	-	20	1	26093:7430
+zone	poison	Spells\PoisonPool.m2	done	20	1	25989:7409
+zone	kri	Spells\KriPool.m2	-	20	1	25786:7080
+zone	bugs	Spells\BugExplode.m2	-	20	1	804:7420
+zone	blizzard	Spells\IceShards.m2	cross	20	1	26607:259
+zone	glare	Spells\GlareStart.m2	dot	20	1	26137:7453
+zone	turn	Spells\GlareLeft.m2	dot	20	1	26009:7445,26136:7445
+zone	grizikil	Spells\FireRing.m2	-	20	1	57093:329
+feet	Spells\BreathStrip.m2	Creature\Dragon\DragonOnyxia.m2	5.5
+feet	Spells\AnubisExplode.m2	Creature\Anubisath\Anubisath.m2	3.6
+feet	Spells\IncindisNova.m2	Creature\Diemetradon\Diemetradon.m2	1
+feet	Spells\BugExplode.m2	Creature\SilithidScarab\SilithidScarab.m2	1.5
+feet	Spells\Inferno.m2	Creature\FireElemental\FireElemental.m2	1
+feet	Spells\Armageddon.m2	Creature\FireElemental\FireElemental.m2	1
+feet	Spells\SarturaWhirl.m2	Creature\QuirajBattleguard\BattleGuard.m2	1
+feet	Spells\OuroSweep.m2	Creature\SandWorm\SandWorm.m2	1
+feet	Spells\OuroSandBlast.m2	Creature\SandWorm\SandWorm.m2	1
+feet	Spells\ConeWingBuffet.m2	Creature\Drake\Drake.m2	1
+feet	Spells\GlareStart.m2	Creature\EyeOfKathune\EyeofKathune.m2	1
+feet	Spells\GlareLeft.m2	Creature\EyeOfKathune\EyeofKathune.m2	1
+feet	Spells\GlareRight.m2	Creature\EyeOfKathune\EyeofKathune.m2	1
+raid	MC	熔火之心
+row	bomb	Baron Geddon	迦顿男爵	Living Bomb	活化炸弹	Explodes when the circle is full, after 8 seconds	圆圈填满时爆炸，共 8 秒
+row	armageddon	Baron Geddon	迦顿男爵	Armageddon	末日决战	Explodes when the sun fills the circle, after 8 seconds	太阳填满圆圈时爆炸，共 8 秒
+row	inferno	Baron Geddon	迦顿男爵	Inferno	地狱火	Walk out	走出圆圈
+row	rune	Thaurissan	索瑞森	Rune of Power	能量符文	The edge of the circle is the edge of the rune	圆圈的边缘就是符文的边缘
+row	rain	Gehennas	基赫纳斯	Rain of Fire	火焰之雨	Walk out. The red cross flashes when it lands	走出圆圈。落地时红叉会闪烁
+row	nova	Incindis	Incindis	Fire Nova	火焰新星	Walk out	走出圆圈
+raid	Onyxia	黑龙
+row	breath	Onyxia	奥妮克希亚	Deep Breath	深呼吸	A rough guide: where she faces, not when she breathes	仅供参考：显示她面对的方向，而不是何时喷吐
+about	A helper, not a real danger zone|The other visuals belong to a boss spell, so they show at the right time and place. Deep Breath has no such spell to use. This strip hangs on Onyxia herself while she flies.|It swings when she picks a new target. Leave when the emote or your boss addon warns you.|Does it distract you? Turn it off above. The rest keeps working.	辅助标记，并非真正的危险区域|其他效果都属于某个首领法术，因此会在正确的时间和位置显示。深呼吸没有这样的法术可用，所以这条区域在她飞行时附着在奥妮克希亚身上。|她更换目标时它会摆动。请在表情提示或首领插件警告时离开。|觉得分心？可以在上方关闭，其他效果不受影响。
+raid	BWL	黑翼
+row	adrenaline	Vaelastrasz	瓦拉斯塔兹	Burning Adrenaline	燃烧刺激	One block for each of the 20 seconds	每格代表一秒，共 20 秒
+row	buffet	Firemaw, Ebonroc, Flamegor	费尔默、埃博诺克、弗莱格尔	Wing Buffet	龙翼打击	You fly this way. The dot is the boss	你会被击飞到这个方向，圆点是首领
+row	rain	Blackwing Warlocks	黑翼术士	Rain of Fire	火焰之雨	Walk out. The red cross flashes when it lands	走出圆圈。落地时红叉会闪烁
+row	strike	Hatchers and Spellbinders	孵化者和缚法者	Flamestrike	烈焰风暴	Walk out	走出圆圈
+raid	AQ20	废墟
+row	trap	Kurinnaxx	库林纳克斯	Sand Trap	沙尘陷阱	Silences you. The bites are not a timer	会使你沉默。咬合动作不是计时
+row	lightning	Captain Drenn	德雷恩上尉	Lightning Cloud	闪电之云	Walk out	走出圆圈
+row	anubis	Anubisaths	阿努比萨斯	Explosion	爆炸	Walk out	走出圆圈
+raid	AQ40	神殿
+row	whirl	Sartura	沙尔图拉	Whirlwind	旋风斩	Spins with her, 10 yards	跟随她旋转，10 码
+row	sweep	Ouro	奥罗	Sweep	横扫	The arrows show where you fly	箭头显示你被击飞的方向
+row	blast	Ouro	奥罗	Sand Blast	沙尘爆裂	He aims it forward. The dot is Ouro	向前方释放，圆点是奥罗
+row	mounds	Ouro	奥罗	Dirt mounds	土堆	The zone moves along	区域会跟着移动
+row	poison	Viscidus	维希度斯	Poison	毒云	Walk out	走出圆圈
+row	kri	Lord Kri	克里勋爵	Poison, when he dies	死亡时的毒云	Walk out	走出圆圈
+row	bugs	Twin Emperors	双子皇帝	Exploding bugs	爆炸虫	Walk out	走出圆圈
+row	blizzard	Twin Emperors	双子皇帝	Blizzard	暴风雪	Walk out. The red cross flashes when it lands	走出圆圈。落地时红叉会闪烁
+row	glare	C'Thun	克苏恩	Dark Glare, before	黑暗闪耀：开始前	The beam starts here in 3 seconds. The dot is the Eye	3 秒后光束从这里开始，圆点是眼睛
+row	turn	C'Thun	克苏恩	Dark Glare, turning	黑暗闪耀：转动中	The beam turns this way, or the other way around	光束向这边转动，或相反方向
+row	anubis	Anubisaths	阿努比萨斯	Explosion	爆炸	Walk out	走出圆圈
+raid	Karazhan	卡拉赞
+row	grizikil	Grizikil	Grizikil	Rain of Fire	火焰之雨	Walk out	走出圆圈
