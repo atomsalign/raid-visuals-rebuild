@@ -2,33 +2,32 @@ RAID VISUALS REBUILD - WoW 1.12.1, for servers with custom content
 
 1. Unzip this folder into your 1.12.1 game folder (next to WoW.exe, not inside Data).
 2. Close the game.
-3. Run "Rebuild raid visuals.exe". It replaces Data\patch-O.mpq.
+3. Run "Rebuild raid visuals.exe" and press "Patch and play".
 
-Run it again after every server update that adds content, and after you add,
-update or remove an HD mod.
+After that, start your game with "Play". The window tells you when your game has
+new files and you need to patch again.
 
-Your old patch-O is saved in the "Raid visuals backup" folder. To undo, run
-"Rebuild with your old patch (undo).bat".
+DANGER ZONES     See every visual, and turn off the ones you do not want.
+CHICKEN MOUNTS   Only you see them. Choose the mounts in the window, or in
+                 chicken-mounts.txt.
+UPDATES          Before it patches, it gets the newest visuals from the GitHub page
+                 of this project. You keep the same program. Without internet
+                 it uses the ones you have.
+UNDO LAST PATCH  Puts your previous patch-O back. The last one and the very
+                 first one stay in the "Raid visuals backup" folder.
 
-YOUR CHOICES. Run one of them. The last one you run counts.
-
-                                                 Raid      Chicken   HD
-                                                 visuals   mounts    fixes
-Rebuild raid visuals.exe                         yes       no        yes
-Rebuild with chicken mounts and raid visuals.bat yes       yes       yes
-Rebuild with chicken mounts only.bat             no        yes       yes
-Rebuild with HD fixes only.bat                   no        no        yes
-
-Rebuild with your old patch (undo).bat    puts your previous patch-O back
-
-Choose the mounts in chicken-mounts.txt.
+Something wrong? Everything it finds is written to rebuild-log.txt.
+Your choices are in settings.txt. Remove that file to start over.
 
 Do not share your patch-O.mpq, it only fits your own game files. Share the zip.
 
-Lines starting with "!" are warnings. Everything it finds is written to
-rebuild-log.txt, including the names of restored spells.
-
-To look without changing anything, run it from a command prompt with --check.
+WITHOUT THE WINDOW, from a command prompt:
+  --check        look without changing anything
+  --chickens     with chicken mounts
+  --no-visuals   without the raid visuals
+  --still        zones that do not move
+  --undo         put the previous patch-O back
 
 Raid visuals 1.4.18 by MarcelineVQ: https://github.com/MarcelineVQ/twow-raid-visuals
 Archive handling by StormLib (Ladislav Zezula).
+Fonts: Marcellus (Astigmatic) and Alegreya Sans (Huerta Tipografica, with other numbers).
