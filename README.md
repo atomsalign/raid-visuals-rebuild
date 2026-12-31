@@ -2,7 +2,9 @@
 
 Raid visuals rebuild shows you where boss spells hit, with its own designs for nearly every danger zone up to AQ40. Six of them move, and three of those show you how much time is left. It also brings back mounts, creatures, items and spells hidden by your visual mods.
 
-The tool is for the 1.12.1 client, on servers with custom content. It builds a new `patch-O.mpq` from your own game files, and your HD mods keep working. The base is the [raid visuals mod](https://github.com/MarcelineVQ/twow-raid-visuals) by MarcelineVQ.
+The tool is for the 1.12.1 client, on servers with custom content. It builds a new `patch-O.mpq` from your own game files, and your HD mods keep working. A small launcher patches your game, shows every visual and starts the game. The base is the [raid visuals mod](https://github.com/MarcelineVQ/twow-raid-visuals) by MarcelineVQ.
+
+![The launcher: a turtle in a circle of fire, two switches for danger zones and chicken mounts, and a Play button](images/launcher.png)
 
 ## The problem
 
@@ -78,8 +80,9 @@ The outer edge of these zones stays in place, so you always see where it is safe
 - Arrows with a tail show where something moves: you after a knockback, a Sand Blast, or the beam of C'Thun.
 - Ouro is turquoise, because the color of sand was hard to see on the floor of his room.
 - The red cross flashes when a Rain of Fire or Blizzard lands. Walk out.
-- Onyxia: the scales show you are close to the edge, and the arrows show which way she faces. They do not show when she breathes. Leave the strip when the emote or your boss addon warns for Deep Breath. On the paths between southeast and northwest, some fire lands up to 7 yards outside it.
-- The strip of Onyxia lies over everything, also over players, because the floor of her cave goes up and down. So it is see-through. The new size and design still need a test in her cave.
+- The arrows of every round zone with short arrows start at the same distance from the middle.
+- Onyxia: the scales show you are close to the edge, and the arrows show which way she faces. They do not show when she breathes. The strip hangs on Onyxia herself, because the game has no spell for it to use. It swings when she picks a new target. Leave the strip when the emote or your boss addon warns for Deep Breath. On the paths between southeast and northwest, some fire lands up to 7 yards outside it.
+- The strip of Onyxia lies over everything, also over players, because the floor of her cave goes up and down. So it is see-through. Bu tested it in her cave, and it works there. Does it distract you? Turn it off in the launcher.
 - The zones were tested on a player, not on each boss. This includes the moving ones. The sizes come from the game files and open-source server code, so your server sometimes differs.
 - Incindis has a smaller circle for Fire Nova than in the mod. It shows the 15 yards of the damage. The slow reaches 20 yards.
 - Kurinnaxx: the teeth replace the moving sand of the trap. Do not use the bites as a timer.
@@ -101,7 +104,12 @@ Living Bomb and Burning Adrenaline hang on a player, and the model of each race 
 | Night elf men with an HD model | About 23 yards |
 | Other races | About 20 yards |
 
-There is a possible fix: the tool corrects one number in your own model of each race. This is a drastic step. It changes player models, which the tool leaves alone until now, and it also resizes other effects at the feet, such as auras. It needs testing first, so it is not in this version.
+The launcher has an experimental switch for this: "Same size on every race". It is off at the start.
+
+- It corrects one number in your own model of each race: the size of the point at the feet.
+- It resizes everything the game shows there, so also auras and buffs, and also on enemies in PvP.
+- Characters keep their size and their hitbox. Only the point at the feet is different in the model files.
+- Nobody tested it in a raid or in PvP yet. Does something look wrong? Turn it off and patch again.
 
 Is a zone missing, in the wrong place or the wrong size? [Open an issue](../../issues/new) with a screenshot. Do you miss one for another boss? Add the name of the boss and the spell.
 
@@ -128,27 +136,46 @@ This is a Windows program, not an addon. Git Addons Manager does not run it.
 2. Download `Raid-visuals-rebuild.zip` from the [latest release](../../releases/latest).
 3. Unzip it into your game folder, next to `WoW.exe`, not inside `Data`. Replace the old files if you used an earlier version.
 4. Close the game and run `Rebuild raid visuals.exe`.
+5. Press the large button. The launcher patches your game and shows you the result.
 
-The folder has a file for each choice. Run one of them:
+After this, start your game with "Play". The launcher closes when the game opens. When your game has new files, it tells you to patch again. The .bat files of earlier versions are no longer needed, so remove them.
 
-| File | Raid visuals | Chicken mounts | Fixes for HD mods |
-|---|---|---|---|
-| `Rebuild raid visuals.exe` | Yes | No | Yes |
-| `Rebuild with chicken mounts and raid visuals.bat` | Yes | Yes | Yes |
-| `Rebuild with chicken mounts only.bat` | No | Yes | Yes |
-| `Rebuild with HD fixes only.bat` | No | No | Yes |
+### What you choose
 
-The last one you run counts, because each of them makes a new `patch-O.mpq`. You have no HD mods? Then there is nothing to fix, and the tool skips that part. `Rebuild with your old patch (undo).bat` puts your previous `patch-O.mpq` back.
+![The page with all visuals: a large ring of fire with a red cross on the left, and a list of bosses with switches on the right](images/launcher-visuals.png)
+
+| Choice | What it does |
+|---|---|
+| Danger zones | All raid visuals on or off. "See and choose" shows each one, with its own switch |
+| Moving zones | Off: the six moving zones stand still |
+| Same size on every race | Experimental, see the known issue above |
+| Chicken mounts | Turns the mounts you choose into chickens, see below |
+| The arrow next to "Play" | Which program starts the game: `VanillaFixes.exe`, `WoW_tweaked.exe`, `WoW.exe` or your own choice |
+
+The fixes for HD mods are always in the patch. Do you turn both switches off? Then "Take them out" makes a patch with only those fixes.
+
+### Updates
+
+- The launcher asks GitHub for new visuals when it starts, and again before it patches.
+- New visuals come in with one click. They bring their own names, texts and switches along, so the program stays the same.
+- Without internet, it patches with the visuals you have.
+- A new version of the program itself is a download by hand. The launcher tells you when there is one.
+
+### Undo
+
+"Undo last patch" puts your previous `patch-O.mpq` back. The `Raid visuals backup` folder keeps two files at most: your last patch, and the first one from before this tool.
+
+### Test mode
+
+Click the turtle five times. You put danger zones on four spells of your own class, so you see them anywhere. In the game, point at a spell to read which zone it shows. Patch again before you raid.
 
 Do you use Project Reforged? Use its `patch-C.mpq`, even if it replaces the one from your server. Do this before you run the tool.
 
-Run it again:
+Patch again:
 
 - after each server update with new content
 - after you add, update or remove an HD mod
 - after you add, remove or switch off VanillaHelpers
-
-To undo it, run `Rebuild with your old patch (undo).bat`. Run it again to go back another step. Your old patches are in the `Raid visuals backup` folder.
 
 ## Commands
 
@@ -157,16 +184,18 @@ To undo it, run `Rebuild with your old patch (undo).bat`. Run it again to go bac
 | `"Rebuild raid visuals.exe" --check` | Show what the tool would do, without changing anything |
 | `"Rebuild raid visuals.exe" --chickens` | Turn the mounts in `chicken-mounts.txt` into chickens |
 | `"Rebuild raid visuals.exe" --no-visuals` | Leave out the raid visuals |
+| `"Rebuild raid visuals.exe" --still` | Zones without movement |
+| `"Rebuild raid visuals.exe" --same-size` | The same size on every race (experimental) |
 | `"Rebuild raid visuals.exe" --undo` | Put your previous `patch-O` back |
 
 ## Chicken mounts
 
-Some newer mounts look out of place to some players. Do you prefer chickens? Run one of the two chicken .bat files. They change how these mounts look on your screen, for every player who rides one.
+Some newer mounts look out of place to some players. Do you prefer chickens? Turn on Chicken mounts in the launcher. This changes how these mounts look on your screen, for every player who rides one.
 
-- You choose the mounts. Open `chicken-mounts.txt` in Notepad. The mounts are in groups, and you turn a group on or off with one word.
+- You choose the mounts with switches, for a whole group or one at a time. The list is also in `chicken-mounts.txt`, for Notepad.
 - On at the start: dragons and serpents, machines, and mounts that glow or burn. Off: animals and mounts that fit the old game.
-- Run the .bat again after you change the list.
-- To get the mounts back, run `Rebuild raid visuals.exe` or `Rebuild with HD fixes only.bat`. They never add chickens.
+- Patch again after you change the list.
+- To get the mounts back, turn off Chicken mounts and patch again.
 
 Did you use a separate chicken patch? Remove it first. It replaces the whole creature list and hides newer content. If it took the place of the `patch-C.mpq` from Project Reforged, put that one back.
 
@@ -183,7 +212,10 @@ Did you use a separate chicken patch? Remove it first. It replaces the whole cre
 - With VanillaHelpers, always start the game through your launcher, such as `VanillaFixes.exe`. The normal game only supports pictures up to 512 pixels, and the sharper ones have 1024.
 - Keep your usual `patch-O` in place when you run the tool. It keeps the extra HD models and sounds in it.
 - Windows sometimes shows a warning, because the program is unsigned. GitHub Actions builds each release from this source. The release notes link to the VirusTotal result for the .exe.
-- The program contains no networking code. It only works with files on your PC.
+- The launcher contacts GitHub only, to look for new visuals and test files. It checks the SHA-256 of each download and never downloads a program. It sends nothing about you or your game files.
+- Your choices are in `settings.txt`, next to the program. Remove the file to start over.
+- The launcher is in English and Simplified Chinese. A native reader still has to check the Chinese texts.
+- In test mode, the druid spells were tested in the game. The spells of the other classes come from the game files.
 - Share this tool, not your finished `patch-O.mpq`. The finished file goes out of date and contains lists from your client.
 
 ## Building
@@ -196,14 +228,15 @@ pip install --break-system-packages -r extra/tools/requirements.txt
 ./build.sh
 ```
 
-The script downloads fixed versions of the mod and StormLib, draws the pictures of the danger zones with `extra/tools/`, and puts the zip in `dist/`. For a newer version of the mod, change `MOD` in `build.sh` and the mod version in `src/rebuild.cpp`. The version number of the tool is in `src/rebuild.cpp` and `src/app.rc`. Extra raid visuals are in `extra/`, release notes in `release-notes/`.
+The script downloads fixed versions of the mod and StormLib, draws the pictures of the danger zones with `extra/tools/`, and puts the zip in `dist/`. For a newer version of the mod, change `MOD` in `build.sh` and the mod version in `src/rebuild.cpp`. The version number of the tool is in `src/engine.h` and `src/app.rc`. The list of visuals is in `src/visuals.txt`, the drawings of the launcher come from `extra/window/`, and `extra/make_test_file.sh` makes a test file. Extra raid visuals are in `extra/`, release notes in `release-notes/`.
 
 ## Credits
 
 - Raid visuals, models and edits: [MarcelineVQ](https://github.com/MarcelineVQ/twow-raid-visuals) and contributors
 - Chicken mounts: the idea and the first five mounts are from Digits
 - Arrows: the idea is from Valsha, who also gave feedback on the designs
-- Testing: Bu recorded the Onyxia fight, which showed the wrong size
+- Testing: Bu recorded the Onyxia fight twice, which showed the wrong size and later the right one
 - MPQ archives: [StormLib](https://github.com/ladislav-zezula/StormLib) by Ladislav Zezula
+- Fonts of the launcher: Marcellus by Astigmatic, and Alegreya Sans by Huerta Tipografica with other numbers, both with the SIL Open Font License
 - Written with AI help. The tool's own code has an MIT License, see [LICENSE](LICENSE). The license does not cover the raid visuals mod.
 - An unofficial fan project, not affiliated with or endorsed by Blizzard Entertainment, Microsoft, Project Reforged or any server. World of Warcraft is a trademark of Blizzard Entertainment.
