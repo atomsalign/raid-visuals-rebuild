@@ -157,6 +157,9 @@ def write(outdir, name):
     wait = int(WAIT * 1000)
     d = model(quads, -BELOW, SCALE, name, (0, wait, wait + 500, end - 500, end))
     (outdir / f"{name}.m2").write_bytes(d)
+    test = outdir.parent / "Test" / "Spells"                                                # for test mode: without the wait
+    test.mkdir(parents=True, exist_ok=True)
+    (test / f"{name}.m2").write_bytes(model(quads, -BELOW, SCALE, name, (0, 1, 500, end - 500, end)))
     print(f"{name}: {LAST + 2 * HALF:.0f} x {2 * HALF:.0f} yards, {1024 / TALL:.0f} x {1024 / wide:.0f} pixels per yard")
 
 

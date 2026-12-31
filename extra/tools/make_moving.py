@@ -239,8 +239,8 @@ def clock():
     base = over(*base, edge[0], edge[1] * .95)
     g = step(PI / BLOCKS - .022 - np.abs(a), 0, .012) * step(r, .80, .812) * (1 - step(r, .925, .937))
     block = over(*over(*empty(), (255, 96, 20), g * .92), (255, 226, 150), np.clip(gaussian_filter(g, 1.5) - gaussian_filter(g, 7), 0, 1) * g * 2.4)
-    pictures = {"ClockBase": base, "ClockRed": alarm_red(R), "ClockBlock": cut(*block, BLOCK, 256), "ClockArrow": leave(*empty(), .53, (255, 214, 110), (22, 3, 0), shadow=(15, 3.6)),
-                "ClockWhite": leave(*empty(), .53, (255, 250, 235), (22, 0, 0), shadow=(15, 3.6)), "ClockBright": bright_edge(R)}
+    pictures = {"ClockBase": base, "ClockRed": alarm_red(R), "ClockBlock": cut(*block, BLOCK, 256), "ClockArrow": leave(*empty(), .43, (255, 214, 110), (22, 3, 0), shadow=(15, 3.6)),
+                "ClockWhite": leave(*empty(), .43, (255, 250, 235), (22, 0, 0), shadow=(15, 3.6)), "ClockBright": bright_edge(R)}
     f = lambda t: flash(t, 15, 1, 2.8, 20)
     layers = [Layer("ClockBase"), Layer("ClockRed", lambda t: f(t) * min(1, (t - 15) / 2 + .3))]
     layers += [Layer("ClockBlock", lambda t, k=k: min(max((t - k) / .15, 0), 1), piece=BLOCK, at=(k + .5) * 360 / BLOCKS) for k in range(BLOCKS)]
@@ -357,6 +357,18 @@ ZONES = {
     TRAP: (biting, 8.6 / mr.JAWS_EDGE, FLAT, 120.0, 1.0, 0.2),                      # 8 yards, the line is at 8.6
 }
 
+# The same zones without movement, for players who prefer that: how each one looks at this second, without these pictures
+STILL = {"Spells/Armageddon": (5.2, ("ArmaWave",)), "Spells/LivingBomb": (7.9, ("FuseRed", "FuseBright", "FuseSpark")), "Spells/Adrenaline": (19.9, ("ClockRed", "ClockWhite", "ClockBright", "ClockArrow")),
+         "Spells/RunePower": (0.0, ("PowerWave",)), "Spells/SarturaWhirl": (0.0, ()), TRAP: (0.0, ("TrapBright",))}
+
+
+def still(name, layers):
+    t, without = STILL[name]
+    at = lambda v: float(v(t)) if callable(v) else v
+    out = [Layer(l.picture, at(l.see), at(l.size), at(l.turn), None, l.piece, l.at) for l in layers if l.picture not in without and at(l.see) > .02]
+    return out + ([Layer("ClockArrow")] if name.endswith("Adrenaline") else [])
+
+
 if __name__ == "__main__":
     out, source = Path(sys.argv[1]), Path(__file__).with_name("ring-body.m2").read_bytes()
     sharp = out.parent / "Spells1024"
@@ -371,4 +383,7 @@ if __name__ == "__main__":
         file = out.parent / f"{name}.m2"
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_bytes(model(source, layers, half, kind, end, height, scale))
+        copy = out.parent / "Still" / f"{name}.m2"
+        copy.parent.mkdir(parents=True, exist_ok=True)
+        copy.write_bytes(model(source, still(name, layers), half, kind, None, height, scale))
         print(f"{file.stem}: {len(layers)} layers, {half * 2:.1f} yards wide")
