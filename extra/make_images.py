@@ -3,7 +3,7 @@
 
 usage: ./build.sh first, then: python3 extra/make_images.py (the GIF needs ffmpeg)
 New zone or another boss? Add it to the lists at the bottom. A design that more bosses use goes in one place, with their names below it.
-The number behind a zone is the size of the boss, times the hidden scale of the model (see ZONES in src/rebuild.cpp).
+The number behind a zone is the size of the boss, times the hidden scale of the model (the feet lines in src/visuals.txt).
 """
 import glob, struct, subprocess, sys
 from pathlib import Path
@@ -40,7 +40,7 @@ class Moving:
         r=self.r=open(B+path,'rb').read(); u=self.u=lambda o,k=1:struct.unpack_from(f'<{k}I',r,o); g=(np.arange(P)+.5)/P*2-1; self.x,self.y=-g[:,None]*view*np.ones(P),-g[None,:]*view*np.ones((P,1)); self.k=scale
         n,o=u(0x5C,2); self.t=[]
         for i in range(n):
-            l,q=u(o+16*i+8,2); name=r[q:q+l].split(b'\0')[0].decode().split('\\')[1].upper(); a=Image.open([p for p in glob.glob(B+'Spells/*.blp') if p.split('/')[-1].upper()==name][0]).convert('RGBA'); self.t.append(np.asarray(a).astype(float))
+            l,q=u(o+16*i+8,2); name=r[q:q+l].split(b'\0')[0].decode().split('\\')[1].upper(); a=Image.open([p for f in ('Spells','Spells1024') for p in glob.glob(B+f+'/*.blp') if p.split('/')[-1].upper()==name][0]).convert('RGBA'); self.t.append(np.asarray(a).astype(float))
         v=u(u(0x50)[0],11); self.b=[struct.unpack_from('<BbHHHhHHHHHHH',r,v[9]+24*k) for k in range(v[8])]
     def track(self,q,c,form,t,still):
         _,loop,_,_,n,at,_,to=struct.unpack_from('<hh6I',self.r,q)
