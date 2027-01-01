@@ -57,7 +57,7 @@ Fifteen of these zones are timers. The outer edge never moves, so you always see
 | Kodiak, Timbermaw Hold | Fearful Roar | 10 yards | Claw marks run to the edge in 4 seconds |
 | Loktanag, Timbermaw Hold | Infected Secretion | 10 yards | Dark mud with roots and green boils, for 30 seconds. No timer. It does not move, because more of them lie in his room |
 | Partath, Timbermaw Hold | Leeching Strike | 10 yards in front | A carved band runs forward in 3.5 seconds |
-| Trioch, Timbermaw Hold | Flame Spew, two versions | 40 yards drawn, the flames go further | Fire fills three or two quarters of the circle in 4 seconds. Stand in the free part: behind him, or at his sides |
+| Trioch, Timbermaw Hold | Flame Spew, two versions | 40 yards drawn, the flames go further | The ground splits, glows hotter for 4 seconds and bursts into fire. Stand in the free part: behind him, or at his sides |
 | Peroth'arn, Timbermaw Hold | Flames of Purgation | 8 yards | Thorns grow to the edge in 8 seconds |
 
 ### Other zones
@@ -79,6 +79,7 @@ Karazhan and the other bosses of Timbermaw Hold use the same rings of fire, ice 
 - Hollow arrows in a circle: walk out.
 - The same arrows in solid white: it explodes in a moment.
 - White arrows to the middle: hide here. Only the ice block of Sapphiron has them.
+- White arrows across a line: the other side is safe. Only Trioch has them.
 - A white cross: heal this player.
 - Arrows with a tail: the direction of the attack. Sweep and Wing Buffet throw you this way, Sand Blast goes this way, and the beam of C'Thun turns this way.
 - The large arrows of Onyxia: the way she faces. They do not show the way out.
