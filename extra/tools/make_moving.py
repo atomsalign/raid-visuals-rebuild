@@ -685,53 +685,68 @@ def blast():
     return pictures, [Layer("BlastBurst", lambda t: 1 - step(t, .45, 1), lambda t: .35 + .65 * step(t, 0, .22)), Layer("BlastFlash", lambda t: 1 - step(t, .05, .40)), Layer("BlastEdge", lambda t: 1 - step(t, .5, 1))]
 
 
-SPEW = 45              # degrees to each side. The flames in the model of the game reach 52 degrees, and the last part is almost invisible
+SPEW = math.radians(45)              # to each side. The flames in the model of the game reach 52 degrees, and the last part is almost invisible
+
+
+def tongue(p, q, wide, bend, n=14):
+    """A flame from p to q, with a bend."""
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    long = math.hypot(dx, dy)
+    nx, ny, line = -dy / long, dx / long, []
+    for i in range(n + 1):
+        f = i / n
+        b = bend * math.sin(f * PI * 1.25) * long
+        line.append((p[0] + dx * f + nx * b, p[1] + dy * f + ny * b, wide * math.sin(PI * min(1, f * .93 + .07) ** 1.5) ** .9 * (1 - f) ** .35))
+    at = lambda x, y: (BIG + BIG * x, BIG + BIG * y)
+    return [at(x + nx * h, y + ny * h) for x, y, h in line] + [at(x - nx * h, y - ny * h) for x, y, h in line[::-1]]
 
 
 def spew(name, ways):
-    """Trioch, Flame Spew: fire runs out in two or three directions in 4 seconds. Each one takes a quarter of the circle. The free quarters are safe.
+    """Trioch, Flame Spew: the ground splits and glows hotter for 4 seconds, and then fire comes out of it. Each flame takes a quarter of the circle.
+    It glows everywhere at the same time, because nobody sees the whole circle. White arrows cross the lines to the quarters that are safe.
     ways: the directions in degrees, 0 is forward."""
-    R, rng, half = BOOM_EDGE, np.random.default_rng(14), math.radians(SPEW)
-    turned = [np.abs((a - math.radians(w) + PI) % (2 * PI) - PI) for w in ways]
-    free = [w for w in (0, 90, 180, 270) if w not in ways]
-    near = np.min(turned, 0)                                            # the angle to the middle of the nearest flame
-    inside = (near < half + 1e-6) * (r < R)
-    between = np.min([np.where(np.abs((a - math.radians(s) + PI) % (2 * PI) - PI) < PI / 2, np.abs(r * np.sin(a - math.radians(s))), r)
-                      for w in free for s in (w - 45, w + 45) if (w + (90 if s > w else -90)) % 360 in ways], 0)     # yards to the border with a safe quarter
+    R, rng = BOOM_EDGE, np.random.default_rng(8)
+    near = np.min([np.abs((a - math.radians(w) + PI) % (2 * PI) - PI) for w in ways], 0)           # the angle to the middle of the nearest flame
+    inside = (near < SPEW + .002) * (r < R)
+    borders = [(math.radians(w + 45 * s), -s) for w in (0, 90, 180, 270) if w not in ways for s in (-1, 1) if (w + 90 * s) % 360 in ways]
+    between = np.min([np.where(np.cos(a - t) > 0, np.abs(r * np.sin(a - t)), r) for t, _ in borders], 0)
     depth = np.minimum(between, R - r)
-    line = lambda w: step(1 - np.abs(depth) / w, 0, .6) * (((near < half) | (between < w)) & (r < R + w))
-    base = over(*empty(), (130, 30, 4), inside * (.20 + .18 * step(r, .2, R)))
-    base = over(*over(*over(*base, (30, 6, 0), line(.022) * .8), (240, 92, 20), line(.012)), (255, 222, 150), line(.0045) * .95)
-    arrows = []
-    for w in ways[1:]:                                                  # hollow arrows along the circle, to the nearest safe side. The front is for the tank
-        for q in (.34, .56, .78):
-            for side in (1, -1):
-                if (w + 90 * side) % 360 not in free:
-                    continue
-                for turn in ((-20, 12) if len(free) == 1 else (20,)):
-                    t0 = math.radians(w + side * turn)
-                    x0, y0, way, s = q * math.cos(t0), q * math.sin(t0), t0 + side * PI / 2, .34
-                    shape = [(.1525, 0), (-.0075, .135), (-.1125, .135), (.0475, 0), (-.1125, -.135), (-.0075, -.135)]
-                    arrows.append([(BIG + BIG * (x0 + s * (u * math.cos(way) - v * math.sin(way))), BIG + BIG * (y0 + s * (u * math.sin(way) + v * math.cos(way)))) for u, v in shape])
-    m = shapes(arrows)
-    hole = mr.hollow(m, 6)
-    base = over(*over(*base, (40, 6, 0), mr.around_line(m, hole, 9, 3) * .9), (255, 232, 170), hole * .97)
-    # the front of the fire: tongues that lick outwards
-    tip, fire = np.full_like(r, .0), inside.astype(float)
+    line = lambda w: step(1 - np.abs(depth) / w, 0, .6) * (((near < SPEW + .002) | (between < .02)) & (r < R + .02))
+    cracks = []
+    for w in ways:                                                      # each crack splits once
+        for i in range(4):
+            t = math.radians(w) - .56 + .373 * i
+            z = [(q, t + (.05 if k % 2 else -.05) * rng.uniform(.5, 1)) for k, q in enumerate(np.linspace(.10, .60, 6))]
+            q, u = z[-1]
+            for points, w0, w1 in ((z, 32, 22), *(([(q, u), (.72, u + s * .05), (.84, u + s * .11), (.93, t + s * .13)], 20, 7) for s in (-1, 1))):
+                cracks += [([spot(*b), spot(*c)], int(w0 + (w1 - w0) * k / len(points))) for k, (b, c) in enumerate(zip(points, points[1:]))]
+    m = stripes(cracks) * inside
+    base = over(*empty(), (44, 12, 6), inside * (.56 + .16 * step(clouds(12, 5), .4, .7)))
+    base = over(*over(*base, (10, 2, 0), glow(m, 6, 2) * .8 * inside), (110, 18, 2), m)
+    base = over(*over(*over(*base, (24, 4, 0), line(.030) * .85), (246, 96, 20), line(.017)), (255, 232, 170), line(.007) * .95)
+    hot = over(*over(*empty(), (236, 48, 0), inside * .30), (255, 66, 0), glow(m, 24, 2.8) * .9 * inside)
+    hot = over(*over(*hot, (255, 128, 10), glow(m, 5, 1.7) * inside), (255, 226, 90), np.clip(gaussian_filter(m, 2) - .30, 0, 1) * 1.43 * m)
+    flames = []
     for w in ways:
-        for i in range(15):
-            t0, high, wide = math.radians(w) - half + (i + .5) * 2 * half / 15 + rng.uniform(-.02, .02), rng.uniform(.10, .17), rng.uniform(.060, .085)
-            side = np.abs((a - t0 - .25 * np.clip(r - .78, 0, 1) + PI) % (2 * PI) - PI)
-            tip = np.maximum(tip, .78 + high * np.clip(1 - side / wide, 0, 1) ** .7)
-    body = step(tip - r, -.004, .010) * fire
-    wave = over(*empty(), (196, 44, 6), body * (.12 + .60 * step(r, .30, .82) ** 2))
-    wave = over(*wave, (255, 122, 24), body * step(r, .62, .86) * .75 * (.55 + .45 * step(clouds(9, 9), .35, .65)))
-    wave = over(*wave, (255, 214, 110), body * np.clip(1 - np.abs(tip - r - .020) / .030, 0, 1) * .95)
-    wave = over(*wave, (255, 250, 220), body * np.clip(1 - np.abs(tip - r - .012) / .012, 0, 1))
-    bright = over(*over(*empty(), (255, 70, 20), line(.030) * .9), (255, 245, 220), line(.014))
-    pictures = {name + "Base": base, name + "Wave": wave, name + "Bright": bright}
-    pictures = {k: (np.rot90(rgb).copy(), np.rot90(alpha).copy()) for k, (rgb, alpha) in pictures.items()}     # forward is the top of a picture
-    return pictures, [Layer(name + "Base"), Layer(name + "Wave", size=lambda t: .10 + .92 * min(t / 4, 1)), Layer(name + "Bright", lambda t: flash(t, 2.8, 2, 2.6, 4))]
+        for q, n, long in ((.20, 3, .17), (.40, 6, .19), (.60, 8, .20), (.78, 11, .17)):
+            flames += [(q, math.radians(w) - .73 + (i + .5) * 1.46 / n + rng.uniform(-.03, .03), long * rng.uniform(.85, 1.15), rng.choice((-1, 1)) * .07) for i in range(n)]
+    at = lambda q, t: (q * math.cos(t), q * math.sin(t))
+    parts = [shapes([tongue(at(q - long * f * .1, t), at(min(.94, q + long * f), t), .045 * f, bend) for q, t, long, bend in flames]) * inside for f in (1., .72, .42)]
+    fire = over(*over(*empty(), (226, 56, 0), inside * .62), (120, 12, 0), glow(parts[0], 6, 1.7) * .7 * inside)
+    for color, part in zip(((232, 60, 4), (255, 150, 26), (255, 238, 150)), parts):
+        fire = over(*fire, color, part)
+    shape, s, arrows = [(.1525, 0), (-.0075, .135), (-.1125, .135), (.0475, 0), (-.1125, -.135), (-.0075, -.135)], .42, []
+    for t, side in borders:
+        for q in (.25, .47, .70):
+            (x0, y0), way = at(q, t), t + side * PI / 2
+            arrows.append([(BIG + BIG * (x0 + s * (u * math.cos(way) - v * math.sin(way))), BIG + BIG * (y0 + s * (u * math.sin(way) + v * math.cos(way)))) for u, v in shape])
+    m = shapes(arrows)
+    sign = over(*over(*empty(), (24, 4, 0), glow(m, 10, 2.4) * .85), (255, 250, 235), m * .97)
+    bright = over(*over(*empty(), (255, 70, 20), line(.036) * .9), (255, 248, 226), line(.018))
+    pictures = {"Base": base, "Hot": hot, "Fire": fire, "Bright": bright, "Sign": sign}
+    pictures = {name + k: (np.rot90(rgb).copy(), np.rot90(alpha).copy()) for k, (rgb, alpha) in pictures.items()}     # forward is the top of a picture
+    return pictures, [Layer(name + "Base"), Layer(name + "Hot", lambda t: min(t / 3.3, 1)), Layer(name + "Fire", lambda t: step(t, 3.35, 3.75)),
+                      Layer(name + "Bright", lambda t: flash(t, 2.8, 2, 2.6, 4)), Layer(name + "Sign")]
 
 
 # Explosions with a fixed moment. A zone grows with the creature, and with the hidden scale in its model, so these are smaller than the range:
@@ -772,7 +787,7 @@ STILL = {"Spells/Armageddon": (5.2, ("ArmaWave",)), "Spells/LivingBomb": (7.9, (
          "Spells/Mutation": (0.0, ("SlimeWave", "SlimeWhite", "SlimeBright")), "Spells/ManaBomb": (0.0, ("ArcaneWave", "ArcaneWhite", "ArcaneBright", "ArcaneSpark1", "ArcaneSpark2")), "Spells/Locusts": (0.0, ()),
          "Spells/Thorns": (0.0, ("ThornWave", "ThornWhite", "ThornBright")), "Spells/FearfulRoar": (0.0, ("RoarWave", "RoarWhite", "RoarBright")),
          "Spells/LeechStrike": (3.5, ("StrikeBright",)), "Spells/Infected": (0.0, ()),
-         "Spells/FlameSpewSides": (4.0, ("SpewSBright",)), "Spells/FlameSpewRear": (4.0, ("SpewRBright",)), "Spells/Scarabs": (0.0, ()), "Spells/IceShelter": (.7, ()), "Spells/FrostCrystals": (0.0, ()), "Spells/ShadowEye": (2.99, ("EyeBright",)), "Spells/VoidBlast": (.3, ("BlastFlash",)),
+         "Spells/FlameSpewSides": (3.3, ("SpewSBright", "SpewSFire")), "Spells/FlameSpewRear": (3.3, ("SpewRBright", "SpewRFire")), "Spells/Scarabs": (0.0, ()), "Spells/IceShelter": (.7, ()), "Spells/FrostCrystals": (0.0, ()), "Spells/ShadowEye": (2.99, ("EyeBright",)), "Spells/VoidBlast": (.3, ("BlastFlash",)),
          "Spells/RunePower": (0.0, ("PowerWave",)), "Spells/SarturaWhirl": (0.0, ()), TRAP: (0.0, ())}
 
 
