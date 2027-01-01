@@ -1,14 +1,14 @@
 # Every danger zone: what it is called, which file it is and which spells it belongs to. This list goes into raid-visuals-assets.mpq,
 # so new zones come along with a download. Columns are split by tabs. Texts are in English and Chinese.
 # zone  name, model, what it does, seconds of one round, second of its picture, spell:original look
-#       moves: it moves. dot: shows where the boss stands. cross: the red cross flashes. lies: longer than high. done: on the last page.
+#       moves: it moves. dot: shows where the boss stands. cross: the red cross flashes. alarm: the same, for a zone that moves (from 1.4.4). lies: longer than high. done: on the last page.
 # feet  model of a zone at the feet of a boss, model of that boss, the hidden scale the zone was drawn for
 # raid  name | row  zone, boss, spell, what to do | about  a text under the last row
 zone	bomb	Spells\LivingBomb.m2	moves,done	8	3.2	20475:4486
 zone	armageddon	Spells\Armageddon.m2	moves,done	8	4.4	20478:4486
 zone	inferno	Spells\Inferno.m2	-	20	1	19695:781
 zone	rune	Spells\RunePower.m2	moves	48	0.1	52729:7970
-zone	rain	Spells\FireRingSmall.m2	cross	20	1	19717:329,28794:329
+zone	rain	Spells\Meteors.m2	moves,alarm	4.8	2.05	19717:329,28794:329
 zone	nova	Spells\IncindisNova.m2	moves	4.5	2.6	42037:963
 zone	breath	Spells\BreathStrip.m2	dot,lies,done	20	1	17131:4380
 zone	adrenaline	Spells\Adrenaline.m2	moves,done	20	9.5	18173:6919,23620:6919
@@ -54,7 +54,7 @@ zone	spewsides	Spells\FlameSpewSides.m2	moves,dot	4	2.7	34712:7992
 zone	spewrear	Spells\FlameSpewRear.m2	moves,dot	4	2.7	34713:7993
 zone	secretion	Spells\Infected.m2	-	20	1	52813:7997
 zone	fever	Spells\DreamFever.m2	-	20	1	34772:10
-zone	destruction	Spells\FireRingSmall.m2	cross	20	1	41372:329
+zone	destruction	Spells\Meteors.m2	moves,alarm	4.8	2.05	41372:329
 feet	Spells\Locusts.m2	Creature\CryptLord\CryptLord.m2	1
 feet	Spells\BreathStrip.m2	Creature\Dragon\DragonOnyxia.m2	5.5
 feet	Spells\AnubisExplode.m2	Creature\Anubisath\Anubisath.m2	3.6
