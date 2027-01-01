@@ -1,0 +1,38 @@
+# Additions of this project, applied after the raid visuals mod.
+# Karazhan 40 and Timbermaw Hold: the rings of the mod with our pictures. Same size, same time on the ground.
+# The pictures come from extra/tools/make_rings.py.
+
+SpellVisualEffectName.dbc:
+  - type: update
+    key: 4811
+    values: {FileName: Spells\LeyBeam.m2}
+  - type: update
+    key: 4707
+    values: {FileName: Spells\LeyTarget.m2}
+  - type: update
+    key: 4710
+    values: {FileName: Spells\Highlord.m2}
+  - type: update
+    key: 4930
+    values: {FileName: Spells\Arcana.m2}
+  - type: update
+    key: 4752
+    values: {FileName: Spells\Corruption.m2}
+  - type: update
+    key: 4903
+    values: {FileName: Spells\HatredFire.m2}
+  - type: update
+    key: 4910
+    values: {FileName: Spells\RockFire.m2}
+  - type: update
+    key: 4911
+    values: {FileName: Spells\EarthFire.m2}
+  - type: update
+    key: 4714
+    values: {FileName: Spells\HoldPool.m2}
+  - type: update
+    key: 4716
+    values: {FileName: Spells\DefilePool.m2}
+  - type: update
+    key: 4812
+    values: {FileName: Spells\Volley.m2}

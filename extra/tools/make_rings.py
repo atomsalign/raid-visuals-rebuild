@@ -491,6 +491,18 @@ def model(source, wide, name):
     return bytes(d)
 
 
+def plain(colors):
+    """A calm ring in the colors of a wave, with arrows. For spells of raids that have no design of their own yet."""
+    import make_moving as mm                                                # here, because that file uses this one
+    pictures = mm.boom(1.0, .5, "", colors(mm))[0]
+    return over(*pictures["Base"], *pictures["Arrow"])
+
+
+def same(half_mod, edge):
+    """Keeps the bright line where the ring of the mod has it, at 97% of its picture."""
+    return half_mod * .97 / edge
+
+
 if __name__ == "__main__":
     out, mod = map(Path, sys.argv[1:3])
     sharp = out.parent / "Spells1024"
@@ -501,8 +513,15 @@ if __name__ == "__main__":
     for name, draw, models in (
             ("FireRing", fire, (("FireRing", body, FIRE), ("FireRingSmall", zone("W22_S12_Flame"), SMALL_FIRE),
                                 ("Inferno", zone("W10_S30_Flame"), 21.5 / 4),
-                                ("Flamestrike", zone("W12_S8"), 6.0))),
-            ("PoisonPool", pool, (("PoisonPool", zone("W12_S30_Jagged"), POOL), ("KriPool", zone("W20_S120_Jagged"), 10.2))),
+                                ("Flamestrike", zone("W12_S8"), 6.0),
+                                ("RockFire", zone("W20_S12_Flame"), same(10, FIRE_EDGE)), ("EarthFire", zone("W20_S18_Flame"), same(10, FIRE_EDGE)),
+                                ("HatredFire", zone("W10_S30_Flame"), same(5, FIRE_EDGE)))),
+            ("PoisonPool", pool, (("PoisonPool", zone("W12_S30_Jagged"), POOL), ("KriPool", zone("W20_S120_Jagged"), 10.2),
+                                  ("HoldPool", zone("W20_S120_Jagged"), same(10, .965)), ("DefilePool", zone("W12_S30_JaggedG"), same(6, .965)))),
+            ("ArcaneRing", lambda: plain(lambda m: m.ARCANE), (("LeyBeam", zone("W40_S30_Arrow"), same(20, .955)), ("LeyTarget", zone("W35_S30"), same(17.5, .955)),
+                                ("Highlord", zone("W18_S30"), same(9, .955)), ("Arcana", zone("W10_S9_White"), same(5, .955)))),
+            ("FelRing", lambda: plain(lambda m: m.SLIME), (("Corruption", zone("W15_S30_White"), same(7.5, .955)),)),
+            ("PlainRing", lambda: plain(lambda m: m.FIRE), (("Volley", zone("W8_S30_Arrow"), same(4, .955)),)),
             ("IceShards", ice, (("IceShards", zone("W22_S12_Frost"), ICE),)),
             ("SandCracks", cracks, (("SandCracks", zone("W8_S30"), 9.0 / 2.25),)),
             ("Lightning", lightning, (("Lightning", zone("W23_S30"), 11.3),)),

@@ -1,0 +1,49 @@
+# Additions of this project, applied after the raid visuals mod.
+# Three zones for Naxxramas. The pictures come from extra/tools/make_moving.py.
+
+SpellVisualEffectName.dbc:
+  - type: insert
+    key: 5016
+    values: {Name: Mutating Injection, FileName: Spells\Mutation.m2, SpecialAttachPoint: 0.0, Scale: 1.0}
+  - type: insert
+    key: 5017
+    values: {Name: Detonate Mana, FileName: Spells\ManaBomb.m2, SpecialAttachPoint: 0.0, Scale: 1.0}
+  - type: insert
+    key: 5018
+    values: {Name: Locust Swarm, FileName: Spells\Locusts.m2, SpecialAttachPoint: 0.0, Scale: 1.0}
+
+SpellVisualKit.dbc:
+  - type: copy # Grobbulus: on the player with the injection
+    key: 5894
+    values: {ID: 9217, BaseEffect: 5016}
+  - type: copy # Kel'Thuzad: on the player who explodes
+    key: 2896
+    values: {ID: 9218, BaseEffect: 5017}
+  - type: copy # Anub'Rekhan, while he casts
+    key: 6600
+    values: {ID: 9219, BaseEffect: 5018}
+  - type: copy # and as long as the swarm is there. His own locusts move from the feet to the chest
+    key: 6633
+    values: {ID: 9220, BaseEffect: 5018, ChestEffect: 3037}
+
+SpellVisual.dbc:
+  - type: copy
+    key: 7730
+    values: {ID: 9976, StateKit: 9217}
+  - type: copy
+    key: 7552
+    values: {ID: 9977, StateKit: 9218}
+  - type: copy
+    key: 7621
+    values: {ID: 9978, PrecastKit: 9219, StateKit: 9220}
+
+Spell.dbc:
+  - type: update
+    key: 28169
+    values: {SpellVisualID_1: 9976}
+  - type: update
+    key: 27819
+    values: {SpellVisualID_1: 9977}
+  - type: update
+    key: 28785
+    values: {SpellVisualID_1: 9978}

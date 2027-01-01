@@ -248,21 +248,95 @@ def clock():
     return pictures, layers
 
 
-def boom(seconds, last):
-    """Anubisaths, the bugs of the Twins and Incindis: a wave of fire grows from the middle. They explode when it reaches the edge.
+# The colors of a wave: the floor, the wave, its front, the line at the front, the arrows, and the dark around them.
+FIRE = (130, 26, 8), (225, 60, 10), (255, 170, 60), (255, 245, 210), (255, 214, 110), (40, 4, 0)
+SLIME = (34, 78, 10), (84, 168, 24), (176, 240, 70), (240, 255, 205), (226, 255, 170), (8, 26, 0)
+ARCANE = (92, 16, 92), (196, 48, 190), (255, 132, 240), (255, 232, 255), (255, 206, 250), (34, 0, 36)
+
+
+def crackle(seed, colors):
+    """Arcs of mana from the middle of a wave to its front."""
+    rng, R = np.random.default_rng(seed), BOOM_EDGE
+    thick, thin = [], []
+    for i in range(5):
+        t, q = (i + rng.uniform(-.28, .28)) * 2 * math.pi / 5, rng.uniform(.10, .18)
+        line = [(q, t)]
+        while q < R - .07:
+            q, t = min(q + rng.uniform(.05, .10), R - .05), t + rng.uniform(-.13, .13) / max(q, .35)
+            line.append((q, t))
+        thick.append(line)
+        for k in rng.choice(range(2, len(line) - 2), 2, replace=False):     # two branches
+            (q, t), side, twig = line[k], rng.choice((-1, 1)), [line[k]]
+            for _ in range(3):
+                q, t = min(q + rng.uniform(.03, .07), R - .05), t + side * rng.uniform(.04, .13) / max(q, .35)
+                twig.append((q, t))
+            thin.append(twig)
+    at = lambda line: [(BIG + BIG * q * math.cos(t), BIG + BIG * q * math.sin(t)) for q, t in line]
+    draw = lambda lines, wide: mr.smooth(lambda d: [d.line(at(l), fill=255, width=wide, joint="curve") for l in lines])
+    core = np.maximum(draw(thick, 7), draw(thin, 4) * .8)
+    rgb, alpha = over(*empty(), colors[1], np.clip(mr.gaussian_filter(core, 9) * 2.6, 0, 1) * .75)
+    rgb, alpha = over(rgb, alpha, colors[2], np.clip(mr.gaussian_filter(core, 2.5) * 1.6, 0, 1) * .85)
+    return over(rgb, alpha, (255, 250, 255), core)
+
+
+def boom(seconds, last, name="Boom", colors=FIRE):
+    """Anubisaths, the bugs of the Twins, Incindis, Grobbulus and Kel'Thuzad: a wave grows from the middle. It explodes when the wave reaches the edge.
     last: how many seconds before that it starts to flash."""
-    R = BOOM_EDGE
-    base, edge = over(*empty(), (130, 26, 8), (r < R) * (.10 + .12 * step(r, .4, R))), still_edge(R)
-    wave = over(*empty(), (225, 60, 10), (r < R) * (.20 + .45 * step(r, .45, R) ** 2))
-    wave = over(*wave, (255, 170, 60), np.clip(1 - np.abs(r - R + .02) / .035, 0, 1) * .95)
-    wave = over(*wave, (255, 245, 210), np.clip(1 - np.abs(r - R + .02) / .012, 0, 1))
-    arrow = lambda color, solid: mr.leave(*empty(), .43, color, (40, 4, 0), shadow=(12, 3), solid=solid)
-    pictures = {"BoomBase": over(*base, *edge), "BoomWave": (wave[0], wave[1] * (1 - step(r, R + .01, R + .03))), "BoomArrow": arrow((255, 214, 110), False),
-                "BoomWhite": arrow((255, 250, 235), True), "BoomBright": bright_edge(R)}
+    R, (floor, fill, front, light, arrows, dark) = BOOM_EDGE, colors
+    base = over(*empty(), floor, (r < R) * (.10 + .12 * step(r, .4, R)))
+    if colors is FIRE:
+        edge = still_edge(R)
+    else:
+        edge = over(*empty(), dark, step(1 - np.abs(r - R) / .034, 0, .6) * .8)
+        edge = over(*edge, fill, step(1 - np.abs(r - R) / .017, 0, .6))
+        edge = over(*edge, light, step(1 - np.abs(r - R) / .006, 0, .8) * .9)
+    wave = over(*empty(), fill, (r < R) * (.20 + .45 * step(r, .45, R) ** 2))
+    if colors is SLIME:                                                     # bubbles in the slime
+        rng = np.random.default_rng(11)
+        for _ in range(46):
+            t, q, size = rng.uniform(0, 2 * math.pi), rng.uniform(.60, .84), rng.uniform(.012, .034)
+            away = np.hypot(mr.x - q * math.cos(t), mr.y - q * math.sin(t))
+            wave = over(*over(*wave, front, (away < size) * .22), light, step(1 - np.abs(away - size) / .006, 0, .8) * .75)
+    wave = over(*wave, front, np.clip(1 - np.abs(r - R + .02) / .035, 0, 1) * .95)
+    wave = over(*wave, light, np.clip(1 - np.abs(r - R + .02) / .012, 0, 1))
+    arrow = lambda color, solid: mr.leave(*empty(), .43, color, dark, shadow=(12, 3), solid=solid)
+    pictures = {"Base": over(*base, *edge), "Wave": (wave[0], wave[1] * (1 - step(r, R + .01, R + .03))), "Arrow": arrow(arrows, False),
+                "White": arrow((255, 250, 235), True), "Bright": bright_edge(R)}
     start = seconds - last
     f, end = lambda t: flash(t, start, 2, 2.6, seconds), lambda t: step(t, start - .1, start + .05)
-    return pictures, [Layer("BoomBase"), Layer("BoomWave", size=lambda t: .06 + .94 * min(t / seconds, 1)), Layer("BoomArrow", lambda t: 1 - end(t)),
-                      Layer("BoomWhite", end, lambda t: 1 + .06 * f(t)), Layer("BoomBright", f)]
+    grow = lambda t: .06 + .94 * min(t / seconds, 1)
+    sparks = []
+    if colors is ARCANE:                                                    # crackles: first now and then, at the end with the flashes of the edge
+        pictures |= {"Spark1": crackle(3, colors), "Spark2": crackle(8, colors)}
+        pop = lambda t, at: max(0.0, min((t - at) / .05, 1, (at + .34 - t) / .22)) if at <= t <= at + .34 else 0.0
+        times = ((.7, 1.9, 2.95), (1.35, 2.45))
+        sparks = [Layer(name + "Spark1", lambda t: max([pop(t, a) for a in times[0]] + [f(t) * .9]), grow, lambda t: 40.0 * (t > 1.5) + 25.0 * (t > 2.7)),
+                  Layer(name + "Spark2", lambda t: max([pop(t, a) for a in times[1]] + [step(t, start, seconds) * .8]), grow)]
+    return {name + k: v for k, v in pictures.items()}, [Layer(name + "Base"), Layer(name + "Wave", size=grow), *sparks, Layer(name + "Arrow", lambda t: 1 - end(t)),
+                      Layer(name + "White", end, lambda t: 1 + .06 * f(t)), Layer(name + "Bright", f)]
+
+
+def locusts():
+    """Anub'Rekhan, Locust Swarm: two swarms fly around him, in both directions. It is not a timer."""
+    R, rng = BOOM_EDGE, np.random.default_rng(4)
+    base = over(*empty(), (70, 62, 14), (r < R) * (.10 + .14 * step(r, .5, R)))
+    base = over(*base, (20, 16, 0), step(1 - np.abs(r - R) / .030, 0, .6) * .8)
+    base = over(*base, (196, 180, 50), step(1 - np.abs(r - R) / .014, 0, .6))
+    base = over(*base, (255, 250, 190), step(1 - np.abs(r - R) / .005, 0, .8) * .9)
+    def swarm(count, near, far, way):
+        bodies, wings = [], []
+        for i in range(count):                                              # spread evenly, or they look like specks and lumps
+            t, q, s = (i + rng.uniform(-.3, .3)) * 2 * math.pi / count, near + (far - near) * ((i * .618) % 1), rng.uniform(1.4, 1.9)
+            h = t + way * math.pi / 2 + rng.uniform(-.35, .35)               # the way it flies
+            at = lambda f, w: (BIG + BIG * (q * math.cos(t) + s * (f * math.cos(h) - w * math.sin(h))), BIG + BIG * (q * math.sin(t) + s * (f * math.sin(h) + w * math.cos(h))))
+            bodies.append([at(.026, 0), at(.008, .007), at(-.024, .004), at(-.024, -.004), at(.008, -.007)])
+            wings += [[at(.010, .004), at(-.006, .030), at(-.022, .022)], [at(.010, -.004), at(-.006, -.030), at(-.022, -.022)]]
+        body, wing = (mr.smooth(lambda d: [d.polygon(p, fill=255) for p in shapes]) for shapes in (bodies, wings))
+        rgb, alpha = over(*empty(), (16, 12, 0), np.clip(mr.gaussian_filter(np.maximum(body, wing), 5) * 1.8, 0, 1) * .5)
+        rgb, alpha = over(rgb, alpha, (206, 196, 110), wing * .55)
+        return over(rgb, alpha, (250, 236, 130), body * .95)
+    pictures = {"SwarmBase": base, "SwarmOut": swarm(40, .70, .88, 1), "SwarmIn": swarm(12, .42, .58, -1)}
+    return pictures, [Layer("SwarmBase"), Layer("SwarmOut", turn=lambda t: -30 * t, loop=12), Layer("SwarmIn", turn=lambda t: 30 * t, loop=12)]
 
 
 def power():
@@ -345,6 +419,9 @@ ZONES = {
     "Spells/AnubisExplode": (lambda: boom(6.0, 1.5), 2.655, PAINTED, 6.0, 1.0, 0.0),
     "Spells/BugExplode": (lambda: boom(3.0, 1.0), 9.6, PAINTED, 3.0, 1.0, 0.0),
     "Spells/IncindisNova": (lambda: boom(4.5, 1.5), 2.757, PAINTED, 4.5, 1.0, 0.0),
+    "Spells/Mutation": (lambda: boom(10.0, 2.0, "Slime", SLIME), 20.7 / BOOM_EDGE, PAINTED, 10.0, 1.0, 0.0),
+    "Spells/ManaBomb": (lambda: boom(5.0, 1.5, "Arcane", ARCANE), 10.7 / BOOM_EDGE, PAINTED, 5.0, 1.0, 0.0),
+    "Spells/Locusts": (locusts, 30.8 / BOOM_EDGE, PAINTED, None, 1.0, 0.0),
     "Spells/RunePower": (power, mr.RUNE, PAINTED, None, 1.0, 0.0),
     "Spells/SarturaWhirl": (spin, 10.7 / .955, FLAT, None, mz.SARTURA, mz.ABOVE),   # 10 yards, the line is at 10.7
     TRAP: (quicksand, 8.6 / mr.TRAP_EDGE, FLAT, None, 1.0, 0.2),                      # 8 yards, the line is at 8.6
@@ -353,6 +430,7 @@ ZONES = {
 # The same zones without movement, for players who prefer that: how each one looks at this second, without these pictures
 STILL = {"Spells/Armageddon": (5.2, ("ArmaWave",)), "Spells/LivingBomb": (7.9, ("FuseRed", "FuseBright", "FuseSpark")), "Spells/Adrenaline": (19.9, ("ClockRed", "ClockWhite", "ClockBright", "ClockArrow")),
          **{f"Spells/{n}": (0.0, ("BoomWave", "BoomWhite", "BoomBright")) for n in ("AnubisExplode", "BugExplode", "IncindisNova")},
+         "Spells/Mutation": (0.0, ("SlimeWave", "SlimeWhite", "SlimeBright")), "Spells/ManaBomb": (0.0, ("ArcaneWave", "ArcaneWhite", "ArcaneBright", "ArcaneSpark1", "ArcaneSpark2")), "Spells/Locusts": (0.0, ()),
          "Spells/RunePower": (0.0, ("PowerWave",)), "Spells/SarturaWhirl": (0.0, ()), TRAP: (0.0, ())}
 
 
