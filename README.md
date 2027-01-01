@@ -30,40 +30,40 @@ Each zone shows what it is. Fire burns, ice has shards and poison is a pool. You
 
 Eleven of these zones are timers. The outer edge never moves, so you always see where to stand.
 
-![Nine moving zones: a burning edge that fills up, a sun that grows, a purple rune circle that turns, a clock with twenty blocks, sand that sinks into a hole, spinning red slashes, and three circles with a growing wave of fire](images/moving-zones.gif)
+![Nine moving zones: three circles with a growing wave of fire, a burning edge that fills up, a sun that grows, a purple rune circle that turns, a clock with twenty blocks, sand that sinks into a hole, and spinning red slashes](images/moving-zones.gif)
 
 ![Three moving zones in Naxxramas: yellow locusts in a circle, a green wave with bubbles and a pink wave](images/naxxramas.gif)
 
-![Four zones in Timbermaw Hold: violet thorns with a red heart, claw marks in a circle, a cone with a carved band, and dark mud with green boils that stands still](images/timbermaw.gif)
+![Four zones in Timbermaw Hold: claw marks in a circle, dark mud with green boils that stands still, a cone with a carved band, and violet thorns with a red heart](images/timbermaw.gif)
 
 | Boss | Spell | Range | What you see |
 |---|---|---|---|
+| Incindis, MC | Fire Nova | 15 yards | A wave of fire reaches the edge in about 4.5 seconds |
 | Baron Geddon, MC | Living Bomb | 18 yards | A spark runs around the edge. The player explodes when the circle is full, after 8 seconds |
 | Baron Geddon, MC | Armageddon | 20 yards | The sun fills the circle in 8 seconds |
-| Incindis, MC | Fire Nova | 15 yards | A wave of fire reaches the edge in about 4.5 seconds |
+| Thaurissan, MC | Rune of Power | 8 yards | Runes and squares turn. No timer |
 | Vaelastrasz, BWL | Burning Adrenaline | 10 yards | One block for each of the 20 seconds. The last 5 flash red |
+| Kurinnaxx, AQ20 | Sand Trap | 8 yards | Sand sinks into a dark hole. No timer |
 | Anubisaths, AQ20 and AQ40 | Explosion | 20 yards | The wave of fire, in about 6 seconds |
+| Battleguard Sartura, AQ40 | Whirlwind | 10 yards | Slashes spin around her. No timer |
 | Twin Emperors, AQ40 | Exploding bugs | 15 yards | The wave of fire, in about 3 seconds |
+| Anub'Rekhan, Naxxramas | Locust Swarm | 30 yards | Locusts fly around him. No timer |
 | Grobbulus, Naxxramas | Mutating Injection | 20 yards | A green wave, in 10 seconds |
 | Kel'Thuzad, Naxxramas | Detonate Mana | 10 yards | A pink wave, in 5 seconds |
-| Peroth'arn, Timbermaw Hold | Flames of Purgation | 8 yards | Thorns grow to the edge in 8 seconds |
 | Kodiak, Timbermaw Hold | Fearful Roar | 10 yards | Claw marks run to the edge in 4 seconds |
+| Loktanag, Timbermaw Hold | Infected Secretion | 10 yards | Dark mud with roots and green boils, for 30 seconds. No timer. It does not move, because more of them lie in his room |
 | Partath, Timbermaw Hold | Leeching Strike | 10 yards in front | A carved band runs forward in 3.5 seconds |
-| Thaurissan, MC | Rune of Power | 8 yards | Runes and squares turn. No timer |
-| Kurinnaxx, AQ20 | Sand Trap | 8 yards | Sand sinks into a dark hole. No timer |
-| Battleguard Sartura, AQ40 | Whirlwind | 10 yards | Slashes spin around her. No timer |
-| Anub'Rekhan, Naxxramas | Locust Swarm | 30 yards | Locusts fly around him. No timer |
-| Loktanag, Timbermaw Hold | Infected Secretion | 10 yards | Dark mud with roots and green boils, for 30 seconds. It does not move, because more of them lie in his room |
+| Peroth'arn, Timbermaw Hold | Flames of Purgation | 8 yards | Thorns grow to the edge in 8 seconds |
 
 ### Other zones
-
-![Blackwing Lair and Ruins of Ahn'Qiraj: a cone with arrows, and a circle with lightning and arrows pointing outwards](images/raid-bwl-aq20.jpg)
-
-![Temple of Ahn'Qiraj: three turquoise zones, a poison pool, a circle of ice, and two views of a beam](images/raid-aq40.jpg)
 
 ![Onyxia: a long strip with a golden edge, dragon scales along the sides and ten arrows in the middle](images/raid-onyxia.jpg)
 
 **The strip of Onyxia is a workaround.** Every other zone belongs to a boss spell, so it shows at the right moment. Deep Breath has no spell for a zone to use, so the strip hangs on Onyxia herself while she flies. It shows which way she faces, not when she breathes, and it swings when she picks a new target. Does it distract you? Turn it off under "See and choose".
+
+![Blackwing Lair and Ruins of Ahn'Qiraj: a cone with arrows, and a circle with lightning and arrows pointing outwards](images/raid-bwl-aq20.jpg)
+
+![Temple of Ahn'Qiraj: three turquoise zones, a poison pool, a circle of ice, and two views of a beam](images/raid-aq40.jpg)
 
 ![Shared and other raids: a ring of fire with arrows, and a red cross](images/raid-shared.jpg)
 
