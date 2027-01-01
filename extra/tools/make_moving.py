@@ -563,8 +563,8 @@ ZONES = {
     "Spells/ManaBomb": (lambda: boom(5.0, 1.5, "Arcane", ARCANE), 10.7 / BOOM_EDGE, PAINTED, 5.0, 1.0, 0.0),
     "Spells/Locusts": (locusts, 30.8 / BOOM_EDGE, PAINTED, None, 1.0, 0.0),
     "Spells/Thorns": (thorns, 8.6 / BOOM_EDGE, PAINTED, 8.0, 1.0, 0.0),
-    "Spells/FearfulRoar": (roar, 10.7 / BOOM_EDGE, PAINTED, 4.0, 1.0, 0.0),            # nobody measured Kodiak and Partath yet, so for size 1
-    "Spells/LeechStrike": (strike, 10.7 / BOOM_EDGE, PAINTED, 3.5, 1.0, 0.0),
+    "Spells/FearfulRoar": (roar, 10.7 / BOOM_EDGE / 2.25, PAINTED, 4.0, 1.0, 0.0),     # Kodiak has size 2.25 and Partath 3, from the tortoise-wow database
+    "Spells/LeechStrike": (strike, 10.7 / BOOM_EDGE / 3, PAINTED, 3.5, 1.0, 0.0),
     "Spells/Infected": (mud, 10.7 / BOOM_EDGE, PAINTED, None, 1.0, 0.0),
     "Spells/RunePower": (power, mr.RUNE, PAINTED, None, 1.0, 0.0),
     "Spells/SarturaWhirl": (spin, 10.7 / .955, FLAT, None, mz.SARTURA, mz.ABOVE),   # 10 yards, the line is at 10.7
