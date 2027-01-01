@@ -138,7 +138,7 @@ The tool tells you when your game files changed.
 
 ### What you choose
 
-![The page with all visuals: a large ring of fire with a red cross on the left, and a list of bosses with switches on the right](images/all-visuals.png)
+![The page with all visuals: a large purple rune circle on the left, and a list of bosses with switches on the right](images/all-visuals.png)
 
 | Choice | What it does |
 |---|---|
