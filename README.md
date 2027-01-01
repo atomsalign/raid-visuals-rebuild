@@ -28,7 +28,7 @@ Each zone shows what it is. Fire burns, ice has shards and poison is a pool. You
 
 ### Moving zones
 
-Eleven of these zones are timers. The outer edge never moves, so you always see where to stand.
+Thirteen of these zones are timers. The outer edge never moves, so you always see where to stand.
 
 ![Nine moving zones: three circles with a growing wave of fire, a burning edge that fills up, a sun that grows, a purple rune circle that turns, a clock with twenty blocks, sand that sinks into a hole, and spinning red slashes](images/moving-zones.gif)
 
@@ -45,11 +45,15 @@ Eleven of these zones are timers. The outer edge never moves, so you always see 
 | Vaelastrasz, BWL | Burning Adrenaline | 10 yards | One block for each of the 20 seconds. The last 5 flash red |
 | Kurinnaxx, AQ20 | Sand Trap | 8 yards | Sand sinks into a dark hole. No timer |
 | Anubisaths, AQ20 and AQ40 | Explosion | 20 yards | The wave of fire, in about 6 seconds |
+| Anubisaths, AQ20 and AQ40 | Plague | 5 yards | Scarabs crawl around the edge for 40 seconds. They light up every 3 seconds, when it hurts |
 | Battleguard Sartura, AQ40 | Whirlwind | 10 yards | Slashes spin around her. No timer |
 | Twin Emperors, AQ40 | Exploding bugs | 15 yards | The wave of fire, in about 3 seconds |
 | Anub'Rekhan, Naxxramas | Locust Swarm | 30 yards | Locusts fly around him. No timer |
 | Grobbulus, Naxxramas | Mutating Injection | 20 yards | A green wave, in 10 seconds |
+| Sapphiron, Naxxramas | Ice block | A place to hide | A snowflake under the frozen player, with arrows to the middle. No timer |
 | Kel'Thuzad, Naxxramas | Detonate Mana | 10 yards | A pink wave, in 5 seconds |
+| Kel'Thuzad, Naxxramas | Frost Blast | Heal this player | Five crystals around a cross. One goes dark with each of the five hits |
+| Kel'Thuzad, Naxxramas | Shadow Fissure | 5 yards | An eye opens and cracks reach the edge in 3 seconds. Then it explodes |
 | Kodiak, Timbermaw Hold | Fearful Roar | 10 yards | Claw marks run to the edge in 4 seconds |
 | Loktanag, Timbermaw Hold | Infected Secretion | 10 yards | Dark mud with roots and green boils, for 30 seconds. No timer. It does not move, because more of them lie in his room |
 | Partath, Timbermaw Hold | Leeching Strike | 10 yards in front | A carved band runs forward in 3.5 seconds |
@@ -73,6 +77,8 @@ Karazhan and the other bosses of Timbermaw Hold use the same rings of fire, ice 
 
 - Hollow arrows in a circle: walk out.
 - The same arrows in solid white: it explodes in a moment.
+- White arrows to the middle: hide here. Only the ice block of Sapphiron has them.
+- A white cross: heal this player.
 - Arrows with a tail: the direction of the attack. Sweep and Wing Buffet throw you this way, Sand Blast goes this way, and the beam of C'Thun turns this way.
 - The large arrows of Onyxia: the way she faces. They do not show the way out.
 - Red cross: a Rain of Fire or Blizzard lands on this spot, or this bug of the Twin Emperors explodes.
@@ -83,6 +89,7 @@ Karazhan and the other bosses of Timbermaw Hold use the same rings of fire, ice 
 - Naxxramas, Karazhan 40 and Timbermaw Hold: nobody of this project raids there yet, so these zones are not tested on the bosses. Do you? Please share a screenshot or a video.
 - Kodiak and Partath: a zone grows with the boss. Their sizes, and the width of Partath's cone, come from an open server database. Nobody checked them in the fight.
 - Corruption of Medivh, Seed of Corruption and Dream Fever: no data gives their range. Our circles of 10 yards are an estimate.
+- Sapphiron: stand behind the ice block, seen from him. The zone does not know which side that is. Wait until the last player is frozen, because each ice bolt hits everyone within 10 yards of its target.
 - The other zones were tested on a player, not on each boss. Sizes and seconds come from the game files and open-source server code, so your server sometimes differs.
 - A timer starts when the zone appears on your screen. Do you walk up from far away halfway through? Then it runs behind.
 - Incindis: the circle shows the damage. The slow reaches 20 yards.
@@ -91,7 +98,7 @@ Karazhan and the other bosses of Timbermaw Hold use the same rings of fire, ice 
 
 #### Known issue: zones on players differ per race
 
-Living Bomb, Burning Adrenaline, Mutating Injection, Detonate Mana and Flames of Purgation hang on a player, and the model of each race changes their size. The timers stay correct. The explosion of Living Bomb reaches 18 yards.
+Living Bomb, Burning Adrenaline, Plague, Mutating Injection, Detonate Mana and Flames of Purgation hang on a player, and the model of each race changes their size. The timers stay correct. The explosion of Living Bomb reaches 18 yards.
 
 | Race | Size of the Living Bomb circle |
 |---|---|
