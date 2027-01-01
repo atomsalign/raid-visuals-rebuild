@@ -63,6 +63,7 @@ feet	Spells\ConeWingBuffet.m2	Creature\Drake\Drake.m2	1
 feet	Spells\GlareStart.m2	Creature\EyeOfKathune\EyeofKathune.m2	1
 feet	Spells\GlareLeft.m2	Creature\EyeOfKathune\EyeofKathune.m2	1
 feet	Spells\GlareRight.m2	Creature\EyeOfKathune\EyeofKathune.m2	1
+feet	Spells\FearfulRoar.m2	Creature\Bear\Bear.m2	1
 feet	Spells\LeechStrike.m2	Creature\Furbolg\Furbolg_HighChieftain.m2	1
 raid	MC	熔火之心
 row	nova	Incindis	Incindis	Fire Nova	火焰新星	Explodes when the wave is at the edge, after about 4.5 seconds	火浪到达边缘时爆炸，约 4.5 秒
