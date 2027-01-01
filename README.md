@@ -57,10 +57,11 @@ Six of these are timers. The outer edge never moves, so you always see where to 
 
 ### How to read them
 
-- Short arrows: walk out.
-- Solid white arrows: it goes off in a moment.
-- Arrows with a tail: something moves this way. You after a knockback, a Sand Blast, or the beam of C'Thun.
-- Red cross: a Rain of Fire or Blizzard lands on this spot now.
+- Hollow arrows in a circle: walk out.
+- The same arrows in solid white: it explodes in a moment.
+- Arrows with a tail: the direction of the attack. Sweep and Wing Buffet throw you this way, Sand Blast goes this way, and the beam of C'Thun turns this way.
+- The large arrows of Onyxia: the way she faces. They do not show the way out.
+- Red cross: a Rain of Fire or Blizzard lands on this spot, or this bug of the Twin Emperors explodes.
 - No zone does not mean you are safe.
 
 ### What to know in a raid
