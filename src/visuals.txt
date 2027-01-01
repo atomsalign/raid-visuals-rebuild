@@ -32,6 +32,10 @@ zone	mutation	Spells\Mutation.m2	moves	10	6	28169:7730
 zone	mana	Spells\ManaBomb.m2	moves	5	3	27819:7552
 zone	locusts	Spells\Locusts.m2	moves	12	1	28785:7621
 zone	claws	Spells\FrostClaws.m2	-	20	1	28547:7608
+zone	plague	Spells\Scarabs.m2	moves	18	3.15	22997:1712,26556:1712
+zone	iceblock	Spells\IceShelter.m2	moves	2	0.6	28522:7603
+zone	frostblast	Spells\FrostCrystals.m2	moves	5	1.5	27808:7545
+zone	fissure	Spells\ShadowEye.m2	moves	3	2.7	27810:7546,27812:7547
 zone	leybeam	Spells\LeyBeam.m2	-	20	1	51182:5780
 zone	leytarget	Spells\LeyTarget.m2	-	20	1	52011:277
 zone	corruption	Spells\Corruption.m2	-	20	1	52674:5981
@@ -83,6 +87,7 @@ row	strike	Hatchers and Spellbinders	孵化者和缚法者	Flamestrike	烈焰风
 raid	AQ20	废墟
 row	trap	Kurinnaxx	库林纳克斯	Sand Trap	沙尘陷阱	Walk out. It silences you	走出圆圈。它会使你沉默
 row	lightning	Captain Drenn	德雷恩上尉	Lightning Cloud	闪电之云	Walk out	走出圆圈
+row	plague	Anubisaths	阿努比萨斯	Plague	瘟疫	Run out. It hurts every 3 seconds, when the scarabs light up	跑出人群。每 3 秒造成一次伤害，圣甲虫会同时发光
 row	anubis	Anubisaths	阿努比萨斯	Explosion	爆炸	Explodes when the wave is at the edge, after about 6 seconds	火浪到达边缘时爆炸，约 6 秒
 raid	AQ40	神殿
 row	kri	Lord Kri	克里勋爵	Poison, when he dies	死亡时的毒云	Walk out	走出圆圈
@@ -95,13 +100,17 @@ row	blast	Ouro	奥罗	Sand Blast	沙尘爆裂	He aims it forward. The dot is Our
 row	mounds	Ouro	奥罗	Dirt mounds	土堆	The zone moves along	区域会跟着移动
 row	glare	C'Thun	克苏恩	Dark Glare, before	黑暗闪耀：开始前	The beam starts here in 3 seconds. The dot is the Eye	3 秒后光束从这里开始，圆点是眼睛
 row	turn	C'Thun	克苏恩	Dark Glare, turning	黑暗闪耀：转动中	The beam turns this way, or the other way around	光束向这边转动，或相反方向
+row	plague	Anubisaths	阿努比萨斯	Plague	瘟疫	Run out. It hurts every 3 seconds, when the scarabs light up	跑出人群。每 3 秒造成一次伤害，圣甲虫会同时发光
 row	anubis	Anubisaths	阿努比萨斯	Explosion	爆炸	Explodes when the wave is at the edge, after about 6 seconds	火浪到达边缘时爆炸，约 6 秒
 raid	Naxx	纳克
 row	locusts	Anub'Rekhan	阿努布雷坎	Locust Swarm	虫群风暴	Stay out, 30 yards around him	保持在他 30 码以外
 row	rain	Grand Widow Faerlina	黑女巫法琳娜	Rain of Fire	火焰之雨	Walk out	走出圆圈
 row	mutation	Grobbulus	格罗布鲁斯	Mutating Injection	变异注射	Explodes when the wave is at the edge, after 10 seconds	绿浪到达边缘时爆炸，10 秒
 row	claws	Sapphiron	萨菲隆	Blizzard	暴风雪	Walk out	走出圆圈
+row	iceblock	Sapphiron	萨菲隆	Ice block	冰块	Hide behind this player when he breathes, not before	萨菲隆喷吐时躲到该玩家身后，不要提前过去
 row	mana	Kel'Thuzad	克尔苏加德	Detonate Mana	法力爆炸	Explodes when the wave is at the edge, after 5 seconds	光浪到达边缘时爆炸，5 秒
+row	frostblast	Kel'Thuzad	克尔苏加德	Frost Blast	冰霜冲击	Heal this player. A crystal goes dark with each of the five hits	治疗该玩家。每受到一次伤害熄灭一颗水晶，共五次
+row	fissure	Kel'Thuzad	克尔苏加德	Shadow Fissure	暗影裂隙	Explodes when the cracks are at the edge, after 3 seconds	裂缝到达边缘时爆炸，3 秒
 raid	Kara	卡拉赞
 row	grizikil	Grizikil	Grizikil	Rain of Fire	火焰之雨	Kara 10. Walk out	卡拉赞 10 人。走出圆圈
 row	blizzard	Incantagos	Incantagos	Blizzard	暴风雪	Kara 40. Walk out	卡拉赞 40 人。走出圆圈
