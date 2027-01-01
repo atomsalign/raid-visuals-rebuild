@@ -43,7 +43,12 @@ zone	seed	Spells\Corruption.m2	-	20	1	33046:3619
 zone	volley	Spells\Volley.m2	-	20	1	49047:3300
 zone	cloud	Spells\HoldPool.m2	-	20	1	52866:7080
 zone	defiling	Spells\DefilePool.m2	-	20	1	52796:139
-zone	purgation	Spells\HatredFire.m2	-	20	1	36825:8025
+zone	purgation	Spells\Thorns.m2	moves	8	4.6	36825:8025
+zone	roar	Spells\FearfulRoar.m2	moves	4	2.3	49042:7996
+zone	leech	Spells\LeechStrike.m2	moves,dot	3.5	2.2	34743:8001
+zone	secretion	Spells\Infected.m2	-	20	1	52813:7997
+zone	fever	Spells\DreamFever.m2	-	20	1	34772:10
+zone	destruction	Spells\FireRingSmall.m2	cross	20	1	41372:329
 feet	Spells\Locusts.m2	Creature\CryptLord\CryptLord.m2	1
 feet	Spells\BreathStrip.m2	Creature\Dragon\DragonOnyxia.m2	5.5
 feet	Spells\AnubisExplode.m2	Creature\Anubisath\Anubisath.m2	3.6
@@ -58,6 +63,7 @@ feet	Spells\ConeWingBuffet.m2	Creature\Drake\Drake.m2	1
 feet	Spells\GlareStart.m2	Creature\EyeOfKathune\EyeofKathune.m2	1
 feet	Spells\GlareLeft.m2	Creature\EyeOfKathune\EyeofKathune.m2	1
 feet	Spells\GlareRight.m2	Creature\EyeOfKathune\EyeofKathune.m2	1
+feet	Spells\LeechStrike.m2	Creature\Furbolg\Furbolg_HighChieftain.m2	1
 raid	MC	熔火之心
 row	bomb	Baron Geddon	迦顿男爵	Living Bomb	活化炸弹	Explodes when the circle is full, after 8 seconds	圆圈填满时爆炸，共 8 秒
 row	armageddon	Baron Geddon	迦顿男爵	Armageddon	末日决战	Explodes when the sun fills the circle, after 8 seconds	太阳填满圆圈时爆炸，共 8 秒
@@ -108,6 +114,11 @@ row	arcana	Arcane Anomaly	奥术畸体	Overflowing Arcana	Overflowing Arcana	Kar
 raid	TMH	木喉
 row	seed	Karrsh	Karrsh	Seed of Corruption	腐蚀之种	Walk out	走出圆圈
 row	volley	Rotgrowl	Rotgrowl	Volley of Arrows	Volley of Arrows	Walk out	走出圆圈
+row	roar	Kodiak	Kodiak	Fearful Roar	Fearful Roar	Fear when the wave is at the edge, after 4 seconds	波纹到达边缘时恐惧，4 秒
+row	secretion	Loktanag	Loktanag	Infected Secretion	Infected Secretion	Walk out	走出圆圈
+row	fever	Xavian Image	Xavian Image	Dream Fever	Dream Fever	Walk out	走出圆圈
+row	destruction	Selenaxx	Selenaxx	Rain of Destruction	Rain of Destruction	Walk out	走出圆圈
+row	leech	Partath	Partath	Leeching Strike	Leeching Strike	He hits when the wave is at the edge. The dot is the boss	波纹到达边缘时攻击，圆点是首领
 row	cloud	Withermaw Defiler	Withermaw Defiler	Poison Cloud	毒云	Walk out	走出圆圈
 row	defiling	Withermaw Defiler	Withermaw Defiler	Withered Defiling	Withered Defiling	Walk out	走出圆圈
-row	purgation	Peroth'arn	Peroth'arn	Flames of Purgation	Flames of Purgation	Walk out	走出圆圈
+row	purgation	Peroth'arn	Peroth'arn	Flames of Purgation	Flames of Purgation	Explodes when the thorns are at the edge, after 8 seconds	荆棘到达边缘时爆炸，8 秒

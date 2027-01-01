@@ -17,6 +17,7 @@ UNDO LAST PATCH  Puts your previous patch-O back. The last one and the very
                  first one stay in the "Raid visuals backup" folder.
 
 Something wrong? Everything it finds is written to rebuild-log.txt.
+Two games? Give each one its own copy of this folder.
 Your choices are in settings.txt. Remove that file to start over.
 
 Do not share your patch-O.mpq, it only fits your own game files. Share the zip.
