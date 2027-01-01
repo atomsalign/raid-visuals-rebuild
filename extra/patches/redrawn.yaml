@@ -6,7 +6,7 @@ SpellVisualEffectName.dbc:
   - type: update # Rain of Fire, 10 yards: Blackwing Warlocks, Gehennas, Faerlina
     key: 4902
     values:
-      FileName: Spells\FireRingSmall.m2
+      FileName: Spells\Meteors.m2
   - type: update # Blizzard, 10 yards: Twin Emperors and others
     key: 4920
     values:

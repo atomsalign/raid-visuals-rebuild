@@ -16,7 +16,6 @@ from scipy.spatial import cKDTree
 BIG = 1024
 SOFT = 0.7        # pixels
 FIRE, FIRE_EDGE = 22.0, 0.975     # half the width of the picture in yards, and where the bright line is. The range is 20 yards
-SMALL_FIRE = 11.0                 # the same picture for the Rain of Fire with a range of 10 yards
 RUNE, RUNE_EDGE = 8.8, 0.945      # the range is 8 yards. The circle in the old picture had the same size
 POOL, POOL_EDGE = 6.0, 0.93       # the range is 5 yards
 ICE, ICE_EDGE = 11.0, 0.965       # the range is 10 yards
@@ -511,7 +510,7 @@ if __name__ == "__main__":
     # picture, then the models that show it: name, the ring of the mod it is made from, and yards from the middle to the side.
     # A ring on a boss grows with him, so it is made smaller by his size: Geddon 4, dirt mounds 2.25.
     for name, draw, models in (
-            ("FireRing", fire, (("FireRing", body, FIRE), ("FireRingSmall", zone("W22_S12_Flame"), SMALL_FIRE),
+            ("FireRing", fire, (("FireRing", body, FIRE),
                                 ("Inferno", zone("W10_S30_Flame"), 21.5 / 4),
                                 ("Flamestrike", zone("W12_S8"), 6.0),
                                 ("RockFire", zone("W20_S12_Flame"), 10.7 / FIRE_EDGE), ("EarthFire", zone("W20_S18_Flame"), 10.7 / FIRE_EDGE),

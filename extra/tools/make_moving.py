@@ -749,6 +749,40 @@ def spew(name, ways):
                       Layer(name + "Bright", lambda t: flash(t, 2.8, 2, 2.6, 4)), Layer(name + "Sign")]
 
 
+def meteors():
+    """Rain of Fire of Gehennas, Faerlina, the Blackwing Warlocks and Selenaxx: meteors strike and leave glowing craters that cool down.
+    The whole circle hurts, so the ground is scorched up to the edge. It goes around, because the spell lasts 6 or 10 seconds."""
+    R, rng, T, groups, holes = BOOM_EDGE, np.random.default_rng(5), 4.8, 6, []
+    while len(holes) < 18:
+        t, q, c = rng.uniform(0, 2 * PI), R * math.sqrt(rng.uniform(0, .80)), rng.uniform(.095, .135)
+        h = q * math.cos(t), q * math.sin(t), c
+        if q + c < R - .03 and all(math.hypot(h[0] - o[0], h[1] - o[1]) > c + o[2] + .03 for o in holes):
+            holes.append(h)
+    base = over(*empty(), (36, 12, 8), (r < R) * (.40 + .26 * step(clouds(14, 5), .38, .7)))
+    base = over(*base, (130, 30, 6), (r < R) * .45 * step((r - R) / .26, -1, -.05))
+    base = ringed(*base, R, (240, 92, 20), (255, 236, 180), (28, 4, 0), .015)
+    hot, hit = [empty() for _ in range(groups)], [empty() for _ in range(groups)]
+    for i, (x, y, c) in enumerate(holes):
+        d, t = np.hypot(mr.x - x, mr.y - y) / c, np.arctan2(mr.y - y, mr.x - x)
+        e, ray = d * (1 + .07 * np.sin(5 * t + x * 40) + .05 * np.sin(9 * t + y * 30)), np.clip(np.cos(t * 9 + x * 20), 0, 1) ** 2
+        base = over(*base, (12, 4, 2), step(1 - np.abs(e - .55) / .55, 0, 1) * .55)
+        base = over(*over(*base, (70, 40, 28), step(1 - np.abs(e - .82) / .16, 0, 1) * .75), (18, 6, 4), step(1 - e / .72, 0, .35) * .9)
+        k = over(*hot[i % groups], (255, 80, 10), np.clip(1 - e / 1.35, 0, 1) ** 1.2 * .8)
+        k = over(*over(*k, (255, 120, 20), step(1 - e / .80, 0, .3)), (255, 214, 90), step(1 - e / .55, 0, .5))
+        hot[i % groups] = over(*k, (255, 250, 215), step(1 - e / .30, 0, .7))
+        k = over(*hit[i % groups], (255, 150, 40), np.clip(1 - d / (1 + .75 * ray), 0, 1) ** .7)
+        k = over(*k, (255, 255, 235), np.clip(1 - d / (.7 + .45 * ray), 0, 1) ** .6)
+        hit[i % groups] = over(*k, (255, 200, 110), step(1 - np.abs(d - 1.35) / .13, 0, 1) * .8)
+    pictures = {"MeteorBase": base, "MeteorWay": mr.leave(*empty(), .38, (255, 228, 160), (28, 4, 0), size=.95, shadow=(12, 3))}
+    layers = [Layer("MeteorBase")]
+    for i in range(groups):
+        pictures[f"MeteorHot{i}"], pictures[f"MeteorHit{i}"] = ((p[0], p[1] * (r < R - .01)) for p in (hot[i], hit[i]))
+        since = lambda t, i=i: (t - i * T / groups - .1) % T                # seconds since this meteor struck
+        layers += [Layer(f"MeteorHot{i}", lambda t, u=since: step(u(t), 0, .08) * (1 - step(u(t), .5, 3.6)), loop=T),
+                   Layer(f"MeteorHit{i}", lambda t, u=since: step(u(t), 0, .05) * (1 - step(u(t), .08, .42)), loop=T)]
+    return pictures, layers + [Layer("MeteorWay")]
+
+
 # Explosions with a fixed moment. A zone grows with the creature, and with the hidden scale in its model, so these are smaller than the range:
 # Anubisath Defenders 2.25 and Guardians 2.5, times 3.6 (20 yards). The bugs 1.2 to 1.65, and scarabs times 1.5 (15 yards). Incindis about 6 (15 yards).
 BOOM_EDGE = .955
@@ -771,6 +805,7 @@ ZONES = {
     "Spells/Infected": (mud, 10.7 / BOOM_EDGE, PAINTED, None, 1.0, 0.0),
     "Spells/FlameSpewSides": (lambda: spew("SpewS", (0, 90, 270)), 40 / BOOM_EDGE / 3.5, PAINTED, 4.0, 1.0, 0.0),      # Trioch has size 3.5. The flames go further than 40 yards
     "Spells/FlameSpewRear": (lambda: spew("SpewR", (0, 180)), 40 / BOOM_EDGE / 3.5, PAINTED, 4.0, 1.0, 0.0),
+    "Spells/Meteors": (meteors, 10.7 / BOOM_EDGE, PAINTED, None, 1.0, 0.0),             # 10 yards
     "Spells/Scarabs": (scarabs, 5.35 / BOOM_EDGE, PAINTED, 40.0, 1.0, 0.0),              # 5 yards
     "Spells/IceShelter": (shelter, 4.3 / BOOM_EDGE, PAINTED, None, 1.0, 0.0),           # no range: a place to hide, as large as it looks good
     "Spells/FrostCrystals": (crystals, 4.0 / BOOM_EDGE, PAINTED, 5.0, 1.0, 0.0),        # the same: it calls for heals
@@ -787,7 +822,7 @@ STILL = {"Spells/Armageddon": (5.2, ("ArmaWave",)), "Spells/LivingBomb": (7.9, (
          "Spells/Mutation": (0.0, ("SlimeWave", "SlimeWhite", "SlimeBright")), "Spells/ManaBomb": (0.0, ("ArcaneWave", "ArcaneWhite", "ArcaneBright", "ArcaneSpark1", "ArcaneSpark2")), "Spells/Locusts": (0.0, ()),
          "Spells/Thorns": (0.0, ("ThornWave", "ThornWhite", "ThornBright")), "Spells/FearfulRoar": (0.0, ("RoarWave", "RoarWhite", "RoarBright")),
          "Spells/LeechStrike": (3.5, ("StrikeBright",)), "Spells/Infected": (0.0, ()),
-         "Spells/FlameSpewSides": (3.3, ("SpewSBright", "SpewSFire")), "Spells/FlameSpewRear": (3.3, ("SpewRBright", "SpewRFire")), "Spells/Scarabs": (0.0, ()), "Spells/IceShelter": (.7, ()), "Spells/FrostCrystals": (0.0, ()), "Spells/ShadowEye": (2.99, ("EyeBright",)), "Spells/VoidBlast": (.3, ("BlastFlash",)),
+         "Spells/Meteors": (2.0, tuple(f"MeteorHit{i}" for i in range(6))), "Spells/FlameSpewSides": (3.3, ("SpewSBright", "SpewSFire")), "Spells/FlameSpewRear": (3.3, ("SpewRBright", "SpewRFire")), "Spells/Scarabs": (0.0, ()), "Spells/IceShelter": (.7, ()), "Spells/FrostCrystals": (0.0, ()), "Spells/ShadowEye": (2.99, ("EyeBright",)), "Spells/VoidBlast": (.3, ("BlastFlash",)),
          "Spells/RunePower": (0.0, ("PowerWave",)), "Spells/SarturaWhirl": (0.0, ()), TRAP: (0.0, ())}
 
 
@@ -811,7 +846,8 @@ if __name__ == "__main__":
             if not any(l.piece and l.picture == p for l in layers):
                 border = np.concatenate([alpha[0], alpha[-1], alpha[:, 0], alpha[:, -1]]).max()
                 assert border == 0, f"{p}: the picture needs an empty edge"
-            (sharp / f"{p}.blp").write_bytes(mr.blp(rgb, alpha))
+            soft = p.startswith(("MeteorHot", "MeteorHit"))                 # only glow, so the small picture is sharp enough
+            (sharp / f"{p}.blp").write_bytes(mr.blp(*(mr.half(rgb, alpha) if soft else (rgb, alpha))))
             (out / f"{p}.blp").write_bytes(mr.blp(*mr.half(rgb, alpha)))
         file = out.parent / f"{name}.m2"
         file.parent.mkdir(parents=True, exist_ok=True)
