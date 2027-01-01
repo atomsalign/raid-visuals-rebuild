@@ -28,11 +28,13 @@ Each zone shows what it is. Fire burns, ice has shards and poison is a pool. You
 
 ### Moving zones
 
-Eight of these zones are timers. The outer edge never moves, so you always see where to stand.
+Eleven of these zones are timers. The outer edge never moves, so you always see where to stand.
 
 ![Nine moving zones: a burning edge that fills up, a sun that grows, a purple rune circle that turns, a clock with twenty blocks, sand that sinks into a hole, spinning red slashes, and three circles with a growing wave of fire](images/moving-zones.gif)
 
 ![Three moving zones in Naxxramas: yellow locusts in a circle, a green wave with bubbles and a pink wave](images/naxxramas.gif)
+
+![Four zones in Timbermaw Hold: violet thorns with a red heart, claw marks in a circle, a cone with a carved band, and dark mud with green boils that stands still](images/timbermaw.gif)
 
 | Boss | Spell | Range | What you see |
 |---|---|---|---|
@@ -44,10 +46,14 @@ Eight of these zones are timers. The outer edge never moves, so you always see w
 | Twin Emperors, AQ40 | Exploding bugs | 15 yards | The wave of fire, in about 3 seconds |
 | Grobbulus, Naxxramas | Mutating Injection | 20 yards | A green wave, in 10 seconds |
 | Kel'Thuzad, Naxxramas | Detonate Mana | 10 yards | A pink wave, in 5 seconds |
+| Peroth'arn, Timbermaw Hold | Flames of Purgation | 8 yards | Thorns grow to the edge in 8 seconds |
+| Kodiak, Timbermaw Hold | Fearful Roar | 10 yards | Claw marks run to the edge in 4 seconds |
+| Partath, Timbermaw Hold | Leeching Strike | 10 yards in front | A carved band runs forward in 3.5 seconds |
 | Thaurissan, MC | Rune of Power | 8 yards | Runes and squares turn. No timer |
 | Kurinnaxx, AQ20 | Sand Trap | 8 yards | Sand sinks into a dark hole. No timer |
 | Battleguard Sartura, AQ40 | Whirlwind | 10 yards | Slashes spin around her. No timer |
 | Anub'Rekhan, Naxxramas | Locust Swarm | 30 yards | Locusts fly around him. No timer |
+| Loktanag, Timbermaw Hold | Infected Secretion | 10 yards | Dark mud with roots and green boils, for 30 seconds. It does not move, because more of them lie in his room |
 
 ### Other zones
 
@@ -61,7 +67,7 @@ Eight of these zones are timers. The outer edge never moves, so you always see w
 
 ![Shared and other raids: a ring of fire with arrows, and a red cross](images/raid-shared.jpg)
 
-Karazhan and Timbermaw Hold use the same rings of fire, ice and poison, and plain rings for curses and arcane spells. All of them are in the list, with a switch each.
+Karazhan and the other bosses of Timbermaw Hold use the same rings of fire, ice and poison, and plain rings for curses and arcane spells. All of them are in the list, with a switch each.
 
 ### How to read them
 
@@ -75,6 +81,7 @@ Karazhan and Timbermaw Hold use the same rings of fire, ice and poison, and plai
 ### What to know in a raid
 
 - Naxxramas, Karazhan 40 and Timbermaw Hold: nobody of this project raids there yet, so these zones are not tested on the bosses. Do you? Please share a screenshot or a video.
+- Kodiak and Partath: a zone grows with the boss, and their size is unknown. On a large boss, the zone is larger than the spell. The width of Partath's cone is an estimate.
 - The other zones were tested on a player, not on each boss. Sizes and seconds come from the game files and open-source server code, so your server sometimes differs.
 - A timer starts when the zone appears on your screen. Do you walk up from far away halfway through? Then it runs behind.
 - Incindis: the circle shows the damage. The slow reaches 20 yards.
@@ -83,7 +90,7 @@ Karazhan and Timbermaw Hold use the same rings of fire, ice and poison, and plai
 
 #### Known issue: zones on players differ per race
 
-Living Bomb, Burning Adrenaline, Mutating Injection and Detonate Mana hang on a player, and the model of each race changes their size. The timers stay correct. The explosion of Living Bomb reaches 18 yards.
+Living Bomb, Burning Adrenaline, Mutating Injection, Detonate Mana and Flames of Purgation hang on a player, and the model of each race changes their size. The timers stay correct. The explosion of Living Bomb reaches 18 yards.
 
 | Race | Size of the Living Bomb circle |
 |---|---|
@@ -199,6 +206,7 @@ The druid spells were tested in the game. The spells of the other classes come f
 - A repaired creature gets its original look, not an HD look.
 - Some beards stay missing with an HD mod, and two hairstyles sometimes look the same.
 - `rebuild-log.txt` lists everything the tool added, repaired or skipped. Lines with `!` need your attention. Do you use HD mods? Please share it in an issue or on Discord. It does not contain the path of your game folder.
+- Two games on your computer? Give each one its own copy of the tool. It patches the game it is in.
 - Your choices are in `settings.txt`. Remove the file to start over.
 - Windows sometimes shows a warning, because the program is unsigned. GitHub builds each release from this source, and the release notes link to the VirusTotal result.
 - The tool contacts GitHub only. It checks each download, never downloads a program, and sends nothing about you or your game files.
