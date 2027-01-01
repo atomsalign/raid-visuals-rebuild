@@ -18,18 +18,21 @@ Your server adds content to lists in the game files. Visual mods bring their own
 - Hidden creatures and items: finds what your HD mod lacks and adds it.
 - White creatures: gives you the server version when the HD version is broken.
 - Hair, skins and faces: fills the gaps in HD character mods. A missing hairstyle or face borrows another HD one.
+- Login screens: repairs the dwarf and goblin backgrounds of Project Reforged, which turn into colored noise on low Texture Detail.
 - Footprints: gives six new mounts and companions paw or claw prints, instead of a large blank shape in snow.
 - Your mods: working HD creatures and items stay as they are. The tool only replaces `patch-O.mpq` and saves your old one.
 
 ## Danger zones
 
-Nearly every zone up to AQ40 has its own design. Fire burns, ice has shards and poison is a pool. The later raids have the rings of the original mod. You see every zone in the tool first, and turn off the ones you do not want.
+Each zone shows what it is. Fire burns, ice has shards and poison is a pool. You see every zone in the tool first, and turn off the ones you do not want.
 
 ### Moving zones
 
 ![Nine moving zones: a burning edge that fills up, a sun that grows, a purple rune circle that turns, a clock with twenty blocks, sand that sinks into a hole, spinning red slashes, and three circles with a growing wave of fire](images/moving-zones.gif)
 
-Six of these are timers. The outer edge never moves, so you always see where to stand.
+![Three moving zones in Naxxramas: yellow locusts in a circle, a green wave with bubbles and a pink wave](images/naxxramas.gif)
+
+Eight of these are timers. The outer edge never moves, so you always see where to stand.
 
 | Boss | Spell | Range | What you see |
 |---|---|---|---|
@@ -39,9 +42,12 @@ Six of these are timers. The outer edge never moves, so you always see where to 
 | Vaelastrasz, BWL | Burning Adrenaline | 10 yards | One block for each of the 20 seconds. The last 5 flash red |
 | Anubisaths, AQ20 and AQ40 | Explosion | 20 yards | The wave of fire, in about 6 seconds |
 | Twin Emperors, AQ40 | Exploding bugs | 15 yards | The wave of fire, in about 3 seconds |
+| Grobbulus, Naxxramas | Mutating Injection | 20 yards | A green wave, in 10 seconds |
+| Kel'Thuzad, Naxxramas | Detonate Mana | 10 yards | A pink wave, in 5 seconds |
 | Thaurissan, MC | Rune of Power | 8 yards | Runes and squares turn. No timer |
 | Kurinnaxx, AQ20 | Sand Trap | 8 yards | Sand sinks into a dark hole. No timer |
 | Battleguard Sartura, AQ40 | Whirlwind | 10 yards | Slashes spin around her. No timer |
+| Anub'Rekhan, Naxxramas | Locust Swarm | 30 yards | Locusts fly around him. No timer |
 
 ### Zones per raid
 
@@ -55,6 +61,8 @@ Six of these are timers. The outer edge never moves, so you always see where to 
 
 ![Shared and other raids: a ring of fire with arrows, and a red cross](images/raid-shared.jpg)
 
+Karazhan and Timbermaw Hold use the same rings of fire, ice and poison, and plain rings for curses and arcane spells. All of them are in the list, with a switch each.
+
 ### How to read them
 
 - Hollow arrows in a circle: walk out.
@@ -66,7 +74,8 @@ Six of these are timers. The outer edge never moves, so you always see where to 
 
 ### What to know in a raid
 
-- The zones were tested on a player, not on each boss. Sizes and seconds come from the game files and open-source server code, so your server sometimes differs.
+- Naxxramas, Karazhan 40 and Timbermaw Hold: nobody of this project raids there yet, so these zones are not tested on the bosses. Do you? Please share a screenshot or a video.
+- The other zones were tested on a player, not on each boss. Sizes and seconds come from the game files and open-source server code, so your server sometimes differs.
 - A timer starts when the zone appears on your screen. Do you walk up from far away halfway through? Then it runs behind.
 - Incindis: the circle shows the damage. The slow reaches 20 yards.
 - C'Thun: the zone shows the first 60 yards of Dark Glare. The beam reaches further.
@@ -74,7 +83,7 @@ Six of these are timers. The outer edge never moves, so you always see where to 
 
 #### Known issue: zones on players differ per race
 
-Living Bomb and Burning Adrenaline hang on a player, and the model of each race changes their size. The timers stay correct. The explosion of Living Bomb reaches 18 yards.
+Living Bomb, Burning Adrenaline, Mutating Injection and Detonate Mana hang on a player, and the model of each race changes their size. The timers stay correct. The explosion of Living Bomb reaches 18 yards.
 
 | Race | Size of the Living Bomb circle |
 |---|---|
@@ -155,7 +164,7 @@ The fixes for HD mods are always in the patch, also with both main switches off.
 
 - The tool asks GitHub for new visuals when it starts, and again before it patches. One click brings them in, and the program stays the same.
 - Without internet, it patches with the visuals you have.
-- A new version of the program is a download by hand. The tool tells you when there is one.
+- A new version of the program is a download by hand. The tool tells you when new visuals need one, and the release notes name the other fixes.
 
 ### Undo
 
@@ -186,6 +195,7 @@ The druid spells were tested in the game. The spells of the other classes come f
 - Keep your usual `patch-O` in place when you run the tool. It keeps the extra HD models and sounds in it.
 - A mod with a letter after O loads later and wins. `patch-S` with HD sounds overrides 3 raid sounds this way.
 - With VanillaHelpers you get the zones in double sharpness. Always start the game through a program such as `VanillaFixes.exe` then.
+- Do your HD textures look blurry? Set Texture Detail to high in the video options. On low, the game skips the sharpest version of each picture.
 - A repaired creature gets its original look, not an HD look.
 - Some beards stay missing with an HD mod, and two hairstyles sometimes look the same.
 - `rebuild-log.txt` lists everything the tool added, repaired or skipped. Lines with `!` need your attention. Do you use HD mods? Please share it in an issue or on Discord. It does not contain the path of your game folder.
