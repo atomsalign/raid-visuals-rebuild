@@ -20,6 +20,7 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#include "picture.h"
 namespace fs=std::filesystem;
 using std::string; using std::vector; typedef uint32_t u32;
 
@@ -78,7 +79,9 @@ struct Mpq{HANDLE h=nullptr;string name;bool letter=false;
   void close(){if(h)SFileCloseArchive(h);h=nullptr;}
   bool has(const string&f)const{return h&&SFileHasFile(h,f.c_str());}
   vector<char> read(const string&f)const{HANDLE q;if(!SFileOpenFileEx(h,f.c_str(),0,&q))throw std::runtime_error("cannot read "+f+" from "+name);
-    DWORD hi=0,n=SFileGetFileSize(q,&hi),r=0;vector<char>d(n);bool ok=n==0||SFileReadFile(q,d.data(),n,&r,nullptr);SFileCloseFile(q);if(!ok||r!=n)throw std::runtime_error("cannot read "+f+" from "+name);return d;}};
+    DWORD hi=0,n=SFileGetFileSize(q,&hi),r=0;vector<char>d(n);bool ok=n==0||SFileReadFile(q,d.data(),n,&r,nullptr);SFileCloseFile(q);if(!ok||r!=n)throw std::runtime_error("cannot read "+f+" from "+name);return d;}
+  // The first 148 bytes, enough to see what kind of picture it is
+  vector<char> head(const string&f)const{vector<char>d(148);HANDLE q;DWORD r=0;if(!SFileOpenFileEx(h,f.c_str(),0,&q))return{};SFileReadFile(q,d.data(),148,&r,nullptr);SFileCloseFile(q);d.resize(r);return d;}};
 // Tables outside the raid visuals that HD mods replace. Server rows that such a mod lacks are
 // added to the mod's own table, under their own IDs. `model` is the column that names a creature model.
 struct Repair{const char*name;u32 fields;vector<int> text;int model;};
@@ -226,7 +229,7 @@ static void addTest(vector<Edit>&edits,const Options&o,const Mpq&assets,std::map
 
 int rebuild(const Options&o){
   const fs::path exe=o.home;const bool check=o.check,chickens=o.chickens,visuals=o.visuals||!o.test.empty();g_warnings=0;outcome=Outcome();
-  say("Raid visuals rebuild %s for WoW 1.12.1 (own and moving zone designs up to AQ40, based on raid visuals 1.4.18 by MarcelineVQ)\n",VERSION);
+  say("Raid visuals rebuild %s for WoW 1.12.1 (own and moving zone designs, based on raid visuals 1.4.18 by MarcelineVQ)\n",VERSION);
   fs::path data=findData(o.game);if(data.empty())throw std::runtime_error("no 1.12.1 game folder found. This tool does not work with newer game versions, such as 1.14.2.");
   g_root=data.parent_path().string();
   say("Game data: %s\n",data.string().c_str());
@@ -408,6 +411,11 @@ int rebuild(const Options&o){
             for(auto&w:want)if(!w.second)note("     chicken-mounts.txt: no mount called %s in this game",w.first.c_str());
             say("Chickens: %d mount looks are chickens now. To bring the mounts back, turn off Chicken mounts and patch again.",n);outcome.chickens=n;changed|=n>0;}}
         if(changed)result[f]=d.bytes();}}}
+  // Login screens: on low Texture Detail, pictures without smaller copies show as colored noise. See picture.h.
+  {std::map<string,string> names;std::map<string,int> fixed;for(auto&m:under){if(!m.letter)continue;SFILE_FIND_DATA x;HANDLE q=SFileFindFirstFile(m.h,"Interface\\Glues\\Models\\*.blp",&x,nullptr);if(q){do names.emplace(low(x.cFileName),x.cFileName);while(SFileFindNextFile(q,&x));SFileFindClose(q);}}
+    for(auto&n:names){const Mpq*m=nullptr;bool late=false;for(auto&x:under)if(x.has(n.second))m=&x;for(auto&x:over)late|=x.has(n.second);if(!m||!m->letter||late)continue;
+      try{if(!picture::lacksCopies(m->head(n.second)))continue;auto d=picture::withCopies(m->read(n.second));if(d.empty())continue;result[n.second]=d;fixed[m->name]++;note("     smaller copies added: %s",n.second.c_str());}catch(std::exception&e){note("   (skipped %s: %s)",n.second.c_str(),e.what());}}
+    for(auto&f:fixed)say("Login screens: %d pictures of %s now also work on low Texture Detail",f.second,f.first.c_str());}
   step(12);
   // Every other table that a mod replaces: report only.
   say("\nChecking your other mods...");vector<const Mpq*> all;for(auto&m:under)all.push_back(&m);for(auto&m:over)all.push_back(&m);bool stale=false;
