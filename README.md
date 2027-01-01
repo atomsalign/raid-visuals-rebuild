@@ -28,7 +28,7 @@ Each zone shows what it is. Fire burns, ice has shards and poison is a pool. You
 
 ### Moving zones
 
-Thirteen of these zones are timers. The outer edge never moves, so you always see where to stand.
+Fifteen of these zones are timers. The outer edge never moves, so you always see where to stand.
 
 ![Nine moving zones: three circles with a growing wave of fire, a burning edge that fills up, a sun that grows, a purple rune circle that turns, a clock with twenty blocks, sand that sinks into a hole, and spinning red slashes](images/moving-zones.gif)
 
@@ -57,6 +57,7 @@ Thirteen of these zones are timers. The outer edge never moves, so you always se
 | Kodiak, Timbermaw Hold | Fearful Roar | 10 yards | Claw marks run to the edge in 4 seconds |
 | Loktanag, Timbermaw Hold | Infected Secretion | 10 yards | Dark mud with roots and green boils, for 30 seconds. No timer. It does not move, because more of them lie in his room |
 | Partath, Timbermaw Hold | Leeching Strike | 10 yards in front | A carved band runs forward in 3.5 seconds |
+| Trioch, Timbermaw Hold | Flame Spew, two versions | 40 yards drawn, the flames go further | Fire fills three or two quarters of the circle in 4 seconds. Stand in the free part: behind him, or at his sides |
 | Peroth'arn, Timbermaw Hold | Flames of Purgation | 8 yards | Thorns grow to the edge in 8 seconds |
 
 ### Other zones
@@ -87,7 +88,8 @@ Karazhan and the other bosses of Timbermaw Hold use the same rings of fire, ice 
 ### What to know in a raid
 
 - Naxxramas, Karazhan 40 and Timbermaw Hold: nobody of this project raids there yet, so these zones are not tested on the bosses. Do you? Please share a screenshot or a video.
-- Kodiak and Partath: a zone grows with the boss. Their sizes, and the width of Partath's cone, come from an open server database. Nobody checked them in the fight.
+- Trioch: the zones follow the flames of the game itself. Your server decides who gets hit, so stay away from the lines.
+- Kodiak, Partath and Trioch: a zone grows with the boss. Their sizes, and the width of Partath's cone, come from an open server database. Nobody checked them in the fight.
 - Corruption of Medivh, Seed of Corruption and Dream Fever: no data gives their range. Our circles of 10 yards are an estimate.
 - Sapphiron: stand behind the ice block, seen from him. The zone does not know which side that is. Wait until the last player is frozen, because each ice bolt hits everyone within 10 yards of its target.
 - The other zones were tested on a player, not on each boss. Sizes and seconds come from the game files and open-source server code, so your server sometimes differs.
