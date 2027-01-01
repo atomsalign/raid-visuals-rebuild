@@ -81,7 +81,8 @@ Karazhan and the other bosses of Timbermaw Hold use the same rings of fire, ice 
 ### What to know in a raid
 
 - Naxxramas, Karazhan 40 and Timbermaw Hold: nobody of this project raids there yet, so these zones are not tested on the bosses. Do you? Please share a screenshot or a video.
-- Kodiak and Partath: a zone grows with the boss, and their size is unknown. On a large boss, the zone is larger than the spell. The width of Partath's cone is an estimate.
+- Kodiak and Partath: a zone grows with the boss. Their sizes, and the width of Partath's cone, come from an open server database. Nobody checked them in the fight.
+- Corruption of Medivh, Seed of Corruption and Dream Fever: no data gives their range. Our circles of 10 yards are an estimate.
 - The other zones were tested on a player, not on each boss. Sizes and seconds come from the game files and open-source server code, so your server sometimes differs.
 - A timer starts when the zone appears on your screen. Do you walk up from far away halfway through? Then it runs behind.
 - Incindis: the circle shows the damage. The slow reaches 20 yards.
