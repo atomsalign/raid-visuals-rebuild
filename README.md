@@ -51,6 +51,8 @@ Six of these are timers. The outer edge never moves, so you always see where to 
 
 ![Onyxia: a long strip with a golden edge, dragon scales along the sides and ten arrows in the middle](images/raid-onyxia.jpg)
 
+**The strip of Onyxia is a workaround.** Every other zone belongs to a boss spell, so it shows at the right moment. Deep Breath has no spell for a zone to use, so the strip hangs on Onyxia herself while she flies. It shows which way she faces, not when she breathes, and it swings when she picks a new target. Does it distract you? Turn it off under "See and choose".
+
 ![Shared and other raids: a ring of fire with arrows, and a red cross](images/raid-shared.jpg)
 
 ### How to read them
@@ -67,8 +69,7 @@ Six of these are timers. The outer edge never moves, so you always see where to 
 - A timer starts when the zone appears on your screen. Do you walk up from far away halfway through? Then it runs behind.
 - Incindis: the circle shows the damage. The slow reaches 20 yards.
 - C'Thun: the zone shows the first 60 yards of Dark Glare. The beam reaches further.
-- Onyxia: the strip shows which way she faces, not when she breathes. It appears 17 seconds after takeoff and swings when she picks a new target. Leave it when the emote or your boss addon warns for Deep Breath. On the paths between southeast and northwest, some fire lands up to 7 yards outside it.
-- Is the strip of Onyxia in your way? Turn it off under "See and choose".
+- Onyxia: the strip appears 17 seconds after takeoff. Leave it when the emote or your boss addon warns for Deep Breath. On the paths between southeast and northwest, some fire lands up to 7 yards outside it.
 
 #### Known issue: zones on players differ per race
 
