@@ -60,11 +60,12 @@ def turning(points):
     return out
 
 
-def model(source, layers, half, kind, end=None, height=0.0, scale=1.0):
-    """The ring model of the mod with other contents. end: seconds, after that everything stays as it is. Without it the zone goes on."""
+def model(source, layers, half, kind, end=None, height=0.0, scale=1.0, long=None):
+    """The ring model of the mod with other contents. end: seconds, after that everything stays as it is. Without it the zone goes on.
+    long: seconds, for an effect the game shows once on the floor. It stays there as long as its animation is."""
     d = bytearray(source)
     loops = sorted({int(l.loop * 1000) for l in layers if l.loop})
-    total = 120000 if end is None else int(end * 1000) + 600000
+    total = int(long * 1000) if long else 120000 if end is None else int(end * 1000) + 600000
 
     def add(data):
         while len(d) % 16:
@@ -89,7 +90,7 @@ def model(source, layers, half, kind, end=None, height=0.0, scale=1.0):
             t = int(end * 1000)
             see = [(0, 0.0)] + [(max(120, k), v) if k < 120 else (k, v) for k, v in see[:1]] + [(k, v) for k, v in see[1:] if k > 120] if see[0][1] > 0 else see
             see += [(t, see[-1][1])] if see[-1][0] < t else []
-            see += [(total, see[-1][1])]
+            see += [(total, see[-1][1])] if total > t else []
         s = track(size, lambda v: struct.pack("<3f", v, v, v), l.loop) if len(size) > 1 or size[0][1] != 1 else still
         q = track(turn, lambda v: struct.pack("<4f", 0, 0, math.sin(math.radians(v) / 2), math.cos(math.radians(v) / 2)), l.loop) if len(turn) > 1 or turn[0][1] else still
         bones.append(struct.pack("<iIhH", -1, 512 if s != still or q != still else 0, -1, 0) + still + q + s + struct.pack("<3f", 0, 0, 0))
@@ -546,6 +547,144 @@ def mud():
     return {"Mud": mr.leave(rgb, alpha, .43, (240, 255, 220), (16, 0, 22))}, [Layer("Mud")]
 
 
+PLAGUE = (58, 70, 14), (150, 160, 40), (226, 232, 110), (250, 255, 210), (16, 20, 0)          # floor, edge, light, arrows, dark
+FROST = (96, 176, 226), (150, 216, 250), (236, 250, 255), (6, 30, 58)
+SHADOW = (26, 4, 46), (122, 40, 190), (226, 150, 255), (244, 222, 255), (6, 0, 14)
+pulse = lambda t, every, up, down: step(t % every, 0, up) * (1 - step(t % every, up, down))
+
+
+def stripes(lines):
+    """Lines with their own width: points, pixels."""
+    return mr.smooth(lambda d: [d.line(points, fill=255, width=wide, joint="curve") for points, wide in lines])
+
+
+def ringed(rgb, alpha, R, color, light, dark, w=.016):
+    rgb, alpha = over(rgb, alpha, dark, step(1 - np.abs(r - R) / (w * 2.1), 0, .6) * .8)
+    rgb, alpha = over(rgb, alpha, color, step(1 - np.abs(r - R) / w, 0, .6))
+    return over(rgb, alpha, light, step(1 - np.abs(r - R) / (w * .38), 0, .8) * .9)
+
+
+def glow(m, wide, strong):
+    return np.clip(gaussian_filter(m, wide) * strong, 0, 1)
+
+
+def scarabs():
+    """Anubisaths, Plague: scarabs crawl around the edge. They light up every 3 seconds, when it hurts."""
+    R, n, s, body, legs, backs = BOOM_EDGE, 12, .088, [], [], []
+    for i in range(n):
+        t = i * 2 * PI / n
+        u, v, way = .80 * math.cos(t), .80 * math.sin(t), t + PI / 2
+        at = lambda x, y: (BIG + BIG * (u + s * (x * math.cos(way) - y * math.sin(way))), BIG + BIG * (v + s * (x * math.sin(way) + y * math.cos(way))))
+        oval = lambda x, w, h: [at(x + w * math.cos(z), h * math.sin(z)) for z in np.linspace(0, 2 * PI, 24)]
+        body += [oval(-.25, .72, .52), oval(.52, .26, .42), oval(.86, .17, .24)]
+        legs += [([at(x, y * side) for x, y in leg], 11) for side in (1, -1) for leg in (((.5, .3), (.85, .72), (1.15, .62)), ((0, .45), (.02, .9), (.28, 1.05)), ((-.5, .35), (-.72, .85), (-1.05, .95)))]
+        backs += [([at(.26, 0), at(-.95, 0)], 7), ([at(.28, -.45), at(.28, .45)], 7)]
+    b, l, c = shapes(body), stripes(legs), stripes(backs)
+    bug = over(*empty(), (12, 14, 0), glow(np.maximum(b, l), 8, 2) * .8)
+    bug = over(*over(*bug, (30, 34, 8), l), (92, 104, 22), b)
+    bug = over(*over(*bug, (190, 200, 84), np.clip(b - gaussian_filter(b, 7), 0, 1) * 1.5 * b), (20, 24, 2), c * b)
+    lit = over(*over(*empty(), (214, 240, 90), glow(b, 9, 1) * .8), (246, 255, 190), b * .95)
+    lit = over(*lit, (70, 90, 10), c * b)
+    base = over(*empty(), PLAGUE[0], (r < R) * (.24 + .30 * step(clouds(25, 5), .38, .70)))
+    base = over(*base, PLAGUE[1], (r < R) * .45 * step((r - R) / .20, -1, -.05))
+    base = over(*base, PLAGUE[1], np.clip(1 - np.abs(r - .655) / .008, 0, 1) * .8)
+    base = ringed(*base, R, PLAGUE[1], PLAGUE[2], PLAGUE[4])
+    pictures = {"ScarabBase": mr.leave(*base, .34, PLAGUE[3], PLAGUE[4], size=.85, shadow=(12, 3)), "ScarabBug": bug, "ScarabLit": lit}
+    return pictures, [Layer("ScarabBase"), Layer("ScarabBug", turn=lambda t: 20 * t), Layer("ScarabLit", lambda t: pulse(t, 3, .15, .9) * (t > 2.9), turn=lambda t: 20 * t)]
+
+
+def shelter():
+    """Sapphiron, Icebolt: hide behind this player. A calm snowflake, and arrows that go to the middle. No red and no flashes, because this is a good place."""
+    R, lines = BOOM_EDGE, []
+    for i in range(6):
+        t = i * PI / 3
+        lines.append(([spot(.10, t), spot(.80, t)], 15))
+        for q, long in ((.39, .11), (.55, .15), (.70, .11)):
+            x, y = spot(q, t)
+            lines += [([(x, y), (x + BIG * long * math.cos(t + side * PI / 3), y + BIG * long * math.sin(t + side * PI / 3))], 15) for side in (1, -1)]
+    m = stripes(lines)
+    base = ringed(*over(*empty(), FROST[0], (r < R) * (.20 + .22 * step(-r, -.9, 0))), R, FROST[1], FROST[2], FROST[3], .013)
+    base = over(*over(*base, FROST[3], glow(m, 10, 2) * .75), FROST[2], m * .96)
+    shape = [(-.235, 0), (-.075, .135), (.03, .135), (-.13, 0), (.03, -.135), (-.075, -.135)]
+    def at(q, w, t):
+        q, w = .80 + q * .95, w * .95
+        return BIG + BIG * (q * math.cos(t) - w * math.sin(t)), BIG + BIG * (q * math.sin(t) + w * math.cos(t))
+    m = shapes([[at(q, w, (i + .5) * PI / 3) for q, w in shape] for i in range(6)])
+    arrows = over(*over(*empty(), FROST[3], glow(m, 12, 2) * .75), (255, 255, 255), m * .96)
+    return {"ShelterBase": base, "ShelterIn": arrows}, [Layer("ShelterBase"), Layer("ShelterIn", lambda t: step(t, 0, .4) * (1 - step(t, 1.5, 2)), lambda t: 1.05 - .21 * t, loop=2.0)]
+
+
+def crystals():
+    """Kel'Thuzad, Frost Blast: five crystals around a cross. One goes dark with every hit, and five hits kill the player without heals."""
+    R, dark_side, light_side = BOOM_EDGE, [], []
+    for t, top, wide in ((-.34, .74, .13), (.34, .74, .13), (0, .91, .19)):
+        t -= PI / 2
+        dark_side.append([spot(.47, t), spot(.66, t - wide), spot(top, t)])
+        light_side.append([spot(.47, t), spot(.66, t + wide), spot(top, t)])
+    d, l = shapes(dark_side), shapes(light_side)
+    rim = stripes([(s + s[:1], 6) for s in dark_side + light_side])
+    def paint(left, right, line):
+        k = over(*empty(), FROST[3], glow(np.maximum(d, l), 9, 2) * .8)
+        return over(*over(*over(*k, left, d), right, l), line, rim * .9)
+    base = ringed(*over(*empty(), (20, 62, 120), (r < R) * (.40 + .22 * step(clouds(14, 5), .4, .7))), R, (110, 190, 250), FROST[2], FROST[3], .014)
+    s, w = .30, .105
+    at = lambda u, v: (BIG + BIG * u, BIG + BIG * v)
+    m = shapes([[at(*p) for p in ((-w, -s), (w, -s), (w, -w), (s, -w), (s, w), (w, w), (w, s), (-w, s), (-w, w), (-s, w), (-s, -w), (-w, -w))]])
+    cross = over(*over(*empty(), FROST[3], glow(m, 12, 2) * .75), (255, 255, 255), m * .96)
+    pictures = {"CrystalBase": base, "CrystalDark": paint((16, 40, 80), (30, 62, 110), (70, 110, 160)), "CrystalLit": paint((84, 170, 236), (206, 240, 255), (255, 255, 255)), "CrystalCross": cross}
+    layers = [Layer("CrystalBase")] + [Layer("CrystalDark", turn=-72.0 * i) for i in range(5)]
+    layers += [Layer("CrystalLit", lambda t, i=i: 1 - step(t, i + .82, i + 1), lambda t, i=i: 1 + .05 * step(t, i + .8, i + 1), -72.0 * i) for i in range(5)]
+    return pictures, layers + [Layer("CrystalCross", size=lambda t: 1 + .10 * pulse(t, 1, .12, .5))]
+
+
+def eye():
+    """Kel'Thuzad, Shadow Fissure: an eye opens, and cracks run from it to the edge. The blast comes when they touch it."""
+    R, rng, n, wide, frames, last = BOOM_EDGE, np.random.default_rng(5), 12, .70, 8, 2.5
+    base = over(*empty(), SHADOW[0], (r < R) * (.50 + .20 * step(clouds(17, 5), .4, .7)))
+    parts = []
+    for i in range(n):                                                      # each crack splits once, and they never cross
+        t = (i + .5) * 2 * PI / n
+        line = [(q, t + (.055 if k % 2 else -.055) * rng.uniform(.5, 1)) for k, q in enumerate(np.linspace(.30, .70, 6))]
+        q, u = line[-1]
+        for points, w0, w1 in ((line, 30, 20), *(([(q, u), (.79, u + k * .05), (.87, u + k * .14), (R - .012, t + k * .17)], 18, 7) for k in (-1, 1))):
+            parts += [([spot(*a), spot(*b)], int(w0 + (w1 - w0) * k / len(points))) for k, (a, b) in enumerate(zip(points, points[1:]))]
+    m, inside = stripes(parts) * (r < R), r < R
+    cracks = over(*empty(), SHADOW[1], glow(m, 15, 2.6) * inside)
+    cracks = over(*over(*cracks, SHADOW[2], glow(m, 6, 2) * .95 * inside), SHADOW[4], m)
+    pictures = {"EyeBase": ringed(*base, R, SHADOW[1], SHADOW[3], SHADOW[4]), "EyeCracks": cracks, "EyeBright": bright_edge(R)}
+    layers = [Layer("EyeBase"), Layer("EyeCracks", size=lambda t: .42 + .58 * min(t / 2.95, 1))]
+    x, y, far = mr.x, mr.y, np.abs(mr.x)
+    iris = np.array((150, 20, 200.)) * (.75 + .25 * np.sin(a * 26 + 3 * np.sin(a * 5)))[..., None] + np.array((255, 120, 240.)) * np.clip(1 - np.abs(r - .20) / .10, 0, 1)[..., None] * .6
+    for i in range(frames):
+        lid = (.03 + .43 * (i / (frames - 1)) ** .9) * np.clip(1 - (x / wide) ** 2, 0, 1) ** .8
+        depth = lid - np.abs(y)                                             # how far inside the eyelids
+        white = step(depth, 0, .010) * (far < wide)
+        k = over(*empty(), SHADOW[1], np.clip(1 + depth / .10, 0, 1) ** 1.5 * (depth <= 0) * np.clip((wide - far) / .22, 0, 1) * .9)
+        k = over(*k, SHADOW[4], step(1 - np.abs(depth) / .030, 0, .7) * np.clip((wide - far) / .05, 0, 1))
+        k = over(*over(*k, (150, 84, 186), white), (52, 10, 80), white * np.clip(1 - depth / .10, 0, 1) * .85)
+        k = over(*over(*k, np.clip(iris, 0, 255), white * step(.34 - r, 0, .01)), (40, 0, 60), white * step(1 - np.abs(r - .34) / .018, 0, 1))
+        k = over(*k, (4, 0, 10), white * ((far / (.055 + .03 * i / frames)) ** 1.5 + (np.abs(y) / .30) ** 1.5 < 1))
+        pictures[f"Eye{i}"] = over(*k, (255, 255, 255), white * step(1 - np.hypot(x + .11, y + .10) / .045, 0, .5))
+        start, stop = i * last / frames, (i + 1) * last / frames
+        layers.append(Layer(f"Eye{i}", lambda t, i=i, start=start, stop=stop: (step(t, start - .12, start + .02) if i else 1) * (1 if i == frames - 1 else 1 - step(t, stop + .02, stop + .12))))
+    return pictures, layers + [Layer("EyeBright", lambda t: flash(t, 2, 2, 2.6, 3) * .9)]
+
+
+def blast():
+    """Kel'Thuzad, Void Blast: the eye bursts. One flash and spikes of shadow up to the edge. The edge does not move."""
+    R, rng, n = BOOM_EDGE, np.random.default_rng(9), 22
+    spikes = []
+    for i in range(n):
+        t, top, w = (i + rng.uniform(-.25, .25)) * 2 * PI / n, rng.uniform(.74, .93), rng.uniform(.07, .11)
+        spikes.append([spot(.16, t - w * 2), spot(.45, t - w), spot(top, t), spot(.45, t + w), spot(.16, t + w * 2)])
+    m, inside = np.maximum(shapes(spikes), step(.30 - r, 0, .02)), r < R
+    burst = over(*empty(), SHADOW[1], inside * (.55 + .35 * step(r, .4, R)))
+    burst = over(*over(*burst, SHADOW[2], glow(m, 14, 2) * .95 * inside), (14, 0, 26), m)
+    flash_ = over(*over(*empty(), SHADOW[2], inside * .85), (255, 245, 255), inside * np.clip(1 - r / .8, 0, 1) ** .7)
+    pictures = {"BlastBurst": burst, "BlastFlash": flash_, "BlastEdge": ringed(*empty(), R, SHADOW[2], (255, 255, 255), SHADOW[4])}
+    return pictures, [Layer("BlastBurst", lambda t: 1 - step(t, .45, 1), lambda t: .35 + .65 * step(t, 0, .22)), Layer("BlastFlash", lambda t: 1 - step(t, .05, .40)), Layer("BlastEdge", lambda t: 1 - step(t, .5, 1))]
+
+
 # Explosions with a fixed moment. A zone grows with the creature, and with the hidden scale in its model, so these are smaller than the range:
 # Anubisath Defenders 2.25 and Guardians 2.5, times 3.6 (20 yards). The bugs 1.2 to 1.65, and scarabs times 1.5 (15 yards). Incindis about 6 (15 yards).
 BOOM_EDGE = .955
@@ -566,6 +705,11 @@ ZONES = {
     "Spells/FearfulRoar": (roar, 10.7 / BOOM_EDGE / 2.25, PAINTED, 4.0, 1.0, 0.0),     # Kodiak has size 2.25 and Partath 3, from the tortoise-wow database
     "Spells/LeechStrike": (strike, 10.7 / BOOM_EDGE / 3, PAINTED, 3.5, 1.0, 0.0),
     "Spells/Infected": (mud, 10.7 / BOOM_EDGE, PAINTED, None, 1.0, 0.0),
+    "Spells/Scarabs": (scarabs, 5.35 / BOOM_EDGE, PAINTED, 40.0, 1.0, 0.0),              # 5 yards
+    "Spells/IceShelter": (shelter, 4.3 / BOOM_EDGE, PAINTED, None, 1.0, 0.0),           # no range: a place to hide, as large as it looks good
+    "Spells/FrostCrystals": (crystals, 4.0 / BOOM_EDGE, PAINTED, 5.0, 1.0, 0.0),        # the same: it calls for heals
+    "Spells/ShadowEye": (eye, 5.35 / BOOM_EDGE, PAINTED, 3.0, 1.0, 0.0, 3.25),          # 5 yards. The game shows these two once on the floor
+    "Spells/VoidBlast": (blast, 5.35 / BOOM_EDGE, PAINTED, 1.0, 1.0, 0.0, 1.0),
     "Spells/RunePower": (power, mr.RUNE, PAINTED, None, 1.0, 0.0),
     "Spells/SarturaWhirl": (spin, 10.7 / .955, FLAT, None, mz.SARTURA, mz.ABOVE),   # 10 yards, the line is at 10.7
     TRAP: (quicksand, 8.6 / mr.TRAP_EDGE, FLAT, None, 1.0, 0.2),                      # 8 yards, the line is at 8.6
@@ -577,6 +721,7 @@ STILL = {"Spells/Armageddon": (5.2, ("ArmaWave",)), "Spells/LivingBomb": (7.9, (
          "Spells/Mutation": (0.0, ("SlimeWave", "SlimeWhite", "SlimeBright")), "Spells/ManaBomb": (0.0, ("ArcaneWave", "ArcaneWhite", "ArcaneBright", "ArcaneSpark1", "ArcaneSpark2")), "Spells/Locusts": (0.0, ()),
          "Spells/Thorns": (0.0, ("ThornWave", "ThornWhite", "ThornBright")), "Spells/FearfulRoar": (0.0, ("RoarWave", "RoarWhite", "RoarBright")),
          "Spells/LeechStrike": (3.5, ("StrikeBright",)), "Spells/Infected": (0.0, ()),
+         "Spells/Scarabs": (0.0, ()), "Spells/IceShelter": (.7, ()), "Spells/FrostCrystals": (0.0, ()), "Spells/ShadowEye": (2.99, ("EyeBright",)), "Spells/VoidBlast": (.3, ("BlastFlash",)),
          "Spells/RunePower": (0.0, ("PowerWave",)), "Spells/SarturaWhirl": (0.0, ()), TRAP: (0.0, ())}
 
 
@@ -591,7 +736,7 @@ if __name__ == "__main__":
     out, source = Path(sys.argv[1]), Path(__file__).with_name("ring-body.m2").read_bytes()
     sharp = out.parent / "Spells1024"
     done = set()
-    for name, (draw, half, kind, end, scale, height) in ZONES.items():
+    for name, (draw, half, kind, end, scale, height, *long) in ZONES.items():
         pictures, layers = draw()
         for p, (rgb, alpha) in pictures.items():
             if p in done:                                               # more zones with the same picture
@@ -604,8 +749,8 @@ if __name__ == "__main__":
             (out / f"{p}.blp").write_bytes(mr.blp(*mr.half(rgb, alpha)))
         file = out.parent / f"{name}.m2"
         file.parent.mkdir(parents=True, exist_ok=True)
-        file.write_bytes(model(source, layers, half, kind, end, height, scale))
+        file.write_bytes(model(source, layers, half, kind, end, height, scale, *long))
         copy = out.parent / "Still" / f"{name}.m2"
         copy.parent.mkdir(parents=True, exist_ok=True)
-        copy.write_bytes(model(source, still(name, layers), half, kind, None, height, scale))
+        copy.write_bytes(model(source, still(name, layers), half, kind, None, height, scale, *long))
         print(f"{file.stem}: {len(layers)} layers, {half * 2:.1f} yards wide")

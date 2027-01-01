@@ -1,0 +1,67 @@
+# Additions of this project, applied after the raid visuals mod.
+# Kel'Thuzad, Sapphiron and the Plague of the Anubisaths. The pictures come from extra/tools/make_moving.py.
+
+SpellVisualEffectName.dbc:
+  - type: insert
+    key: 5022
+    values: {Name: Anubisath Plague, FileName: Spells\Scarabs.m2, SpecialAttachPoint: 0.0, Scale: 1.0}
+  - type: insert
+    key: 5023
+    values: {Name: Icebolt Shelter, FileName: Spells\IceShelter.m2, SpecialAttachPoint: 0.0, Scale: 1.0}
+  - type: insert
+    key: 5024
+    values: {Name: Frost Blast, FileName: Spells\FrostCrystals.m2, SpecialAttachPoint: 0.0, Scale: 1.0}
+  - type: insert
+    key: 5025
+    values: {Name: Shadow Fissure, FileName: Spells\ShadowEye.m2, SpecialAttachPoint: 0.0, Scale: 1.0}
+  - type: insert
+    key: 5026
+    values: {Name: Void Blast, FileName: Spells\VoidBlast.m2, SpecialAttachPoint: 0.0, Scale: 1.0}
+
+SpellVisualKit.dbc:
+  - type: copy # the player with the Plague. The green mist moves from the feet to the chest
+    key: 1805
+    values: {ID: 9223, BaseEffect: 5022, ChestEffect: 1115}
+  - type: copy # the player in the ice block
+    key: 6587
+    values: {ID: 9224, BaseEffect: 5023}
+  - type: copy # the player with Frost Blast. The shell of ice moves from the feet to the chest
+    key: 3709
+    values: {ID: 9225, BaseEffect: 5024, ChestEffect: 2102}
+
+SpellVisual.dbc:
+  - type: copy
+    key: 1712
+    values: {ID: 9981, StateKit: 9223}
+  - type: copy
+    key: 7603
+    values: {ID: 9982, StateKit: 9224}
+  - type: copy
+    key: 7545
+    values: {ID: 9983, StateKit: 9225}
+  - type: copy # the fissure: 3 seconds on the floor
+    key: 7546
+    values: {ID: 9984, AreaModel: 5025}
+  - type: copy # its blast is a spell of its own, so the explosion is on time
+    key: 7547
+    values: {ID: 9985, AreaModel: 5026}
+
+Spell.dbc:
+  - type: update
+    key: 22997
+    values: {SpellVisualID_1: 9981}
+  - type: update
+    key: 26556
+    values: {SpellVisualID_1: 9981}
+  - type: update
+    key: 28522
+    values: {SpellVisualID_1: 9982}
+  - type: update
+    key: 27808
+    values: {SpellVisualID_1: 9983}
+  - type: update
+    key: 27810
+    values: {SpellVisualID_1: 9984}
+  - type: update
+    key: 27812
+    values: {SpellVisualID_1: 9985}
