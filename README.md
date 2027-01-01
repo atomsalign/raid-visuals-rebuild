@@ -32,9 +32,11 @@ Fifteen of these zones are timers. The outer edge never moves, so you always see
 
 ![Nine moving zones: three circles with a growing wave of fire, a burning edge that fills up, a sun that grows, a purple rune circle that turns, a clock with twenty blocks, sand that sinks into a hole, and spinning red slashes](images/moving-zones.gif)
 
-![Three moving zones in Naxxramas: yellow locusts in a circle, a green wave with bubbles and a pink wave](images/naxxramas.gif)
+![Six moving zones in Naxxramas: yellow locusts in a circle, a green wave with bubbles, a pink wave, a snowflake with arrows to the middle, a white cross between five crystals, and a purple eye that opens](images/naxxramas.gif)
 
-![Four zones in Timbermaw Hold: claw marks in a circle, dark mud with green boils that stands still, a cone with a carved band, and violet thorns with a red heart](images/timbermaw.gif)
+![Two more moving zones: meteors that leave glowing craters, and scarabs that crawl around a green circle](images/fire-and-plague.gif)
+
+![Six zones in Timbermaw Hold: claw marks in a circle, dark mud with green boils that stands still, a cone with a carved band, violet thorns with a red heart, and ground that splits, glows and bursts into fire in three or two directions](images/timbermaw.gif)
 
 | Boss | Spell | Range | What you see |
 |---|---|---|---|
@@ -167,7 +169,7 @@ The tool tells you when your game files changed.
 
 ### What you choose
 
-![The page with all visuals: a large purple rune circle on the left, and a list of bosses with switches on the right](images/all-visuals.png)
+![The page with all visuals: a large purple eye in a circle on the left, and a list of bosses with switches on the right](images/all-visuals.png)
 
 | Choice | What it does |
 |---|---|
