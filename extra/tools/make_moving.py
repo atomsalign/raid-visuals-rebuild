@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zones that move: Armageddon, Living Bomb, Burning Adrenaline, three explosions, Rune of Power, Sartura and the Sand Trap.
+"""Zones that move, and the pool of Loktanag.
 
 A zone is a stack of pictures. Each picture has its own bone, which turns it or changes its size, and its own track for how visible it is.
 Blizzard builds Ragnaros' fire nova and the auras of paladins in the same way. The outer edge of a zone never moves.
@@ -406,6 +406,146 @@ def quicksand():
     return pictures, [Layer("TrapBase"), Layer("TrapSand", turn=lambda t: -30 * t, loop=12), Layer("TrapArrow")]
 
 
+# ---- Timbermaw Hold. The nightmare is violet with a red heart, the furbolgs are the color of wood and embers.
+
+NIGHT = (54, 14, 74), (120, 40, 160), (200, 110, 235), (246, 220, 255), (232, 196, 255), (14, 0, 22)
+BLOOD = (120, 8, 24), (214, 24, 44), (255, 104, 96)
+BEAR = (84, 44, 16), (196, 104, 34), (255, 178, 84), (255, 240, 208), (255, 220, 160), (28, 10, 0)
+
+
+def spot(q, t):
+    return BIG + BIG * q * math.cos(t), BIG + BIG * q * math.sin(t)
+
+
+def shapes(polygons):
+    return mr.smooth(lambda d: [d.polygon(p, fill=255) for p in polygons])
+
+
+def colored_edge(R, colors):
+    rgb, alpha = over(*empty(), colors[5], step(1 - np.abs(r - R) / .034, 0, .6) * .8)
+    rgb, alpha = over(rgb, alpha, colors[1], step(1 - np.abs(r - R) / .017, 0, .6))
+    return over(rgb, alpha, colors[3], step(1 - np.abs(r - R) / .006, 0, .8) * .9)
+
+
+def timer(name, colors, seconds, last, wave, turn=0.0):
+    """A floor, a wave that grows to the edge, and arrows that turn white in the last seconds."""
+    R, start = BOOM_EDGE, seconds - last
+    base = over(*over(*empty(), colors[0], (r < R) * (.16 + .20 * step(r, .3, R))), *colored_edge(R, colors))
+    arrow = lambda color, solid: mr.leave(*empty(), .43, color, colors[5], shadow=(12, 3), solid=solid)
+    pictures = {"Base": base, "Wave": wave, "Arrow": arrow(colors[4], False), "White": arrow((255, 250, 235), True), "Bright": bright_edge(R)}
+    f, end = lambda t: flash(t, start, 2, 2.6, seconds), lambda t: step(t, start - .1, start + .05)
+    return {name + k: v for k, v in pictures.items()}, [Layer(name + "Base"), Layer(name + "Wave", size=lambda t: .09 + .91 * min(t / seconds, 1), turn=turn),
+            Layer(name + "Arrow", lambda t: 1 - end(t)), Layer(name + "White", end, lambda t: 1 + .06 * f(t)), Layer(name + "Bright", f)]
+
+
+def thorn(q, t, long, wide, bend):
+    """A bent thorn. q: where its foot is. long: how far it reaches, negative goes to the middle."""
+    f = np.linspace(0, 1, 9)
+    line = [(q + long * k, t + bend * k * k, wide * (1 - k) ** .8 / max(q, .2)) for k in f]
+    return [spot(y, u - w) for y, u, w in line] + [spot(y, u + w) for y, u, w in line[::-1]]
+
+
+def thorns():
+    """Peroth'arn, Flames of Purgation: a wreath of thorns grows to the edge, red inside."""
+    rng, q, n = np.random.default_rng(6), .835, 20
+    wave = over(*empty(), BLOOD[0], (r < q) * (.30 + .45 * step(r, .25, q) ** 2))
+    wave = over(*wave, BLOOD[1], np.clip(1 - np.abs(r - q + .05) / .13, 0, 1) * .65)
+    out = [thorn(q, (i + rng.uniform(-.15, .15)) * 2 * PI / n, rng.uniform(.095, .112), .030, .08) for i in range(n)]
+    vine = lambda amp, w: mr.smooth(lambda d: d.line([spot(q + amp * math.sin(11 * t + 3.2), t) for t in np.linspace(0, 2 * PI, 361)], fill=255, width=w, joint="curve"))
+    m = np.maximum(shapes(out + [thorn(q, (i + .5) * 2 * PI / n, -.085, .022, -.08) for i in range(n)]), np.maximum(vine(.018, 20), vine(-.018, 14)))
+    wave = over(*wave, NIGHT[5], np.clip(gaussian_filter(m, 7) * 2, 0, 1) * .75)
+    wave = over(*over(*wave, NIGHT[1], m * .95), NIGHT[2], np.clip(gaussian_filter(m, 2) - gaussian_filter(m, 8), 0, 1) * 2.7)
+    wave = over(*wave, BLOOD[2], np.clip(1 - np.abs(r - q + .045) / .016, 0, 1) * .9)
+    return timer("Thorn", NIGHT, 8.0, 1.5, (wave[0], wave[1] * (1 - step(r, .965, .975))), lambda t: -5 * t)
+
+
+def claw(t, near, far, apart=.10, wide=.036, bend=.10):
+    """Three claw marks next to each other, from the middle to the edge."""
+    out, f = [], np.linspace(0, 1, 17)
+    for j in (-1, 0, 1):
+        q0, q1 = near + (.05 if j else 0), far - (.05 if j else 0)
+        line = [(q0 + (q1 - q0) * k, j * apart + bend * math.sin(k * PI), wide * math.sin(PI * min(max(k, .02), .98) ** .75) + .001) for k in f]
+        at = lambda q, s: (BIG + BIG * (q * math.cos(t) - s * math.sin(t)), BIG + BIG * (q * math.sin(t) + s * math.cos(t)))
+        out.append([at(q, s - w) for q, s, w in line] + [at(q, s + w) for q, s, w in line[::-1]])
+    return out
+
+
+def torn(rgb, alpha, m):
+    rgb, alpha = over(rgb, alpha, (20, 4, 0), np.clip(gaussian_filter(m, 8) * 2.2, 0, 1) * .8)
+    rgb, alpha = over(rgb, alpha, (120, 14, 0), m)
+    rgb, alpha = over(rgb, alpha, (255, 120, 40), np.clip(m - gaussian_filter(m, 5), 0, 1) * 2.2 * m)
+    return over(rgb, alpha, BEAR[3], np.clip(m - gaussian_filter(m, 2.2), 0, 1) * 2 * m)
+
+
+def front(rgb, alpha, R):
+    rgb, alpha = over(rgb, alpha, BEAR[2], np.clip(1 - np.abs(r - R + .02) / .035, 0, 1) * .95)
+    rgb, alpha = over(rgb, alpha, BEAR[3], np.clip(1 - np.abs(r - R + .02) / .012, 0, 1))
+    return rgb, alpha * (1 - step(r, R + .01, R + .03))
+
+
+def roar():
+    """Kodiak, Fearful Roar: claw marks tear outwards between the arrows."""
+    R = BOOM_EDGE
+    wave = over(*empty(), BEAR[1], (r < R) * (.10 + .42 * step(r, .45, R) ** 2))
+    return timer("Roar", BEAR, 4.0, 1.2, front(*torn(*wave, shapes([p for i in range(6) for p in claw(i * PI / 3, .40, .90)])), R))
+
+
+STRIKE = 60             # degrees to each side. Open-source servers use 120 degrees for this kind of spell, as for Wing Buffet
+
+
+def strike():
+    """Partath, Leeching Strike: a band with the carvings of the furbolgs runs forward from his feet."""
+    R, half, n = BOOM_EDGE, math.radians(STRIKE), 9
+    side = r * np.sin(half - np.abs(a))                                 # how far inside the two straight sides
+    side = np.where(np.abs(a) > half, -r * np.sin(np.minimum(np.abs(a) - half, PI / 2)), np.where(half - np.abs(a) > PI / 2, r, side))
+    inside = step(side, -.002, .004) * (r < R)
+    depth = np.minimum(side, R - r)
+    line = lambda w: step(1 - np.abs(depth) / w, 0, .6)
+    base = over(*empty(), BEAR[0], inside * (.20 + .20 * step(r, .3, R)))
+    base = over(*over(*over(*base, BEAR[5], line(.034) * .8), BEAR[1], line(.017)), BEAR[3], line(.006) * .9)
+    zigzag = mr.smooth(lambda d: d.line([spot(.90 if i % 2 else .79, -half + i * half / n) for i in range(2 * n + 1)], fill=255, width=24, joint="curve"))
+    m = np.maximum(zigzag, np.clip(1 - np.abs(r - .745) / .013, 0, 1)) * inside
+    wave = over(*empty(), BEAR[1], inside * (.10 + .42 * step(r, .45, R) ** 2))
+    wave = over(*over(*wave, (20, 6, 0), np.clip(gaussian_filter(m, 7) * 2, 0, 1) * .8 * inside), BEAR[2], m)
+    wave = front(*torn(*wave, shapes(claw(0, .26, .71, .085, .020, .035)) * inside), R)
+    bright = over(*over(*empty(), (255, 70, 20), step(1 - np.abs(depth) / .038, 0, 1) * .9), (255, 245, 220), line(.020))
+    pictures = {"StrikeBase": base, "StrikeWave": (wave[0], wave[1] * inside), "StrikeBright": bright}
+    pictures = {k: (np.rot90(rgb).copy(), np.rot90(alpha).copy()) for k, (rgb, alpha) in pictures.items()}     # forward is the top of a picture
+    return pictures, [Layer("StrikeBase"), Layer("StrikeWave", size=lambda t: .09 + .91 * min(t / 3.5, 1)), Layer("StrikeBright", lambda t: flash(t, 2.3, 2, 2.6, 3.5))]
+
+
+def mud():
+    """Loktanag, Infected Secretion: dark mud with roots and green boils. It stays still, because more of them lie in his room."""
+    R, rng = BOOM_EDGE, np.random.default_rng(5)
+    edge = R - .022 + .009 * np.sin(7 * a + 2) + .007 * np.sin(12 * a + 1) + .005 * np.sin(4 * a)
+    inside = r < edge
+    rgb, alpha = over(*empty(), (50, 16, 58), inside * (.50 + .20 * step(clouds(31, 5), .38, .68)))
+    rgb, alpha = over(rgb, alpha, (96, 34, 104), inside * .50 * step((r - edge) / .20, -1, -.06))
+    roots = []
+    for j in range(11):
+        t, w, long = j * 2 * PI / 11 + rng.uniform(-.1, .1), rng.choice((-1, 1)), rng.uniform(.26, .34)
+        roots += [thorn(R - .03, t, -long, .030, .32 * w), thorn(R - .03 - long * .4, t + .051 * w, -.13, .016, -.22 * w), thorn(R - .03 - long * .62, t + .123 * w, -.09, .011, .30 * w)]
+    m = shapes(roots) * inside
+    rgb, alpha = over(rgb, alpha, (14, 0, 20), np.clip(gaussian_filter(m, 7) * 2, 0, 1) * .8 * inside)
+    rgb, alpha = over(*over(rgb, alpha, (128, 52, 132), m * .95), (206, 130, 206), np.clip(gaussian_filter(m, 2) - gaussian_filter(m, 7), 0, 1) * 2 * m)
+    rng, boils = np.random.default_rng(4), []
+    while len(boils) < 13:
+        s = rng.choice([.05, .065, .08, .032])
+        t, q = rng.uniform(0, 2 * PI), rng.uniform(.68 + s, R - .045 - s)
+        b = q * math.cos(t), q * math.sin(t), s
+        if all(math.hypot(b[0] - o[0], b[1] - o[1]) > s + o[2] + .02 for o in boils):
+            boils.append(b)
+    for bx, by, s in boils:
+        d = np.hypot(mr.x - bx, mr.y - by)
+        rgb, alpha = over(rgb, alpha, (8, 14, 0), step(1 - np.abs(d - s * 1.08) / (s * .35), 0, 1) * .45)
+        rgb, alpha = over(rgb, alpha, (104, 176, 30), (d < s) * (.55 + .4 * (1 - np.clip(d / s, 0, 1))))
+        rgb, alpha = over(rgb, alpha, (200, 255, 90), step(1 - np.abs(d - s) / .007, 0, .8) * .85)
+        rgb, alpha = over(rgb, alpha, (244, 255, 190), step(1 - d / (s * .34), 0, .9) * .95)
+    rgb, alpha = over(rgb, alpha, (16, 0, 22), step(1 - np.abs(r - edge - .013) / .012, 0, 1) * .8)
+    rgb, alpha = over(rgb, alpha, (176, 236, 70), step(1 - np.abs(r - edge) / .012, 0, .7))
+    return {"Mud": mr.leave(rgb, alpha, .43, (240, 255, 220), (16, 0, 22))}, [Layer("Mud")]
+
+
 # Explosions with a fixed moment. A zone grows with the creature, and with the hidden scale in its model, so these are smaller than the range:
 # Anubisath Defenders 2.25 and Guardians 2.5, times 3.6 (20 yards). The bugs 1.2 to 1.65, and scarabs times 1.5 (15 yards). Incindis about 6 (15 yards).
 BOOM_EDGE = .955
@@ -422,6 +562,10 @@ ZONES = {
     "Spells/Mutation": (lambda: boom(10.0, 2.0, "Slime", SLIME), 20.7 / BOOM_EDGE, PAINTED, 10.0, 1.0, 0.0),
     "Spells/ManaBomb": (lambda: boom(5.0, 1.5, "Arcane", ARCANE), 10.7 / BOOM_EDGE, PAINTED, 5.0, 1.0, 0.0),
     "Spells/Locusts": (locusts, 30.8 / BOOM_EDGE, PAINTED, None, 1.0, 0.0),
+    "Spells/Thorns": (thorns, 8.6 / BOOM_EDGE, PAINTED, 8.0, 1.0, 0.0),
+    "Spells/FearfulRoar": (roar, 10.7 / BOOM_EDGE, PAINTED, 4.0, 1.0, 0.0),            # nobody measured Kodiak and Partath yet, so for size 1
+    "Spells/LeechStrike": (strike, 10.7 / BOOM_EDGE, PAINTED, 3.5, 1.0, 0.0),
+    "Spells/Infected": (mud, 10.7 / BOOM_EDGE, PAINTED, None, 1.0, 0.0),
     "Spells/RunePower": (power, mr.RUNE, PAINTED, None, 1.0, 0.0),
     "Spells/SarturaWhirl": (spin, 10.7 / .955, FLAT, None, mz.SARTURA, mz.ABOVE),   # 10 yards, the line is at 10.7
     TRAP: (quicksand, 8.6 / mr.TRAP_EDGE, FLAT, None, 1.0, 0.2),                      # 8 yards, the line is at 8.6
@@ -431,6 +575,8 @@ ZONES = {
 STILL = {"Spells/Armageddon": (5.2, ("ArmaWave",)), "Spells/LivingBomb": (7.9, ("FuseRed", "FuseBright", "FuseSpark")), "Spells/Adrenaline": (19.9, ("ClockRed", "ClockWhite", "ClockBright", "ClockArrow")),
          **{f"Spells/{n}": (0.0, ("BoomWave", "BoomWhite", "BoomBright")) for n in ("AnubisExplode", "BugExplode", "IncindisNova")},
          "Spells/Mutation": (0.0, ("SlimeWave", "SlimeWhite", "SlimeBright")), "Spells/ManaBomb": (0.0, ("ArcaneWave", "ArcaneWhite", "ArcaneBright", "ArcaneSpark1", "ArcaneSpark2")), "Spells/Locusts": (0.0, ()),
+         "Spells/Thorns": (0.0, ("ThornWave", "ThornWhite", "ThornBright")), "Spells/FearfulRoar": (0.0, ("RoarWave", "RoarWhite", "RoarBright")),
+         "Spells/LeechStrike": (3.5, ("StrikeBright",)), "Spells/Infected": (0.0, ()),
          "Spells/RunePower": (0.0, ("PowerWave",)), "Spells/SarturaWhirl": (0.0, ()), TRAP: (0.0, ())}
 
 

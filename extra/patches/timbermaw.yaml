@@ -1,0 +1,46 @@
+# Additions of this project, applied after the raid visuals mod.
+# Timbermaw Hold. The pictures come from extra/tools/make_moving.py and make_rings.py.
+
+SpellVisualEffectName.dbc:
+  - type: insert
+    key: 5019
+    values: {Name: Flames of Purgation, FileName: Spells\Thorns.m2, SpecialAttachPoint: 0.0, Scale: 1.0}
+  - type: insert
+    key: 5020
+    values: {Name: Fearful Roar, FileName: Spells\FearfulRoar.m2, SpecialAttachPoint: 0.0, Scale: 1.0}
+  - type: insert
+    key: 5021
+    values: {Name: Leeching Strike, FileName: Spells\LeechStrike.m2, SpecialAttachPoint: 0.0, Scale: 1.0}
+  - type: update # Loktanag, Infected Secretion: a zone on the floor of the mod, with our model
+    key: 8853
+    values: {FileName: Spells\Infected.m2}
+  - type: update # Xavian Image, Dream Fever
+    key: 4711
+    values: {FileName: Spells\DreamFever.m2}
+
+SpellVisualKit.dbc:
+  - type: update # Peroth'arn: on the player with the flames
+    key: 8857
+    values: {BaseEffect: 5019}
+  - type: copy # Kodiak, while he casts
+    key: 6984
+    values: {ID: 9221, BaseEffect: 5020}
+  - type: copy # Partath, while he casts
+    key: 6998
+    values: {ID: 9222, BaseEffect: 5021}
+
+SpellVisual.dbc:
+  - type: copy
+    key: 7996
+    values: {ID: 9979, PrecastKit: 9221}
+  - type: copy
+    key: 8001
+    values: {ID: 9980, PrecastKit: 9222}
+
+Spell.dbc:
+  - type: update
+    key: 49042
+    values: {SpellVisualID_1: 9979}
+  - type: update
+    key: 34743
+    values: {SpellVisualID_1: 9980}
