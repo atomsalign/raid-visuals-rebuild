@@ -50,6 +50,8 @@ zone	defiling	Spells\DefilePool.m2	-	20	1	52796:139
 zone	purgation	Spells\Thorns.m2	moves	8	4.6	36825:8025
 zone	roar	Spells\FearfulRoar.m2	moves	4	2.3	49042:7996
 zone	leech	Spells\LeechStrike.m2	moves,dot	3.5	2.2	34743:8001
+zone	spewsides	Spells\FlameSpewSides.m2	moves,dot	4	2.7	34712:7992
+zone	spewrear	Spells\FlameSpewRear.m2	moves,dot	4	2.7	34713:7993
 zone	secretion	Spells\Infected.m2	-	20	1	52813:7997
 zone	fever	Spells\DreamFever.m2	-	20	1	34772:10
 zone	destruction	Spells\FireRingSmall.m2	cross	20	1	41372:329
@@ -69,6 +71,8 @@ feet	Spells\GlareLeft.m2	Creature\EyeOfKathune\EyeofKathune.m2	1
 feet	Spells\GlareRight.m2	Creature\EyeOfKathune\EyeofKathune.m2	1
 feet	Spells\FearfulRoar.m2	Creature\Bear\Bear.m2	1
 feet	Spells\LeechStrike.m2	Creature\Furbolg\Furbolg_HighChieftain.m2	1
+feet	Spells\FlameSpewSides.m2	Creature\Hydra\HydraMulti.m2	1
+feet	Spells\FlameSpewRear.m2	Creature\Hydra\HydraMulti.m2	1
 raid	MC	熔火之心
 row	nova	Incindis	Incindis	Fire Nova	火焰新星	Explodes when the wave is at the edge, after about 4.5 seconds	火浪到达边缘时爆炸，约 4.5 秒
 row	rain	Gehennas	基赫纳斯	Rain of Fire	火焰之雨	Walk out. The red cross flashes when it lands	走出圆圈。落地时红叉会闪烁
@@ -125,10 +129,12 @@ raid	TMH	木喉
 row	seed	Karrsh	Karrsh	Seed of Corruption	腐蚀之种	Walk out	走出圆圈
 row	volley	Rotgrowl	Rotgrowl	Volley of Arrows	Volley of Arrows	Walk out	走出圆圈
 row	roar	Kodiak	Kodiak	Fearful Roar	Fearful Roar	Fear when the wave is at the edge, after 4 seconds	波纹到达边缘时恐惧，4 秒
-row	fever	Xavian Image	Xavian Image	Dream Fever	Dream Fever	Walk out	走出圆圈
-row	secretion	Loktanag	Loktanag	Infected Secretion	Infected Secretion	Walk out	走出圆圈
-row	destruction	Selenaxx	Selenaxx	Rain of Destruction	Rain of Destruction	Walk out	走出圆圈
 row	leech	Partath	Partath	Leeching Strike	Leeching Strike	He hits when the wave is at the edge. The dot is the boss	波纹到达边缘时攻击，圆点是首领
+row	spewsides	Trioch	Trioch	Flame Spew, front and sides	Flame Spew（前方和两侧）	Stand behind him. The fire comes after 4 seconds	站到它身后。4 秒后喷火
+row	spewrear	Trioch	Trioch	Flame Spew, front and back	Flame Spew（前方和后方）	Stand at his sides. The fire comes after 4 seconds	站到它两侧。4 秒后喷火
+row	fever	Xavian Image	Xavian Image	Dream Fever	Dream Fever	Walk out	走出圆圈
+row	destruction	Selenaxx	Selenaxx	Rain of Destruction	Rain of Destruction	Walk out	走出圆圈
+row	secretion	Loktanag	Loktanag	Infected Secretion	Infected Secretion	Walk out	走出圆圈
 row	purgation	Peroth'arn	Peroth'arn	Flames of Purgation	Flames of Purgation	Explodes when the thorns are at the edge, after 8 seconds	荆棘到达边缘时爆炸，8 秒
 row	cloud	Withermaw Defiler	Withermaw Defiler	Poison Cloud	毒云	Walk out	走出圆圈
 row	defiling	Withermaw Defiler	Withermaw Defiler	Withered Defiling	Withered Defiling	Walk out	走出圆圈
