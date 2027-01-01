@@ -28,11 +28,11 @@ Each zone shows what it is. Fire burns, ice has shards and poison is a pool. You
 
 ### Moving zones
 
+Eight of these zones are timers. The outer edge never moves, so you always see where to stand.
+
 ![Nine moving zones: a burning edge that fills up, a sun that grows, a purple rune circle that turns, a clock with twenty blocks, sand that sinks into a hole, spinning red slashes, and three circles with a growing wave of fire](images/moving-zones.gif)
 
 ![Three moving zones in Naxxramas: yellow locusts in a circle, a green wave with bubbles and a pink wave](images/naxxramas.gif)
-
-Eight of these are timers. The outer edge never moves, so you always see where to stand.
 
 | Boss | Spell | Range | What you see |
 |---|---|---|---|
@@ -49,7 +49,7 @@ Eight of these are timers. The outer edge never moves, so you always see where t
 | Battleguard Sartura, AQ40 | Whirlwind | 10 yards | Slashes spin around her. No timer |
 | Anub'Rekhan, Naxxramas | Locust Swarm | 30 yards | Locusts fly around him. No timer |
 
-### Zones per raid
+### Other zones
 
 ![Blackwing Lair and Ruins of Ahn'Qiraj: a cone with arrows, and a circle with lightning and arrows pointing outwards](images/raid-bwl-aq20.jpg)
 
