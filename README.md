@@ -42,6 +42,7 @@ Fifteen of these zones are timers. The outer edge never moves, so you always see
 | Baron Geddon, MC | Living Bomb | 18 yards | A spark runs around the edge. The player explodes when the circle is full, after 8 seconds |
 | Baron Geddon, MC | Armageddon | 20 yards | The sun fills the circle in 8 seconds |
 | Thaurissan, MC | Rune of Power | 8 yards | Runes and squares turn. No timer |
+| Gehennas, Blackwing Warlocks, Faerlina and Selenaxx | Rain of Fire | 10 yards | Meteors leave glowing craters. The whole circle hurts. No timer |
 | Vaelastrasz, BWL | Burning Adrenaline | 10 yards | One block for each of the 20 seconds. The last 5 flash red |
 | Kurinnaxx, AQ20 | Sand Trap | 8 yards | Sand sinks into a dark hole. No timer |
 | Anubisaths, AQ20 and AQ40 | Explosion | 20 yards | The wave of fire, in about 6 seconds |
