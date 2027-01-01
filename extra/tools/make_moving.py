@@ -685,6 +685,55 @@ def blast():
     return pictures, [Layer("BlastBurst", lambda t: 1 - step(t, .45, 1), lambda t: .35 + .65 * step(t, 0, .22)), Layer("BlastFlash", lambda t: 1 - step(t, .05, .40)), Layer("BlastEdge", lambda t: 1 - step(t, .5, 1))]
 
 
+SPEW = 45              # degrees to each side. The flames in the model of the game reach 52 degrees, and the last part is almost invisible
+
+
+def spew(name, ways):
+    """Trioch, Flame Spew: fire runs out in two or three directions in 4 seconds. Each one takes a quarter of the circle. The free quarters are safe.
+    ways: the directions in degrees, 0 is forward."""
+    R, rng, half = BOOM_EDGE, np.random.default_rng(14), math.radians(SPEW)
+    turned = [np.abs((a - math.radians(w) + PI) % (2 * PI) - PI) for w in ways]
+    free = [w for w in (0, 90, 180, 270) if w not in ways]
+    near = np.min(turned, 0)                                            # the angle to the middle of the nearest flame
+    inside = (near < half + 1e-6) * (r < R)
+    between = np.min([np.where(np.abs((a - math.radians(s) + PI) % (2 * PI) - PI) < PI / 2, np.abs(r * np.sin(a - math.radians(s))), r)
+                      for w in free for s in (w - 45, w + 45) if (w + (90 if s > w else -90)) % 360 in ways], 0)     # yards to the border with a safe quarter
+    depth = np.minimum(between, R - r)
+    line = lambda w: step(1 - np.abs(depth) / w, 0, .6) * (((near < half) | (between < w)) & (r < R + w))
+    base = over(*empty(), (130, 30, 4), inside * (.20 + .18 * step(r, .2, R)))
+    base = over(*over(*over(*base, (30, 6, 0), line(.022) * .8), (240, 92, 20), line(.012)), (255, 222, 150), line(.0045) * .95)
+    arrows = []
+    for w in ways[1:]:                                                  # hollow arrows along the circle, to the nearest safe side. The front is for the tank
+        for q in (.34, .56, .78):
+            for side in (1, -1):
+                if (w + 90 * side) % 360 not in free:
+                    continue
+                for turn in ((-20, 12) if len(free) == 1 else (20,)):
+                    t0 = math.radians(w + side * turn)
+                    x0, y0, way, s = q * math.cos(t0), q * math.sin(t0), t0 + side * PI / 2, .34
+                    shape = [(.1525, 0), (-.0075, .135), (-.1125, .135), (.0475, 0), (-.1125, -.135), (-.0075, -.135)]
+                    arrows.append([(BIG + BIG * (x0 + s * (u * math.cos(way) - v * math.sin(way))), BIG + BIG * (y0 + s * (u * math.sin(way) + v * math.cos(way)))) for u, v in shape])
+    m = shapes(arrows)
+    hole = mr.hollow(m, 6)
+    base = over(*over(*base, (40, 6, 0), mr.around_line(m, hole, 9, 3) * .9), (255, 232, 170), hole * .97)
+    # the front of the fire: tongues that lick outwards
+    tip, fire = np.full_like(r, .0), inside.astype(float)
+    for w in ways:
+        for i in range(15):
+            t0, high, wide = math.radians(w) - half + (i + .5) * 2 * half / 15 + rng.uniform(-.02, .02), rng.uniform(.10, .17), rng.uniform(.060, .085)
+            side = np.abs((a - t0 - .25 * np.clip(r - .78, 0, 1) + PI) % (2 * PI) - PI)
+            tip = np.maximum(tip, .78 + high * np.clip(1 - side / wide, 0, 1) ** .7)
+    body = step(tip - r, -.004, .010) * fire
+    wave = over(*empty(), (196, 44, 6), body * (.12 + .60 * step(r, .30, .82) ** 2))
+    wave = over(*wave, (255, 122, 24), body * step(r, .62, .86) * .75 * (.55 + .45 * step(clouds(9, 9), .35, .65)))
+    wave = over(*wave, (255, 214, 110), body * np.clip(1 - np.abs(tip - r - .020) / .030, 0, 1) * .95)
+    wave = over(*wave, (255, 250, 220), body * np.clip(1 - np.abs(tip - r - .012) / .012, 0, 1))
+    bright = over(*over(*empty(), (255, 70, 20), line(.030) * .9), (255, 245, 220), line(.014))
+    pictures = {name + "Base": base, name + "Wave": wave, name + "Bright": bright}
+    pictures = {k: (np.rot90(rgb).copy(), np.rot90(alpha).copy()) for k, (rgb, alpha) in pictures.items()}     # forward is the top of a picture
+    return pictures, [Layer(name + "Base"), Layer(name + "Wave", size=lambda t: .10 + .92 * min(t / 4, 1)), Layer(name + "Bright", lambda t: flash(t, 2.8, 2, 2.6, 4))]
+
+
 # Explosions with a fixed moment. A zone grows with the creature, and with the hidden scale in its model, so these are smaller than the range:
 # Anubisath Defenders 2.25 and Guardians 2.5, times 3.6 (20 yards). The bugs 1.2 to 1.65, and scarabs times 1.5 (15 yards). Incindis about 6 (15 yards).
 BOOM_EDGE = .955
@@ -705,6 +754,8 @@ ZONES = {
     "Spells/FearfulRoar": (roar, 10.7 / BOOM_EDGE / 2.25, PAINTED, 4.0, 1.0, 0.0),     # Kodiak has size 2.25 and Partath 3, from the tortoise-wow database
     "Spells/LeechStrike": (strike, 10.7 / BOOM_EDGE / 3, PAINTED, 3.5, 1.0, 0.0),
     "Spells/Infected": (mud, 10.7 / BOOM_EDGE, PAINTED, None, 1.0, 0.0),
+    "Spells/FlameSpewSides": (lambda: spew("SpewS", (0, 90, 270)), 40 / BOOM_EDGE / 3.5, PAINTED, 4.0, 1.0, 0.0),      # Trioch has size 3.5. The flames go further than 40 yards
+    "Spells/FlameSpewRear": (lambda: spew("SpewR", (0, 180)), 40 / BOOM_EDGE / 3.5, PAINTED, 4.0, 1.0, 0.0),
     "Spells/Scarabs": (scarabs, 5.35 / BOOM_EDGE, PAINTED, 40.0, 1.0, 0.0),              # 5 yards
     "Spells/IceShelter": (shelter, 4.3 / BOOM_EDGE, PAINTED, None, 1.0, 0.0),           # no range: a place to hide, as large as it looks good
     "Spells/FrostCrystals": (crystals, 4.0 / BOOM_EDGE, PAINTED, 5.0, 1.0, 0.0),        # the same: it calls for heals
@@ -721,7 +772,7 @@ STILL = {"Spells/Armageddon": (5.2, ("ArmaWave",)), "Spells/LivingBomb": (7.9, (
          "Spells/Mutation": (0.0, ("SlimeWave", "SlimeWhite", "SlimeBright")), "Spells/ManaBomb": (0.0, ("ArcaneWave", "ArcaneWhite", "ArcaneBright", "ArcaneSpark1", "ArcaneSpark2")), "Spells/Locusts": (0.0, ()),
          "Spells/Thorns": (0.0, ("ThornWave", "ThornWhite", "ThornBright")), "Spells/FearfulRoar": (0.0, ("RoarWave", "RoarWhite", "RoarBright")),
          "Spells/LeechStrike": (3.5, ("StrikeBright",)), "Spells/Infected": (0.0, ()),
-         "Spells/Scarabs": (0.0, ()), "Spells/IceShelter": (.7, ()), "Spells/FrostCrystals": (0.0, ()), "Spells/ShadowEye": (2.99, ("EyeBright",)), "Spells/VoidBlast": (.3, ("BlastFlash",)),
+         "Spells/FlameSpewSides": (4.0, ("SpewSBright",)), "Spells/FlameSpewRear": (4.0, ("SpewRBright",)), "Spells/Scarabs": (0.0, ()), "Spells/IceShelter": (.7, ()), "Spells/FrostCrystals": (0.0, ()), "Spells/ShadowEye": (2.99, ("EyeBright",)), "Spells/VoidBlast": (.3, ("BlastFlash",)),
          "Spells/RunePower": (0.0, ("PowerWave",)), "Spells/SarturaWhirl": (0.0, ()), TRAP: (0.0, ())}
 
 

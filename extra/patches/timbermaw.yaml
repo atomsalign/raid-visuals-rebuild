@@ -11,6 +11,12 @@ SpellVisualEffectName.dbc:
   - type: insert
     key: 5021
     values: {Name: Leeching Strike, FileName: Spells\LeechStrike.m2, SpecialAttachPoint: 0.0, Scale: 1.0}
+  - type: insert
+    key: 5027
+    values: {Name: Flame Spew Sides, FileName: Spells\FlameSpewSides.m2, SpecialAttachPoint: 0.0, Scale: 1.0}
+  - type: insert
+    key: 5028
+    values: {Name: Flame Spew Rear, FileName: Spells\FlameSpewRear.m2, SpecialAttachPoint: 0.0, Scale: 1.0}
   - type: update # Loktanag, Infected Secretion: a zone on the floor of the mod, with our model
     key: 8853
     values: {FileName: Spells\Infected.m2}
@@ -28,6 +34,12 @@ SpellVisualKit.dbc:
   - type: copy # Partath, while he casts
     key: 6998
     values: {ID: 9222, BaseEffect: 5021}
+  - type: copy # Trioch, while he casts: front and sides. Without the flames, the sound and the movement of the end
+    key: 6981
+    values: {ID: 9226, AnimID: 4294967295, BaseEffect: 5027, WorldEffect: 0, SoundID: 0}
+  - type: copy # front and back
+    key: 6982
+    values: {ID: 9227, AnimID: 4294967295, BaseEffect: 5028, WorldEffect: 0, SoundID: 0}
 
 SpellVisual.dbc:
   - type: copy
@@ -36,6 +48,12 @@ SpellVisual.dbc:
   - type: copy
     key: 8001
     values: {ID: 9980, PrecastKit: 9222}
+  - type: copy
+    key: 7992
+    values: {ID: 9986, PrecastKit: 9226}
+  - type: copy
+    key: 7993
+    values: {ID: 9999, PrecastKit: 9227}
 
 Spell.dbc:
   - type: update
@@ -44,3 +62,9 @@ Spell.dbc:
   - type: update
     key: 34743
     values: {SpellVisualID_1: 9980}
+  - type: update
+    key: 34712
+    values: {SpellVisualID_1: 9986}
+  - type: update
+    key: 34713
+    values: {SpellVisualID_1: 9999}
